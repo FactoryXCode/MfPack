@@ -93,6 +93,7 @@ type
   // by worker threads; VCL clients must marshal control updates to the main
   // thread (for instance: The MfSimpleCastPlayer sample demonstrates this with PostMessage).
   TMfCast = class
+
   private
     FController: IMfCastController;
     FLogger: IMfCastLogger;
@@ -108,6 +109,7 @@ type
     FOnReceiverVolumeChanged: TMfCastReceiverVolumeEvent;
     FOnError: TMfCastErrorEvent;
     FOnLog: TMfCastLogEvent;
+    FOnConnectCancelRequested: TMfCastCancellationCheck;
 
     procedure ControllerDeviceAdded(const ADevice: TMfCastDevice);
     procedure ControllerDeviceUpdated(const ADevice: TMfCastDevice);
@@ -119,6 +121,7 @@ type
     procedure ControllerReceiverVolumeChanged(const AStatus: TMfCastReceiverVolumeStatus);
     procedure ControllerMediaStatus(const AStatus: TMfCastMediaStatus);
     procedure ControllerError(const AError: TMfCastErrorInfo);
+    function ControllerConnectCancelled(): Boolean;
 
     procedure DispatchLog(const ALevel: TMfCastLogLevel;
                           const ASource: string;
@@ -126,7 +129,7 @@ type
     function GetLoggingEnabled(): Boolean;
 
     procedure SetLoggingEnabled(const AValue: Boolean);
-  
+
   public
 
     class function ApiVersion(): string; static;
@@ -144,15 +147,20 @@ type
 
     // Eureka setup service; blocking. Use a worker for GUI applications.
     function GetDeviceName(const ADevice: TMfCastDevice;
-      out AName: string; out ADetail: string): HRESULT; overload;
+                           out AName: string;
+                           out ADetail: string): HRESULT; overload;
     function GetDeviceName(const ADevice: TMfCastDevice;
-      const AOptions: TMfCastEurekaOptions; out AName: string;
-      out ADetail: string): HRESULT; overload;
+                           const AOptions: TMfCastEurekaOptions;
+                           out AName: string;
+                           out ADetail: string): HRESULT; overload;
     // ADevice is changed only after readback verifies the receiver's new name.
-    function RenameDevice(var ADevice: TMfCastDevice; const AName: string;
-      out ADetail: string): HRESULT; overload;
-    function RenameDevice(var ADevice: TMfCastDevice; const AName: string;
-      const AOptions: TMfCastEurekaOptions; out ADetail: string): HRESULT; overload;
+    function RenameDevice(var ADevice: TMfCastDevice;
+                          const AName: string;
+                          out ADetail: string): HRESULT; overload;
+    function RenameDevice(var ADevice: TMfCastDevice;
+                          const AName: string;
+                          const AOptions: TMfCastEurekaOptions;
+                          out ADetail: string): HRESULT; overload;
 
     function GetMediaTracks(const ASource: string;
                             out ATracks: TMfCastTrackInfoArray): HRESULT;
@@ -175,7 +183,7 @@ type
 
     function Cast(const ADevice: TMfCastDevice;
                   const ASource: string): HRESULT; overload;
-                  
+
     function Cast(const ADevice: TMfCastDevice;
                   const ASource: string;
                   const ASubtitle: TMfCastSubtitleAsset;
@@ -243,6 +251,8 @@ type
     property OnReceiverVolumeChanged: TMfCastReceiverVolumeEvent read FOnReceiverVolumeChanged write FOnReceiverVolumeChanged;
     property OnMediaStatus: TMfCastMediaStatusEvent read FOnMediaStatus write FOnMediaStatus;
     property OnError: TMfCastErrorEvent read FOnError write FOnError;
+    // Queried on the connecting thread; the handler must be thread-safe.
+    property OnConnectCancelRequested: TMfCastCancellationCheck read FOnConnectCancelRequested write FOnConnectCancelRequested;
     property OnLog: TMfCastLogEvent read FOnLog write FOnLog;
     property LoggingEnabled: Boolean read GetLoggingEnabled write SetLoggingEnabled;
   end;
@@ -265,7 +275,9 @@ uses
   MfCastAndroidTvRemote;
 
 type
-  TMfCastLogger = class(TInterfacedObject, IMfCastLogger)
+  TMfCastLogger = class(TInterfacedObject,
+                        IMfCastLogger)
+
   private
     FOwner: TMfCast;
 
@@ -281,6 +293,7 @@ type
 
 
 constructor TMfCastLogger.Create(const AOwner: TMfCast);
+
 begin
 
   inherited Create();
@@ -290,6 +303,7 @@ end;
 
 
 procedure TMfCastLogger.Detach();
+
 begin
 
   FOwner := nil;
@@ -299,6 +313,7 @@ end;
 procedure TMfCastLogger.Log(const ALevel: TMfCastLogLevel;
                             const ASource: string;
                             const AMessage: string);
+
 begin
 
   if Assigned(FOwner) then
@@ -366,9 +381,11 @@ begin
 
   if AEnableTranscoding then
     begin
+
       Components.SegmentPublisher := TMfCastSegmentPublisher.Create(Components.HttpServer);
       Components.DesktopPublisher := TMfCastSegmentPublisher.Create(Components.DesktopHttpServer,
-                                                                     'desktop.mp4', True);
+                                                                    'desktop.mp4',
+                                                                    True);
       Components.RemuxPipeline := TMfCastRemuxPipeline.Create();
       Components.TranscodePipeline := TMfCastTranscodePipeline.Create();
       Components.CapturePipeline := TMfCastDesktopCapturePipeline.Create();
@@ -381,6 +398,7 @@ begin
   FController.SetLogger(FLogger);
 
   Callbacks.Reset();
+  Callbacks.OnConnectCancelRequested := ControllerConnectCancelled;
   Callbacks.OnDeviceAdded := ControllerDeviceAdded;
   Callbacks.OnDeviceUpdated := ControllerDeviceUpdated;
   Callbacks.OnDeviceRemoved := ControllerDeviceRemoved;
@@ -406,6 +424,7 @@ begin
 
   if Assigned(FController) then
     begin
+
       Callbacks.Reset();
       FController.SetCallbacks(Callbacks);
       FController.SetLogger(nil);
@@ -424,6 +443,7 @@ begin
 
   if FMediaFoundationStarted then
     begin
+
       MFShutdown();
       FMediaFoundationStarted := False;
     end;
@@ -433,6 +453,7 @@ end;
 
 
 function TMfCast.Discover(): HRESULT;
+
 begin
 
   Result := FController.StartDiscovery();
@@ -442,7 +463,9 @@ end;
 function TMfCast.Discover(const ADevice: TMfCastDevice): HRESULT;
 var
   Targeted: IMfCastTargetedDiscovery;
+
 begin
+
   if Supports(FController, IMfCastTargetedDiscovery, Targeted) then
     Result := Targeted.DiscoverDevice(ADevice)
   else
@@ -451,6 +474,7 @@ end;
 
 
 function TMfCast.StopDiscovery(): HRESULT;
+
 begin
 
   Result := FController.StopDiscovery();
@@ -458,6 +482,7 @@ end;
 
 
 function TMfCast.RefreshDiscovery(): HRESULT;
+
 begin
 
   Result := FController.RefreshDiscovery();
@@ -465,12 +490,15 @@ end;
 
 
 function TMfCast.RefreshDiscovery(const ADevice: TMfCastDevice): HRESULT;
+
 begin
+
   Result := Discover(ADevice);
 end;
 
 
 function TMfCast.GetDevices(out ADevices: TMfCastDeviceArray): HRESULT;
+
 begin
 
   Result := FController.GetDevices(ADevices);
@@ -478,54 +506,101 @@ end;
 
 
 function TMfCast.GetDeviceName(const ADevice: TMfCastDevice;
-  out AName: string; out ADetail: string): HRESULT;
+                               out AName: string;
+                               out ADetail: string): HRESULT;
+
 begin
-  Result:=GetDeviceName(ADevice,TMfCastEurekaOptions.CreateDefault,AName,ADetail);
+
+  Result := GetDeviceName(ADevice,
+                          TMfCastEurekaOptions.CreateDefault,
+                          AName,
+                          ADetail);
 end;
+
 
 function TMfCast.GetDeviceName(const ADevice: TMfCastDevice;
-  const AOptions: TMfCastEurekaOptions; out AName: string;
-  out ADetail: string): HRESULT;
-var Info:TMfCastEurekaInfo;
+                               const AOptions: TMfCastEurekaOptions;
+                               out AName: string;
+                               out ADetail: string): HRESULT;
+var
+  Info: TMfCastEurekaInfo;
+
 begin
-  AName:='';
-  Result:=MfCastEurekaGetInfo(ADevice,AOptions,Info,ADetail);
-  if Succeeded(Result) then AName:=Info.Name;
-  if Failed(Result) then DispatchLog(cllWarning,'Eureka',ADetail)
-  else DispatchLog(cllDebug,'Eureka',ADetail);
+
+  AName := '';
+  Result := MfCastEurekaGetInfo(ADevice,
+                                AOptions,
+                                Info,
+                                ADetail);
+  if Succeeded(Result) then
+    AName := Info.Name;
+  if Failed(Result) then
+    DispatchLog(cllWarning,
+                'Eureka',
+                ADetail)
+  else
+    DispatchLog(cllDebug,
+                'Eureka',
+                ADetail);
 end;
 
-function TMfCast.RenameDevice(var ADevice: TMfCastDevice; const AName: string;
-  out ADetail: string): HRESULT;
+
+function TMfCast.RenameDevice(var ADevice: TMfCastDevice;
+                              const AName: string;
+                              out ADetail: string): HRESULT;
+
 begin
-  Result:=RenameDevice(ADevice,AName,TMfCastEurekaOptions.CreateDefault,ADetail);
+
+  Result := RenameDevice(ADevice,
+                         AName,
+                         TMfCastEurekaOptions.CreateDefault,
+                         ADetail);
 end;
 
-function TMfCast.RenameDevice(var ADevice: TMfCastDevice; const AName: string;
-  const AOptions: TMfCastEurekaOptions; out ADetail: string): HRESULT;
-var RenameResult:TMfCastEurekaRenameResult;I:Integer;
+
+function TMfCast.RenameDevice(var ADevice: TMfCastDevice;
+                              const AName: string;
+                              const AOptions: TMfCastEurekaOptions;
+                              out ADetail: string): HRESULT;
+var
+  RenameResult: TMfCastEurekaRenameResult;
+  I: Integer;
+
 begin
-  Result:=MfCastEurekaRenameDevice(ADevice,AName,AOptions,RenameResult,ADetail);
+
+  Result := MfCastEurekaRenameDevice(ADevice,
+                                     AName,
+                                     AOptions,
+                                     RenameResult,
+                                     ADetail);
   if Succeeded(Result) and RenameResult.Verified then
-  begin
-    ADevice.FriendlyName:=RenameResult.Info.Name;
-    for I:=0 to Length(ADevice.TxtEntries)-1 do
-      if SameText(ADevice.TxtEntries[I].Name,'fn') then
-        ADevice.TxtEntries[I].Value:=RenameResult.Info.Name;
-    // mDNS remains authoritative for the controller's device list and events.
-    // Discovery is asynchronous; its outcome cannot undo a verified rename.
-    RefreshDiscovery(ADevice);
-    DispatchLog(cllInfo,'Eureka',ADetail);
-  end
-  else DispatchLog(cllWarning,'Eureka',ADetail);
+    begin
+
+      ADevice.FriendlyName := RenameResult.Info.Name;
+      for I := 0 to Length(ADevice.TxtEntries) - 1 do
+        if SameText(ADevice.TxtEntries[I].Name, 'fn') then
+          ADevice.TxtEntries[I].Value := RenameResult.Info.Name;
+      // mDNS remains authoritative for the controller's device list and events.
+      // Discovery is asynchronous; its outcome cannot undo a verified rename.
+      RefreshDiscovery(ADevice);
+      DispatchLog(cllInfo,
+                  'Eureka',
+                  ADetail);
+    end
+  else
+    DispatchLog(cllWarning,
+                'Eureka',
+                ADetail);
 end;
 
 
 function TMfCast.GetMediaTracks(const ASource: string;
                                 out ATracks: TMfCastTrackInfoArray): HRESULT;
+
 begin
 
-  Result := FController.GetMediaTracks(ASource, ATracks);
+  Result := FController.GetMediaTracks(ASource,
+                                       ATracks);
 end;
 
 
@@ -542,6 +617,7 @@ begin
 
   if Assigned(FPreviewSink) then
     begin
+
       SinkResult := FPreviewSink.SetWindow(AWindow);
       if FAILED(SinkResult) or (Result = E_NOTIMPL) then
         Result := SinkResult;
@@ -550,6 +626,7 @@ end;
 
 
 function TMfCast.UpdatePreviewWindow(): HRESULT;
+
 begin
 
   if Assigned(FDirectPreviewPlayer) then
@@ -558,7 +635,9 @@ begin
     Result := E_NOTIMPL;
 end;
 
+
 function TMfCast.UpdatePreviewSubtitles(): HRESULT;
+
 begin
 
   if Assigned(FDirectPreviewPlayer) then
@@ -569,6 +648,7 @@ end;
 
 
 function TMfCast.SetAudioArtwork(const ASourceName: string): HRESULT;
+
 begin
 
   Result := FController.SetAudioArtwork(ASourceName);
@@ -576,6 +656,7 @@ end;
 
 
 function TMfCast.SetSourceResolver(const AResolver: IMfCastSourceResolver): HRESULT;
+
 begin
 
   Result := FController.SetSourceResolver(AResolver);
@@ -590,7 +671,7 @@ var
 begin
 
   Subtitle.Reset();
-  Result := Cast(ADevice, 
+  Result := Cast(ADevice,
                  ASource,
                  Subtitle,
                  cmmAutomatic,
@@ -600,6 +681,7 @@ end;
 
 
 function TMfCast.Connect(const ADevice: TMfCastDevice): HRESULT;
+
 begin
 
   Result := FController.Connect(ADevice);
@@ -613,7 +695,7 @@ var
 begin
 
   Subtitle.Reset();
-  Result := Load(ASource, 
+  Result := Load(ASource,
                  Subtitle,
                  cmmAutomatic,
                  csmNone,
@@ -670,6 +752,7 @@ end;
 function TMfCast.CastLiveFragmentedMp4(const ADevice: TMfCastDevice;
                                        const AInitSegment: TBytes;
                                        out AByteStream: IMFByteStream): HRESULT;
+
 begin
 
   Result := FController.CastLiveFragmentedMp4(ADevice,
@@ -681,6 +764,7 @@ end;
 function TMfCast.GetCaptureCapabilities(const ADevice: TMfCastDevice;
                                         const APreference: TMfCastVideoCodecPreference;
                                         out ACapabilities: TMfCastCaptureCapabilities): HRESULT;
+
 begin
 
   Result := MfCastGetCaptureCapabilities(ADevice,
@@ -692,27 +776,32 @@ end;
 function TMfCast.GetCaptureCapabilities(const ADevice: TMfCastDevice;
                                         const ASettings: TMfCastCaptureSettings;
                                         out ACapabilities: TMfCastCaptureCapabilities): HRESULT;
+
 begin
 
   // Explicit audio-only capture needs neither DXGI nor a hardware video encoder.
   if (Trim(ASettings.ArtworkSourceName) <> '') then
     begin
+
       ACapabilities.Reset();
 
       if ASettings.AudioOnly or (not ASettings.CaptureSystemAudio) then
         begin
+
           ACapabilities.SelectionReason := 'Audio with artwork requires system audio and a video track.';
           Exit(E_INVALIDARG);
         end;
 
       if MfCastDeviceIsAudioOnly(ADevice) then
         begin
+
           ACapabilities.SelectionReason := 'Audio with artwork requires a video-capable receiver.';
           Exit(E_INVALIDARG);
         end;
 
       if not FileExists(ASettings.ArtworkSourceName) then
         begin
+
           ACapabilities.SelectionReason := 'The selected artwork file does not exist.';
           Exit(HRESULT(DWORD($80070002)));
         end;
@@ -720,6 +809,7 @@ begin
 
   if ASettings.AudioOnly then
     begin
+
       ACapabilities.Reset();
       ACapabilities.AudioOnly := True;
       ACapabilities.SelectionReason :=
@@ -727,12 +817,14 @@ begin
       Result := S_OK;
     end
   else
-    Result := GetCaptureCapabilities(ADevice, ASettings.CodecPreference,
+    Result := GetCaptureCapabilities(ADevice,
+                                     ASettings.CodecPreference,
                                      ACapabilities);
 
   if SUCCEEDED(Result) and ACapabilities.AudioOnly and
-     (not ASettings.CaptureSystemAudio) then
+    (not ASettings.CaptureSystemAudio) then
     begin
+
       ACapabilities.SelectionReason :=
         'Audio-only capture requires system-audio capture to be enabled.';
       Result := E_INVALIDARG;
@@ -745,20 +837,20 @@ function TMfCast.CastDesktop(const ADevice: TMfCastDevice;
                              out ACapabilities: TMfCastCaptureCapabilities): HRESULT;
 var
   EffectiveSettings: TMfCastCaptureSettings;
-  
+
 begin
-  
+
   Result := GetCaptureCapabilities(ADevice,
                                    ASettings,
                                    ACapabilities);
   if FAILED(Result) then
     Exit;
-    
+
   EffectiveSettings := ASettings;
   EffectiveSettings.AudioOnly := ACapabilities.AudioOnly;
-  
 
-    
+
+
   Result := FController.CastDesktop(ADevice,
                                     EffectiveSettings,
                                     ACapabilities.SelectedVideoSubtype);
@@ -766,6 +858,7 @@ end;
 
 
 function TMfCast.Play(): HRESULT;
+
 begin
 
   Result := FController.Play();
@@ -773,6 +866,7 @@ end;
 
 
 function TMfCast.Pause(): HRESULT;
+
 begin
 
   Result := FController.Pause();
@@ -780,6 +874,7 @@ end;
 
 
 function TMfCast.Stop(): HRESULT;
+
 begin
 
   Result := FController.Stop();
@@ -801,6 +896,7 @@ end;
 
 
 function TMfCast.SelectAudioTrack(const ATrackId: Int64): HRESULT;
+
 begin
 
   Result := FController.SelectAudioTrack(ATrackId);
@@ -808,6 +904,7 @@ end;
 
 
 function TMfCast.SelectSubtitle(const ASubtitle: TMfCastSubtitleAsset): HRESULT;
+
 begin
 
   Result := FController.SelectSubtitle(ASubtitle);
@@ -815,6 +912,7 @@ end;
 
 
 function TMfCast.SelectSubtitle(const ATrackId: Int64): HRESULT;
+
 begin
 
   Result := FController.SelectSubtitleTrack(ATrackId);
@@ -822,6 +920,7 @@ end;
 
 
 function TMfCast.DisableSubtitles(): HRESULT;
+
 begin
 
   Result := FController.DisableSubtitles();
@@ -836,8 +935,8 @@ begin
 
   AStatus.Reset();
   if Supports(FController,
-               IMfCastReceiverVolume,
-               ReceiverVolume) then
+    IMfCastReceiverVolume,
+    ReceiverVolume) then
     Result := ReceiverVolume.GetReceiverVolume(AStatus)
   else
     Result := E_NOINTERFACE;
@@ -851,8 +950,8 @@ var
 begin
 
   if Supports(FController,
-               IMfCastReceiverVolume,
-               ReceiverVolume) then
+    IMfCastReceiverVolume,
+    ReceiverVolume) then
     Result := ReceiverVolume.SetReceiverVolume(AVolume)
   else
     Result := E_NOINTERFACE;
@@ -866,8 +965,8 @@ var
 begin
 
   if Supports(FController,
-               IMfCastReceiverVolume,
-               ReceiverVolume) then
+    IMfCastReceiverVolume,
+    ReceiverVolume) then
     Result := ReceiverVolume.SetReceiverMuted(AMuted)
   else
     Result := E_NOINTERFACE;
@@ -881,8 +980,8 @@ var
 begin
 
   if Supports(FController,
-               IMfCastReceiverVolume,
-               ReceiverVolume) then
+    IMfCastReceiverVolume,
+    ReceiverVolume) then
     Result := ReceiverVolume.RequestReceiverVolumeStatus()
   else
     Result := E_NOINTERFACE;
@@ -899,14 +998,14 @@ begin
 
   if (Volume < 0.0) then
     Volume := 0.0
-  else
-    if (Volume > 1.0) then
-      Volume := 1.0;
+  else if (Volume > 1.0) then
+    Volume := 1.0;
   Result := FController.SetVolume(Volume);
 end;
 
 
 function TMfCast.SetMuted(const AMuted: Boolean): HRESULT;
+
 begin
 
   Result := FController.SetMuted(AMuted);
@@ -914,22 +1013,29 @@ end;
 
 
 class function TMfCast.ApiVersion(): string;
+
 begin
+
   Result := MFCAST_API_VERSION;
 end;
 
 
 function TMfCast.ImportAndroidTvPairing(const ADevice: TMfCastDevice;
-  const APfx: TBytes): HRESULT;
+                                        const APfx: TBytes): HRESULT;
+
 begin
-  Result := MfCastImportAndroidTvPairing(ADevice, APfx);
+
+  Result := MfCastImportAndroidTvPairing(ADevice,
+                                         APfx);
   if Succeeded(Result) then
-    DispatchLog(cllInfo, 'AndroidTvRemote',
-      'Paired Android TV credential registered for this Cast device.')
+    DispatchLog(cllInfo,
+                'AndroidTvRemote',
+                'Paired Android TV credential registered for this Cast device.')
   else
-    DispatchLog(cllWarning, 'AndroidTvRemote',
-      Format('Could not register the paired Android TV credential: HRESULT $%.8x.',
-             [DWORD(Result)]));
+    DispatchLog(cllWarning,
+                'AndroidTvRemote',
+                Format('Could not register the paired Android TV credential: HRESULT $%.8x.',
+                       [DWORD(Result)]));
 end;
 
 
@@ -947,6 +1053,7 @@ end;
 function TMfCast.GetDevicePowerState(const ADevice: TMfCastDevice;
                                      out AIsOn: Boolean;
                                      out ADetail: string): HRESULT;
+
 begin
 
   Result := MfCastAndroidTvPower(ADevice,
@@ -989,6 +1096,7 @@ end;
 
 
 function TMfCast.Disconnect(): HRESULT;
+
 begin
 
   Result := FController.Disconnect();
@@ -996,6 +1104,7 @@ end;
 
 
 function TMfCast.State(): TMfCastState;
+
 begin
 
   Result := FController.GetState();
@@ -1003,6 +1112,7 @@ end;
 
 
 procedure TMfCast.ControllerDeviceAdded(const ADevice: TMfCastDevice);
+
 begin
 
   if Assigned(FOnDeviceAdded) then
@@ -1011,6 +1121,7 @@ end;
 
 
 procedure TMfCast.ControllerDeviceUpdated(const ADevice: TMfCastDevice);
+
 begin
 
   if Assigned(FOnDeviceUpdated) then
@@ -1019,6 +1130,7 @@ end;
 
 
 procedure TMfCast.ControllerDeviceRemoved(const ADeviceId: string);
+
 begin
 
   if Assigned(FOnDeviceRemoved) then
@@ -1028,10 +1140,11 @@ end;
 
 procedure TMfCast.ControllerStateChanged(const AOldState: TMfCastState;
                                          const ANewState: TMfCastState);
+
 begin
 
   if Assigned(FOnStateChanged) then
-    FOnStateChanged(AOldState, 
+    FOnStateChanged(AOldState,
                     ANewState);
 end;
 
@@ -1046,6 +1159,7 @@ end;
 
 
 procedure TMfCast.ControllerMediaStatus(const AStatus: TMfCastMediaStatus);
+
 begin
 
   if Assigned(FOnMediaStatus) then
@@ -1053,7 +1167,16 @@ begin
 end;
 
 
+function TMfCast.ControllerConnectCancelled(): Boolean;
+
+begin
+
+  Result := Assigned(FOnConnectCancelRequested) and FOnConnectCancelRequested();
+end;
+
+
 procedure TMfCast.ControllerError(const AError: TMfCastErrorInfo);
+
 begin
 
   if Assigned(FOnError) then
@@ -1075,7 +1198,8 @@ begin
   Text := Format('[MfCast][%s][%s] %s',
                  [MfCastLogLevelToString(ALevel), ASource, AMessage]);
 
-  OutputDebugString(PChar(MfCastFormatLogLine(Text, Now)));
+  OutputDebugString(PChar(MfCastFormatLogLine(Text,
+                                              Now)));
 
   if Assigned(FOnLog) then
     FOnLog(Self,
@@ -1086,6 +1210,7 @@ end;
 
 
 function TMfCast.GetLoggingEnabled(): Boolean;
+
 begin
 
   Result := InterlockedCompareExchange(FLoggingEnabled,
@@ -1095,6 +1220,7 @@ end;
 
 
 procedure TMfCast.SetLoggingEnabled(const AValue: Boolean);
+
 begin
 
   if AValue then

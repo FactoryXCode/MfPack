@@ -355,7 +355,7 @@ type
 
     constructor Create(const AServer: IMfCastHttpServer;
                        const AResourceName: string = '';
-                       const ADiskBacked: Boolean = False);
+                       const ADiskBacked: Boolean = True);
     destructor Destroy(); override;
 
     procedure SetLogger(const ALogger: IMfCastLogger);
@@ -2612,7 +2612,8 @@ begin
       Exit;
     end;
 
-  // Desktop receivers can reopen the URL from byte zero after a socket drop.
+  // File encoders rewrite MP4 headers when finalizing, and receivers can
+  // reopen the URL from byte zero after a socket drop.
   // Retain that session on disk, rather than keeping an unbounded RAM buffer
   // or discarding the MP4 initialization and old fragments. Delete-on-close
   // removes the temporary file when the session ends, including process exit.

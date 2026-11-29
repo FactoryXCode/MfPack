@@ -131,7 +131,9 @@ type
     cbBlockSize: Cardinal;
   end;
 
-  TMfCastTcpTransport = class(TInterfacedObject, IMfCastTransport)
+  TMfCastTcpTransport = class(TInterfacedObject,
+                              IMfCastTransport)
+
   private
     FSettings: TMfCastProtocolSettings;
     FLogger: IMfCastLogger;
@@ -279,6 +281,7 @@ const
 
 
 constructor TMfCastTcpTransport.Create();
+
 begin
 
   inherited Create();
@@ -292,6 +295,7 @@ end;
 
 
 destructor TMfCastTcpTransport.Destroy();
+
 begin
 
   Disconnect();
@@ -304,6 +308,7 @@ end;
 
 function TMfCastTcpTransport.Configure(
   const ASettings: TMfCastProtocolSettings): HRESULT;
+
 begin
 
   FSettings := ASettings;
@@ -312,6 +317,7 @@ end;
 
 
 procedure TMfCastTcpTransport.SetLogger(const ALogger: IMfCastLogger);
+
 begin
 
   FLogger := ALogger;
@@ -319,7 +325,9 @@ end;
 
 
 function TMfCastTcpTransport.SetClientCertificate(const ACertificate: Pointer): HRESULT;
+
 begin
+
   if IsConnected() then
     Exit(E_UNEXPECTED);
   FClientCertificate := ACertificate;
@@ -339,8 +347,11 @@ begin
     Exit;
 
   OldLength := Length(ATarget);
-  SetLength(ATarget, OldLength + Integer(ASize));
-  Move(ASource^, ATarget[OldLength], ASize);
+  SetLength(ATarget,
+            OldLength + Integer(ASize));
+  Move(ASource^,
+       ATarget[OldLength],
+       ASize);
 end;
 
 
@@ -355,10 +366,12 @@ begin
     Exit;
 
   if (ACount >= Cardinal(Length(ATarget))) then
-    begin
-      SetLength(ATarget, 0);
-      Exit;
-    end;
+      begin
+
+        SetLength(ATarget,
+                  0);
+        Exit;
+      end;
 
   Remaining := Length(ATarget) - Integer(ACount);
   Move(ATarget[Integer(ACount)],
@@ -371,25 +384,28 @@ end;
 
 
 procedure TMfCastTcpTransport.ClearTls();
+
 begin
 
   if FHaveCtxtHandle then
-    begin
-      DeleteSecurityContext(FCtxtHandle);
-      FillChar(FCtxtHandle,
-               SizeOf(FCtxtHandle),
-               0);
-      FHaveCtxtHandle := False;
-    end;
+      begin
+
+        DeleteSecurityContext(FCtxtHandle);
+        FillChar(FCtxtHandle,
+                 SizeOf(FCtxtHandle),
+                 0);
+        FHaveCtxtHandle := False;
+      end;
 
   if FHaveCredHandle then
-    begin
-      FreeCredentialsHandle(FCredHandle);
-      FillChar(FCredHandle,
-               SizeOf(FCredHandle),
-               0);
-      FHaveCredHandle := False;
-    end;
+      begin
+
+        FreeCredentialsHandle(FCredHandle);
+        FillChar(FCredHandle,
+                 SizeOf(FCredHandle),
+                 0);
+        FHaveCredHandle := False;
+      end;
 
   FTlsActive := False;
 
@@ -434,24 +450,27 @@ begin
 
   HostAnsi := AnsiString(Trim(AHost));
   if (HostAnsi = '') then
-    begin
-      Result := E_INVALIDARG;
-      Exit;
-    end;
+      begin
+
+        Result := E_INVALIDARG;
+        Exit;
+      end;
 
   AAddress.S_addr := inet_addr(PAnsiChar(HostAnsi));
   if (AAddress.S_addr <> u_long(INADDR_NONE)) then
-    begin
-      Result := S_OK;
-      Exit;
-    end;
+      begin
+
+        Result := S_OK;
+        Exit;
+      end;
 
   HostEntry := gethostbyname(PAnsiChar(HostAnsi));
   if not Assigned(HostEntry) or not Assigned(HostEntry^.h_addr_list[0]) then
-    begin
-      Result := LastSocketError();
-      Exit;
-    end;
+      begin
+
+        Result := LastSocketError();
+        Exit;
+      end;
 
   AAddress := PInAddr(HostEntry^.h_addr_list[0])^;
   Result := S_OK;
@@ -475,10 +494,11 @@ begin
 
   Cred.dwVersion := SCHANNEL_CRED_VERSION;
   if Assigned(FClientCertificate) then
-    begin
-      Cred.cCreds := 1;
-      Cred.paCred := @FClientCertificate;
-    end;
+      begin
+
+        Cred.cCreds := 1;
+        Cred.paCred := @FClientCertificate;
+      end;
   // Some Cast receivers reset the connection when offered TLS 1.3. The Cast
   // control channel works with TLS 1.2 on those receivers.
   Cred.grbitEnabledProtocols := SP_PROT_TLS1_2_CLIENT;
@@ -512,42 +532,47 @@ var
 begin
 
   if (ABuffer = nil) and (ASize > 0) then
-    begin
-      Result := E_POINTER;
-      Exit;
-    end;
+      begin
+
+        Result := E_POINTER;
+        Exit;
+      end;
 
   if not IsConnected() then
-    begin
-      Result := E_UNEXPECTED;
-      Exit;
-    end;
+      begin
+
+        Result := E_UNEXPECTED;
+        Exit;
+      end;
 
   TotalSent := 0;
   Ptr := PAnsiChar(ABuffer);
 
   while (TotalSent < ASize) do
-    begin
-      SentResult := send(FSocket,
-                         Ptr[TotalSent],
-                         ASize - TotalSent,
-                         0);
+      begin
 
-      if (SentResult = SOCKET_ERROR) then
-        begin
-          Result := LastSocketError();
-          Exit;
-        end;
+        SentResult := send(FSocket,
+                           Ptr[TotalSent],
+                           ASize - TotalSent,
+                           0);
 
-      if (SentResult = 0) then
-        begin
-          Result := E_FAIL;
-          Exit;
-        end;
+        if (SentResult = SOCKET_ERROR) then
+            begin
 
-      Inc(TotalSent,
-          Cardinal(SentResult));
-    end;
+              Result := LastSocketError();
+              Exit;
+            end;
+
+        if (SentResult = 0) then
+            begin
+
+              Result := E_FAIL;
+              Exit;
+            end;
+
+        Inc(TotalSent,
+            Cardinal(SentResult));
+      end;
 
   Result := S_OK;
 end;
@@ -563,23 +588,29 @@ begin
 
   ABytesRead := 0;
   if (ABuffer = nil) and (ABufferSize > 0) then
-    begin
-      Result := E_POINTER;
-      Exit;
-    end;
+      begin
+
+        Result := E_POINTER;
+        Exit;
+      end;
 
   if not IsConnected() then
-    begin
-      Result := E_UNEXPECTED;
-      Exit;
-    end;
+      begin
 
-  ReadCount := recv(FSocket, ABuffer^, ABufferSize, 0);
+        Result := E_UNEXPECTED;
+        Exit;
+      end;
+
+  ReadCount := recv(FSocket,
+                    ABuffer^,
+                    ABufferSize,
+                    0);
   if ReadCount = SOCKET_ERROR then
-    begin
-      Result := LastSocketError();
-      Exit;
-    end;
+      begin
+
+        Result := LastSocketError();
+        Exit;
+      end;
 
   ABytesRead := Cardinal(ReadCount);
   Result := S_OK;
@@ -618,154 +649,166 @@ begin
 
   TargetName := AnsiString(AHost);
   HaveContext := False;
-  {$IFDEF  WIN32}
+{$IFDEF  WIN32}
   Status := S_OK;
-  {$ENDIF}
+{$ENDIF}
 
   // Always perform the initial handshake, and retry incomplete input after
   // receiving more bytes. Status is assigned by SSPI on every iteration.
   while (True) do
-    begin
-      FillChar(OutBuffers,
-               SizeOf(OutBuffers),
-               0);
+      begin
 
-      OutBuffers[0].BufferType := SECBUFFER_TOKEN;
-      OutDesc.ulVersion := SECBUFFER_VERSION;
-      OutDesc.cBuffers := 1;
-      OutDesc.pBuffers := @OutBuffers[0];
+        FillChar(OutBuffers,
+                 SizeOf(OutBuffers),
+                 0);
 
-      if HaveContext then
-        begin
-          if Length(FEncryptedBuffer) = 0 then
+        OutBuffers[0].BufferType := SECBUFFER_TOKEN;
+        OutDesc.ulVersion := SECBUFFER_VERSION;
+        OutDesc.cBuffers := 1;
+        OutDesc.pBuffers := @OutBuffers[0];
+
+        if HaveContext then
             begin
-              Result := RawReceiveBuffer(@Temp[0],
-                                         SizeOf(Temp),
-                                         BytesRead);
+
+              if Length(FEncryptedBuffer) = 0 then
+                  begin
+
+                    Result := RawReceiveBuffer(@Temp[0],
+                                               SizeOf(Temp),
+                                               BytesRead);
+                    if FAILED(Result) then
+                      Exit;
+
+                    if (BytesRead = 0) then
+                        begin
+
+                          Result := HRESULT($80070000 or DWORD(WSAECONNRESET));
+                          Exit;
+                        end;
+
+                    AppendBytes(FEncryptedBuffer,
+                                @Temp[0],
+                                BytesRead);
+                  end;
+
+              Work := Copy(FEncryptedBuffer,
+                           0,
+                           Length(FEncryptedBuffer));
+
+              FillChar(InBuffers,
+                       SizeOf(InBuffers),
+                       0);
+
+              InBuffers[0].BufferType := SECBUFFER_TOKEN;
+              InBuffers[0].cbBuffer := Length(Work);
+              InBuffers[0].pvBuffer := @Work[0];
+              InBuffers[1].BufferType := SECBUFFER_EMPTY;
+              InDesc.ulVersion := SECBUFFER_VERSION;
+              InDesc.cBuffers := 2;
+              InDesc.pBuffers := @InBuffers[0];
+
+              Status := InitializeSecurityContextA(@FCredHandle,
+                                                   @FCtxtHandle,
+                                                   PAnsiChar(TargetName),
+                                                   ContextReq,
+                                                   0,
+                                                   SECURITY_NATIVE_DREP,
+                                                   @InDesc,
+                                                   0,
+                                                   FCtxtHandle,
+                                                   @OutDesc,
+                                                   ContextAttr,
+                                                   Expiry);
+
+              if (Status = SEC_E_INCOMPLETE_MESSAGE) then
+                  begin
+
+                    Result := RawReceiveBuffer(@Temp[0],
+                                               SizeOf(Temp),
+                                               BytesRead);
+
+                    if FAILED(Result) then
+                      Exit;
+
+                    if (BytesRead = 0) then
+                        begin
+
+                          Result := HRESULT($80070000 or DWORD(WSAECONNRESET));
+                          Exit;
+                        end;
+
+                    AppendBytes(FEncryptedBuffer,
+                                @Temp[0],
+                                BytesRead);
+                    Continue;
+                  end;
+
+              SetLength(FEncryptedBuffer,
+                        0);
+
+              if InBuffers[1].BufferType = SECBUFFER_EXTRA then
+                  begin
+
+                    ExtraSize := InBuffers[1].cbBuffer;
+
+                    if (ExtraSize > 0) then
+                      AppendBytes(FEncryptedBuffer,
+                                  Pointer(NativeUInt(InBuffers[1].pvBuffer)),
+                                  ExtraSize);
+                  end;
+            end
+        else
+            begin
+
+              Status := InitializeSecurityContextA(@FCredHandle,
+                                                   nil,
+                                                   PAnsiChar(TargetName),
+                                                   ContextReq,
+                                                   0,
+                                                   SECURITY_NATIVE_DREP,
+                                                   nil,
+                                                   0,
+                                                   FCtxtHandle,
+                                                   @OutDesc,
+                                                   ContextAttr,
+                                                   Expiry);
+
+              if (Status = SEC_E_OK) or (Status = SEC_I_CONTINUE_NEEDED) then
+                  begin
+
+                    FHaveCtxtHandle := True;
+                    HaveContext := True;
+                  end;
+            end;
+
+        if Assigned(OutBuffers[0].pvBuffer) and (OutBuffers[0].cbBuffer > 0) then
+            begin
+
+              Result := RawSendBuffer(OutBuffers[0].pvBuffer,
+                                      OutBuffers[0].cbBuffer);
+
+              FreeContextBuffer(OutBuffers[0].pvBuffer);
               if FAILED(Result) then
                 Exit;
-
-              if (BytesRead = 0) then
-                begin
-                  Result := E_FAIL;
-                  Exit;
-                end;
-
-              AppendBytes(FEncryptedBuffer,
-                          @Temp[0],
-                          BytesRead);
             end;
 
-          Work := Copy(FEncryptedBuffer,
-                       0,
-                       Length(FEncryptedBuffer));
-
-          FillChar(InBuffers,
-                   SizeOf(InBuffers),
-                   0);
-
-          InBuffers[0].BufferType := SECBUFFER_TOKEN;
-          InBuffers[0].cbBuffer := Length(Work);
-          InBuffers[0].pvBuffer := @Work[0];
-          InBuffers[1].BufferType := SECBUFFER_EMPTY;
-          InDesc.ulVersion := SECBUFFER_VERSION;
-          InDesc.cBuffers := 2;
-          InDesc.pBuffers := @InBuffers[0];
-
-          Status := InitializeSecurityContextA(@FCredHandle,
-                                               @FCtxtHandle,
-                                               PAnsiChar(TargetName),
-                                               ContextReq,
-                                               0,
-                                               SECURITY_NATIVE_DREP,
-                                               @InDesc,
-                                               0,
-                                               FCtxtHandle,
-                                               @OutDesc,
-                                               ContextAttr,
-                                               Expiry);
-
-          if (Status = SEC_E_INCOMPLETE_MESSAGE) then
+        if (Status <> SEC_E_OK) and (Status <> SEC_I_CONTINUE_NEEDED) then
             begin
-              Result := RawReceiveBuffer(@Temp[0],
-                                         SizeOf(Temp),
-                                         BytesRead);
 
-              if FAILED(Result) then
-                Exit;
-
-              if (BytesRead = 0) then
-                begin
-                  Result := E_FAIL;
-                  Exit;
-                end;
-
-              AppendBytes(FEncryptedBuffer,
-                          @Temp[0],
-                          BytesRead);
-              Continue;
+              Result := Status;
+              Exit;
             end;
 
-          SetLength(FEncryptedBuffer,
-                    0);
-
-          if InBuffers[1].BufferType = SECBUFFER_EXTRA then
-            begin
-              ExtraSize := InBuffers[1].cbBuffer;
-
-              if (ExtraSize > 0) then
-                AppendBytes(FEncryptedBuffer,
-                            Pointer(NativeUInt(InBuffers[1].pvBuffer)),
-                            ExtraSize);
-            end;
-        end
-      else
-        begin
-          Status := InitializeSecurityContextA(@FCredHandle,
-                                               nil,
-                                               PAnsiChar(TargetName),
-                                               ContextReq,
-                                               0,
-                                               SECURITY_NATIVE_DREP,
-                                               nil,
-                                               0,
-                                               FCtxtHandle,
-                                               @OutDesc,
-                                               ContextAttr,
-                                               Expiry);
-
-          if (Status = SEC_E_OK) or (Status = SEC_I_CONTINUE_NEEDED) then
-            begin
-              FHaveCtxtHandle := True;
-              HaveContext := True;
-            end;
-        end;
-
-      if Assigned(OutBuffers[0].pvBuffer) and (OutBuffers[0].cbBuffer > 0) then
-        begin
-          Result := RawSendBuffer(OutBuffers[0].pvBuffer,
-                                  OutBuffers[0].cbBuffer);
-
-          FreeContextBuffer(OutBuffers[0].pvBuffer);
-          if FAILED(Result) then
-            Exit;
-        end;
-
-      if (Status <> SEC_E_OK) and (Status <> SEC_I_CONTINUE_NEEDED) then
-        begin
-          Result := Status;
-          Exit;
-        end;
-
-      if (Status = SEC_E_OK) then
-        Break;
-    end;
+        if (Status = SEC_E_OK) then
+          Break;
+      end;
 
   if (Status <> SEC_E_OK) then
-    begin
-      Result := Status;
-      Exit;
-    end;
+      begin
+
+        Result := Status;
+        Exit;
+      end;
 
   Result := QueryContextAttributesA(FCtxtHandle,
                                     SECPKG_ATTR_STREAM_SIZES,
@@ -800,17 +843,20 @@ begin
     Disconnect();
 
   if not FWSAStarted then
-    begin
-      if (WSAStartup($0202,
-                    WsaData) <> 0) then
-        begin
-          Result := LastSocketError();
-          Exit;
-        end;
-      FWSAStarted := True;
-    end;
+      begin
 
-  Result := ResolveHost(AHost, ResolvedAddress);
+        if (WSAStartup($0202,
+                      WsaData) <> 0) then
+            begin
+
+              Result := LastSocketError();
+              Exit;
+            end;
+        FWSAStarted := True;
+      end;
+
+  Result := ResolveHost(AHost,
+                        ResolvedAddress);
   if FAILED(Result) then
     Exit;
 
@@ -819,10 +865,11 @@ begin
                     IPPROTO_TCP);
 
   if (FSocket = INVALID_SOCKET) then
-    begin
-      Result := LastSocketError();
-      Exit;
-    end;
+      begin
+
+        Result := LastSocketError();
+        Exit;
+      end;
 
   Timeout := Integer(FSettings.ReadTimeoutMs);
 
@@ -851,126 +898,135 @@ begin
   Addr.sin_addr := ResolvedAddress;
 
   if (FSettings.ConnectTimeoutMs > 0) then
-    begin
+      begin
 
-      // SO_RCVTIMEO and SO_SNDTIMEO do not bound connect(). Use a temporary
-      // non-blocking socket so a sleeping or stale mDNS endpoint cannot hold
-      // the caller for the Windows TCP timeout (which can be minutes).
-      NonBlocking := 1;
+        // SO_RCVTIMEO and SO_SNDTIMEO do not bound connect(). Use a temporary
+        // non-blocking socket so a sleeping or stale mDNS endpoint cannot hold
+        // the caller for the Windows TCP timeout (which can be minutes).
+        NonBlocking := 1;
 
-      if (ioctlsocket(FSocket,
-                     FIONBIO,
-                     NonBlocking) = SOCKET_ERROR) then
-        begin
-          Result := LastSocketError();
-          Disconnect();
-          Exit;
-        end;
-
-      ConnectResult := WinApi.WinSock.connect(FSocket,
-                                              TSockAddr(Addr),
-                                              SizeOf(Addr));
-      if (ConnectResult = SOCKET_ERROR) then
-        begin
-          SocketError := WSAGetLastError();
-
-          if (SocketError <> WSAEWOULDBLOCK) and
-             (SocketError <> WSAEINPROGRESS) and
-             (SocketError <> WSAEALREADY) then
+        if (ioctlsocket(FSocket,
+                       FIONBIO,
+                       NonBlocking) = SOCKET_ERROR) then
             begin
+
+              Result := LastSocketError();
+              Disconnect();
+              Exit;
+            end;
+
+        ConnectResult := WinApi.WinSock.connect(FSocket,
+                                                TSockAddr(Addr),
+                                                SizeOf(Addr));
+        if (ConnectResult = SOCKET_ERROR) then
+            begin
+
+              SocketError := WSAGetLastError();
+
+              if (SocketError <> WSAEWOULDBLOCK) and
+                 (SocketError <> WSAEINPROGRESS) and
+                 (SocketError <> WSAEALREADY) then
+                  begin
+
+                    NonBlocking := 0;
+
+                    ioctlsocket(FSocket,
+                                FIONBIO,
+                                NonBlocking);
+
+                    Result := HRESULT($80070000 or DWORD(SocketError));
+                    Disconnect();
+                    Exit;
+                  end;
+
+              FillChar(WriteSet,
+                       SizeOf(WriteSet),
+                       0);
+
+              FillChar(ErrorSet,
+                       SizeOf(ErrorSet),
+                       0);
+
+              FD_SET(FSocket,
+                     WriteSet);
+
+              FD_SET(FSocket,
+                     ErrorSet);
+
+              SelectTimeout.tv_sec := FSettings.ConnectTimeoutMs div 1000;
+              SelectTimeout.tv_usec := (FSettings.ConnectTimeoutMs mod 1000) * 1000;
+
+              SelectResult := select(0,
+                                     nil,
+                                     @WriteSet,
+                                     @ErrorSet,
+                                     @SelectTimeout);
+
+              if (SelectResult = 0) then
+                SocketError := WSAETIMEDOUT
+              else
+                if (SelectResult = SOCKET_ERROR) then
+                  SocketError := WSAGetLastError()
+                else
+                    begin
+
+                      SocketError := 0;
+                      SocketErrorLength := SizeOf(SocketError);
+
+                      if (getsockopt(FSocket,
+                                    SOL_SOCKET,
+                                    SO_ERROR,
+                                    PAnsiChar(@SocketError),
+                                    SocketErrorLength) = SOCKET_ERROR) then
+                        SocketError := WSAGetLastError();
+                  end;
+
               NonBlocking := 0;
 
-              ioctlsocket(FSocket,
-                          FIONBIO,
-                          NonBlocking);
+              if (ioctlsocket(FSocket,
+                             FIONBIO,
+                             NonBlocking) = SOCKET_ERROR) then
+                  begin
 
-              Result := HRESULT($80070000 or DWORD(SocketError));
-              Disconnect();
-              Exit;
-            end;
+                    Result := LastSocketError();
+                    Disconnect();
+                    Exit;
+                  end;
 
-          FillChar(WriteSet,
-                   SizeOf(WriteSet),
-                   0);
+              if (SocketError <> 0) then
+                  begin
 
-          FillChar(ErrorSet,
-                   SizeOf(ErrorSet),
-                   0);
-
-          FD_SET(FSocket,
-                 WriteSet);
-
-          FD_SET(FSocket,
-                 ErrorSet);
-
-          SelectTimeout.tv_sec := FSettings.ConnectTimeoutMs div 1000;
-          SelectTimeout.tv_usec := (FSettings.ConnectTimeoutMs mod 1000) * 1000;
-
-          SelectResult := select(0,
-                                 nil,
-                                 @WriteSet,
-                                 @ErrorSet,
-                                 @SelectTimeout);
-
-          if (SelectResult = 0) then
-            SocketError := WSAETIMEDOUT
-          else
-            if (SelectResult = SOCKET_ERROR) then
-              SocketError := WSAGetLastError()
-            else
-              begin
-                SocketError := 0;
-                SocketErrorLength := SizeOf(SocketError);
-
-                if (getsockopt(FSocket,
-                              SOL_SOCKET,
-                              SO_ERROR,
-                              PAnsiChar(@SocketError),
-                              SocketErrorLength) = SOCKET_ERROR) then
-                  SocketError := WSAGetLastError();
-            end;
-
-          NonBlocking := 0;
-
-          if (ioctlsocket(FSocket,
-                         FIONBIO,
-                         NonBlocking) = SOCKET_ERROR) then
+                    Result := HRESULT($80070000 or DWORD(SocketError));
+                    Disconnect();
+                    Exit;
+                  end;
+            end
+        else
             begin
-              Result := LastSocketError();
-              Disconnect();
-              Exit;
-            end;
 
-          if (SocketError <> 0) then
-            begin
-              Result := HRESULT($80070000 or DWORD(SocketError));
-              Disconnect();
-              Exit;
-            end;
-        end
-      else
-        begin
-          NonBlocking := 0;
+              NonBlocking := 0;
 
-          if (ioctlsocket(FSocket,
-                         FIONBIO,
-                         NonBlocking) = SOCKET_ERROR) then
-            begin
-              Result := LastSocketError();
-              Disconnect();
-              Exit;
+              if (ioctlsocket(FSocket,
+                             FIONBIO,
+                             NonBlocking) = SOCKET_ERROR) then
+                  begin
+
+                    Result := LastSocketError();
+                    Disconnect();
+                    Exit;
+                  end;
             end;
-        end;
-    end
+      end
   else
     if (WinApi.WinSock.connect(FSocket,
                                TSockAddr(Addr),
                                SizeOf(Addr)) = SOCKET_ERROR) then
-      begin
-        Result := LastSocketError();
-        Disconnect();
-        Exit;
-      end;
+        begin
+
+          Result := LastSocketError();
+          Disconnect();
+          Exit;
+        end;
 
   Result := DoTlsHandshake(AHost);
   if FAILED(Result) then
@@ -979,17 +1035,19 @@ end;
 
 
 function TMfCastTcpTransport.Disconnect(): HRESULT;
+
 begin
 
   ClearTls();
 
   if (FSocket <> INVALID_SOCKET) then
-    begin
-      shutdown(FSocket,
-               SD_BOTH);
-      WinApi.WinSock.closesocket(FSocket);
-      FSocket := INVALID_SOCKET;
-    end;
+      begin
+
+        shutdown(FSocket,
+                 SD_BOTH);
+        WinApi.WinSock.closesocket(FSocket);
+        FSocket := INVALID_SOCKET;
+      end;
 
   Result := S_OK;
 end;
@@ -1009,72 +1067,75 @@ var
 begin
 
   if (ABuffer = nil) and (ASize > 0) then
-    begin
-      Result := E_POINTER;
-      Exit;
-    end;
+      begin
+
+        Result := E_POINTER;
+        Exit;
+      end;
 
   if not FTlsActive then
-    begin
-      Result := RawSendBuffer(ABuffer,
-                              ASize);
-      Exit;
-    end;
+      begin
+
+        Result := RawSendBuffer(ABuffer,
+                                ASize);
+        Exit;
+      end;
 
   Offset := 0;
   PlainPtr := PAnsiChar(ABuffer);
 
   while (Offset < ASize) do
-    begin
-      ChunkSize := ASize - Offset;
+      begin
 
-      if (FStreamSizes.cbMaximumMessage > 0) and
-         (ChunkSize > FStreamSizes.cbMaximumMessage) then
-        ChunkSize := FStreamSizes.cbMaximumMessage;
+        ChunkSize := ASize - Offset;
 
-      SetLength(Packet,
-                FStreamSizes.cbHeader + ChunkSize + FStreamSizes.cbTrailer);
+        if (FStreamSizes.cbMaximumMessage > 0) and
+           (ChunkSize > FStreamSizes.cbMaximumMessage) then
+          ChunkSize := FStreamSizes.cbMaximumMessage;
 
-      if (ChunkSize > 0) then
-        Move(PlainPtr[Offset],
-             Packet[FStreamSizes.cbHeader],
-             ChunkSize);
+        SetLength(Packet,
+                  FStreamSizes.cbHeader + ChunkSize + FStreamSizes.cbTrailer);
 
-      FillChar(Buffers,
-               SizeOf(Buffers),
-               0);
+        if (ChunkSize > 0) then
+          Move(PlainPtr[Offset],
+               Packet[FStreamSizes.cbHeader],
+               ChunkSize);
 
-      Buffers[0].BufferType := SECBUFFER_STREAM_HEADER;
-      Buffers[0].cbBuffer := FStreamSizes.cbHeader;
-      Buffers[0].pvBuffer := @Packet[0];
-      Buffers[1].BufferType := SECBUFFER_DATA;
-      Buffers[1].cbBuffer := ChunkSize;
-      Buffers[1].pvBuffer := @Packet[FStreamSizes.cbHeader];
-      Buffers[2].BufferType := SECBUFFER_STREAM_TRAILER;
-      Buffers[2].cbBuffer := FStreamSizes.cbTrailer;
-      Buffers[2].pvBuffer := @Packet[FStreamSizes.cbHeader + ChunkSize];
-      Buffers[3].BufferType := SECBUFFER_EMPTY;
+        FillChar(Buffers,
+                 SizeOf(Buffers),
+                 0);
 
-      Desc.ulVersion := SECBUFFER_VERSION;
-      Desc.cBuffers := 4;
-      Desc.pBuffers := @Buffers[0];
+        Buffers[0].BufferType := SECBUFFER_STREAM_HEADER;
+        Buffers[0].cbBuffer := FStreamSizes.cbHeader;
+        Buffers[0].pvBuffer := @Packet[0];
+        Buffers[1].BufferType := SECBUFFER_DATA;
+        Buffers[1].cbBuffer := ChunkSize;
+        Buffers[1].pvBuffer := @Packet[FStreamSizes.cbHeader];
+        Buffers[2].BufferType := SECBUFFER_STREAM_TRAILER;
+        Buffers[2].cbBuffer := FStreamSizes.cbTrailer;
+        Buffers[2].pvBuffer := @Packet[FStreamSizes.cbHeader + ChunkSize];
+        Buffers[3].BufferType := SECBUFFER_EMPTY;
 
-      Result := EncryptMessage(FCtxtHandle,
-                               0,
-                               @Desc,
-                               0);
-      if FAILED(Result) then
-        Exit;
+        Desc.ulVersion := SECBUFFER_VERSION;
+        Desc.cBuffers := 4;
+        Desc.pBuffers := @Buffers[0];
 
-      PacketSize := Buffers[0].cbBuffer + Buffers[1].cbBuffer + Buffers[2].cbBuffer;
-      Result := RawSendBuffer(@Packet[0],
-                              PacketSize);
-      if FAILED(Result) then
-        Exit;
+        Result := EncryptMessage(FCtxtHandle,
+                                 0,
+                                 @Desc,
+                                 0);
+        if FAILED(Result) then
+          Exit;
 
-      Inc(Offset,
-          ChunkSize);
-    end;
+        PacketSize := Buffers[0].cbBuffer + Buffers[1].cbBuffer + Buffers[2].cbBuffer;
+        Result := RawSendBuffer(@Packet[0],
+                                PacketSize);
+        if FAILED(Result) then
+          Exit;
+
+        Inc(Offset,
+            ChunkSize);
+      end;
 
   Result := S_OK;
 end;
@@ -1097,116 +1158,128 @@ begin
   DataCopied := False;
 
   while not DataCopied do
-    begin
-      if (Length(FEncryptedBuffer) = 0) then
-        begin
-          Result := RawReceiveBuffer(@Temp[0],
-                                     SizeOf(Temp),
-                                     BytesRead);
+      begin
 
-          if FAILED(Result) then
-            Exit;
-
-          if (BytesRead = 0) then
+        if (Length(FEncryptedBuffer) = 0) then
             begin
-              Result := E_FAIL;
+
+              Result := RawReceiveBuffer(@Temp[0],
+                                         SizeOf(Temp),
+                                         BytesRead);
+
+              if FAILED(Result) then
+                Exit;
+
+              if (BytesRead = 0) then
+                  begin
+
+                    Result := E_FAIL;
+                    Exit;
+                  end;
+
+              AppendBytes(FEncryptedBuffer,
+                          @Temp[0],
+                          BytesRead);
+            end;
+
+        Work := Copy(FEncryptedBuffer,
+                     0,
+                     Length(FEncryptedBuffer));
+
+        FillChar(Buffers,
+                 SizeOf(Buffers),
+                 0);
+
+        Buffers[0].BufferType := SECBUFFER_DATA;
+        Buffers[0].cbBuffer := Length(Work);
+        Buffers[0].pvBuffer := @Work[0];
+        Buffers[1].BufferType := SECBUFFER_EMPTY;
+        Buffers[2].BufferType := SECBUFFER_EMPTY;
+        Buffers[3].BufferType := SECBUFFER_EMPTY;
+
+        Desc.ulVersion := SECBUFFER_VERSION;
+        Desc.cBuffers := 4;
+        Desc.pBuffers := @Buffers[0];
+
+        Result := DecryptMessage(FCtxtHandle,
+                                 @Desc,
+                                 0,
+                                 Qop);
+
+        if (Result = SEC_E_INCOMPLETE_MESSAGE) then
+            begin
+
+              Result := RawReceiveBuffer(@Temp[0],
+                                         SizeOf(Temp),
+                                         BytesRead);
+
+              if FAILED(Result) then
+                Exit;
+
+              if (BytesRead = 0) then
+                  begin
+
+                    Result := E_FAIL;
+                    Exit;
+                  end;
+
+              AppendBytes(FEncryptedBuffer,
+                          @Temp[0],
+                          BytesRead);
+
+              Continue;
+            end;
+
+        if (Result = SEC_I_CONTEXT_EXPIRED) then
+            begin
+
+              Disconnect();
+              Result := E_UNEXPECTED;
               Exit;
             end;
 
-          AppendBytes(FEncryptedBuffer,
-                      @Temp[0],
-                      BytesRead);
-        end;
-
-      Work := Copy(FEncryptedBuffer,
-                   0,
-                   Length(FEncryptedBuffer));
-
-      FillChar(Buffers,
-               SizeOf(Buffers),
-               0);
-
-      Buffers[0].BufferType := SECBUFFER_DATA;
-      Buffers[0].cbBuffer := Length(Work);
-      Buffers[0].pvBuffer := @Work[0];
-      Buffers[1].BufferType := SECBUFFER_EMPTY;
-      Buffers[2].BufferType := SECBUFFER_EMPTY;
-      Buffers[3].BufferType := SECBUFFER_EMPTY;
-
-      Desc.ulVersion := SECBUFFER_VERSION;
-      Desc.cBuffers := 4;
-      Desc.pBuffers := @Buffers[0];
-
-      Result := DecryptMessage(FCtxtHandle,
-                               @Desc,
-                               0,
-                               Qop);
-
-      if (Result = SEC_E_INCOMPLETE_MESSAGE) then
-        begin
-          Result := RawReceiveBuffer(@Temp[0], SizeOf(Temp), BytesRead);
-
-          if FAILED(Result) then
-            Exit;
-
-          if (BytesRead = 0) then
+        if (Result = SEC_I_RENEGOTIATE) then
             begin
-              Result := E_FAIL;
+
+              Result := E_NOTIMPL;
               Exit;
             end;
 
-          AppendBytes(FEncryptedBuffer,
-                      @Temp[0],
-                      BytesRead);
-
-          Continue;
-        end;
-
-      if (Result = SEC_I_CONTEXT_EXPIRED) then
-        begin
-          Disconnect();
-          Result := E_UNEXPECTED;
+        if FAILED(Result) then
           Exit;
-        end;
 
-      if (Result = SEC_I_RENEGOTIATE) then
-        begin
-          Result := E_NOTIMPL;
-          Exit;
-        end;
+        SetLength(FEncryptedBuffer,
+                  0);
 
-      if FAILED(Result) then
-        Exit;
-
-      SetLength(FEncryptedBuffer,
-                0);
-
-      for I := 0 to 3 do
-        begin
-          if (Buffers[I].BufferType = SECBUFFER_DATA) and
-             Assigned(Buffers[I].pvBuffer) and
-             (Buffers[I].cbBuffer > 0) then
+        for I := 0 to 3 do
             begin
-              AppendBytes(FPlainBuffer,
-                          Buffers[I].pvBuffer,
-                          Buffers[I].cbBuffer);
 
-              DataCopied := True;
+              if (Buffers[I].BufferType = SECBUFFER_DATA) and
+                 Assigned(Buffers[I].pvBuffer) and
+                 (Buffers[I].cbBuffer > 0) then
+                  begin
+
+                    AppendBytes(FPlainBuffer,
+                                Buffers[I].pvBuffer,
+                                Buffers[I].cbBuffer);
+
+                    DataCopied := True;
+                  end;
+
+              if (Buffers[I].BufferType = SECBUFFER_EXTRA) and
+                 Assigned(Buffers[I].pvBuffer) and
+                 (Buffers[I].cbBuffer > 0) then
+                AppendBytes(FEncryptedBuffer,
+                            Buffers[I].pvBuffer,
+                            Buffers[I].cbBuffer);
             end;
-
-          if (Buffers[I].BufferType = SECBUFFER_EXTRA) and
-             Assigned(Buffers[I].pvBuffer) and
-             (Buffers[I].cbBuffer > 0) then
-            AppendBytes(FEncryptedBuffer,
-                        Buffers[I].pvBuffer,
-                        Buffers[I].cbBuffer);
-        end;
-    end;
+      end;
 end;
 
 
 function TMfCastTcpTransport.ReceiveBuffer(ABuffer: Pointer;
-                                           const ABufferSize: Cardinal; out ABytesRead: Cardinal): HRESULT;
+                                           const ABufferSize: Cardinal;
+                                           out ABytesRead: Cardinal): HRESULT;
 var
   ToCopy: Cardinal;
 
@@ -1215,40 +1288,44 @@ begin
   ABytesRead := 0;
 
   if (ABuffer = nil) and (ABufferSize > 0) then
-    begin
-      Result := E_POINTER;
-      Exit;
-    end;
+      begin
+
+        Result := E_POINTER;
+        Exit;
+      end;
 
   if not FTlsActive then
-    begin
-      Result := RawReceiveBuffer(ABuffer,
-                                 ABufferSize,
-                                 ABytesRead);
-      Exit;
-    end;
+      begin
+
+        Result := RawReceiveBuffer(ABuffer,
+                                   ABufferSize,
+                                   ABytesRead);
+        Exit;
+      end;
 
   if (Length(FPlainBuffer) = 0) then
-    begin
-      Result := DecryptNextRecord();
+      begin
 
-      if FAILED(Result) then
-        Exit;
-    end;
+        Result := DecryptNextRecord();
+
+        if FAILED(Result) then
+          Exit;
+      end;
 
   ToCopy := ABufferSize;
   if (ToCopy > Cardinal(Length(FPlainBuffer))) then
     ToCopy := Length(FPlainBuffer);
 
   if (ToCopy > 0) then
-    begin
-      Move(FPlainBuffer[0],
-           ABuffer^,
-           ToCopy);
+      begin
 
-      ConsumeBytes(FPlainBuffer,
-                   ToCopy);
-    end;
+        Move(FPlainBuffer[0],
+             ABuffer^,
+             ToCopy);
+
+        ConsumeBytes(FPlainBuffer,
+                     ToCopy);
+      end;
 
   ABytesRead := ToCopy;
   Result := S_OK;
@@ -1256,6 +1333,7 @@ end;
 
 
 function TMfCastTcpTransport.IsConnected(): Boolean;
+
 begin
 
   Result := (FSocket <> INVALID_SOCKET);

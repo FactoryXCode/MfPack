@@ -83,6 +83,7 @@ type
   TMfCastChannel = class;
 
   TMfCastChannelWorker = class(TThread)
+
   private
     FOwner: TMfCastChannel;
 
@@ -98,6 +99,7 @@ type
   TMfCastChannel = class(TInterfacedObject,
                          IMfCastChannel,
                          IMfCastReceiverVolume)
+
   private
     FSettings: TMfCastProtocolSettings;
     FTransport: IMfCastTransport;
@@ -105,6 +107,9 @@ type
     FLogger: IMfCastLogger;
     FState: TMfCastState;
     FRequestId: Cardinal;
+    FMediaStatusRequestIds: array[0..31] of Cardinal;
+    FMediaStatusRequestIndex: Integer;
+    FMediaStatusPollingDisabled: Boolean;
     FSessionId: string;
     FTransportId: string;
     FMediaSessionId: Int64;
@@ -128,6 +133,7 @@ type
     procedure UpdateReceiverVolume(const AJson: string);
     procedure ClearReceiverVolume();
     function NextRequestId(): Cardinal;
+    function IsMediaStatusRequest(const ARequestId: Int64): Boolean;
     function SendLaunchReceiverRequest(): HRESULT;
     function SendJson(const ADestinationId: string;
                       const ANamespace: string;
@@ -168,6 +174,7 @@ type
     function SetReceiverVolume(const AVolume: Single): HRESULT;
     function SetReceiverMuted(const AMuted: Boolean): HRESULT;
     function RequestReceiverVolumeStatus(): HRESULT;
+    function SynchronizeReceiverVolume(const ATimeoutMs: Cardinal): HRESULT;
     function RequestReceiverStatus(): HRESULT;
     function RequestMediaStatus(): HRESULT;
     function SynchronizeMediaStatus(const ATimeoutMs: Cardinal): HRESULT;
@@ -221,6 +228,7 @@ end;
 
 procedure MfCastAppendVarUInt(var AData: TBytes;
                               AValue: Cardinal);
+
 begin
 
   repeat
@@ -258,23 +266,25 @@ end;
 procedure MfCastAppendProtoVarUInt(var AData: TBytes;
                                    const AFieldNumber: Cardinal;
                                    const AValue: Cardinal);
+
 begin
 
   MfCastAppendVarUInt(AData,
-                     (AFieldNumber shl 3) or 0);
+                      (AFieldNumber shl 3) or 0);
   MfCastAppendVarUInt(AData,
                       AValue);
 end;
 
 
 function MfCastStreamTypeToString(const AStreamType: TMfCastStreamType): string;
+
 begin
 
   case AStreamType of
     cstLive: Result := 'LIVE';
     cstNone: Result := 'NONE';
-  else
-    Result := 'BUFFERED';
+    else
+      Result := 'BUFFERED';
   end;
 end;
 
@@ -296,12 +306,12 @@ begin
       #10: Result := Result + '\n';
       #12: Result := Result + '\f';
       LFEED: Result := Result + '\r';
-    else
-      if (Ord(AValue[I]) < 32) then
-        Result := Result + '\u' + IntToHex(Ord(AValue[I]),
-                                           4)
       else
-        Result := Result + AValue[I];
+        if (Ord(AValue[I]) < 32) then
+          Result := Result + '\u' + IntToHex(Ord(AValue[I]),
+                                             4)
+        else
+          Result := Result + AValue[I];
     end;
 end;
 
@@ -310,6 +320,7 @@ function MfCastBuildMessage(const ASourceId: string;
                             const ADestinationId: string;
                             const ANamespace: string;
                             const AJsonPayload: string): TBytes;
+
 begin
 
   SetLength(Result,
@@ -384,6 +395,7 @@ begin
 
       if (B and $80) = 0 then
         begin
+
           Result := True;
           Exit;
         end;
@@ -408,8 +420,8 @@ begin
   AValue := '';
 
   if not MfCastReadVarUInt(AData,
-                           AIndex,
-                           ValueLength) then
+    AIndex,
+    ValueLength) then
     Exit;
 
   if (ValueLength > Cardinal(Length(AData) - AIndex)) then
@@ -458,8 +470,10 @@ begin
 
   while (I <= Length(AJson)) do
     begin
+
       if Escaped then
         begin
+
           case AJson[I] of
             '"': Result := Result + '"';
             '\': Result := Result + '\';
@@ -469,20 +483,18 @@ begin
             'n': Result := Result + #10;
             'f': Result := Result + #12;
             'r': Result := Result + LFEED;
-          else
-            Result := Result + AJson[I];
+            else
+              Result := Result + AJson[I];
           end;
 
           Escaped := False;
         end
+      else if (AJson[I] = '\') then
+        Escaped := True
+      else if (AJson[I] = '"') then
+        Exit
       else
-        if (AJson[I] = '\') then
-          Escaped := True
-        else
-          if (AJson[I] = '"') then
-            Exit
-          else
-            Result := Result + AJson[I];
+        Result := Result + AJson[I];
       Inc(I);
     end;
 end;
@@ -530,32 +542,32 @@ begin
 
   while (I <= Length(AJson)) do
     begin
+
       if InString then
         begin
 
           if Escaped then
             Escaped := False
-          else
-            if (AJson[I] = '\') then
-              Escaped := True
-            else
-              if (AJson[I] = '"') then
-                InString := False;
+          else if (AJson[I] = '\') then
+            Escaped := True
+          else if (AJson[I] = '"') then
+            InString := False;
         end
       else
         case AJson[I] of
           '"': InString := True;
           '{': Inc(Depth);
-          '}': begin
-                 Dec(Depth);
-                 if (Depth = 0) then
-                   begin
-                     Result := Copy(AJson,
-                                    Start,
-                                    I - Start + 1);
-                     Exit;
-                   end;
-               end;
+            '}': begin
+              Dec(Depth);
+              if (Depth = 0) then
+                begin
+
+                  Result := Copy(AJson,
+                                 Start,
+                                 I - Start + 1);
+                  Exit;
+                end;
+            end;
         end;
       Inc(I);
     end;
@@ -640,6 +652,7 @@ begin
   Negative := False;
   if (I <= Length(AJson)) and (AJson[I] = '-') then
     begin
+
       Negative := True;
       Inc(I);
     end;
@@ -649,6 +662,7 @@ begin
 
   while (I <= Length(AJson)) and CharInSet(AJson[I], ['0'..'9']) do
     begin
+
       HasDigits := True;
       Digit := Ord(AJson[I]) - Ord('0');
       if (WholeSeconds > (High(Int64) - Digit) div 10) then
@@ -666,12 +680,15 @@ begin
 
   if (I <= Length(AJson)) and (AJson[I] = '.') then
     begin
+
       Inc(I);
 
       while (I <= Length(AJson)) and CharInSet(AJson[I], ['0'..'9']) do
         begin
+
           if (FractionScale > 0) then
             begin
+
               Digit := Ord(AJson[I]) - Ord('0');
               Inc(Fraction100ns,
                   Digit * FractionScale);
@@ -700,8 +717,8 @@ var
 begin
 
   ScaledValue := MfCastExtractJsonTime100ns(AJson,
-                                             AName,
-                                             Round(ADefault * 10000000.0));
+                                            AName,
+                                            Round(ADefault * 10000000.0));
   Result := ScaledValue / 10000000.0;
 end;
 
@@ -733,19 +750,20 @@ begin
     Inc(I);
 
   if SameText(Copy(AJson,
-                   I,
-                   4),
-              'true') then
+    I,
+    4),
+    'true') then
     Result := True
   else if SameText(Copy(AJson,
-                        I,
-                        5),
-                   'false') then
+    I,
+    5),
+    'false') then
     Result := False;
 end;
 
 
 constructor TMfCastChannelWorker.Create(const AOwner: TMfCastChannel);
+
 begin
 
   inherited Create(True);
@@ -755,6 +773,7 @@ end;
 
 
 procedure TMfCastChannelWorker.Execute();
+
 begin
 
   if Assigned(FOwner) then
@@ -763,6 +782,7 @@ end;
 
 
 function TMfCastChannelWorker.IsStopping(): Boolean;
+
 begin
 
   Result := Terminated;
@@ -770,6 +790,7 @@ end;
 
 
 constructor TMfCastChannel.Create(const ATransport: IMfCastTransport);
+
 begin
 
   inherited Create();
@@ -795,6 +816,7 @@ end;
 
 
 destructor TMfCastChannel.Destroy();
+
 begin
 
   StopWorker(True);
@@ -806,13 +828,15 @@ end;
 
 
 function TMfCastChannel.Configure(const ASettings: TMfCastProtocolSettings): HRESULT;
+
 begin
 
   if (FState <> csIdle) then
-  begin
-    Result := E_UNEXPECTED;
-    Exit;
-  end;
+    begin
+
+      Result := E_UNEXPECTED;
+      Exit;
+    end;
 
   FSettings := ASettings;
 
@@ -824,6 +848,7 @@ end;
 
 
 procedure TMfCastChannel.SetCallbacks(const ACallbacks: TMfCastChannelCallbacks);
+
 begin
 
   FCallbacks := ACallbacks;
@@ -831,6 +856,7 @@ end;
 
 
 procedure TMfCastChannel.SetLogger(const ALogger: IMfCastLogger);
+
 begin
 
   FLogger := ALogger;
@@ -848,6 +874,7 @@ begin
 
   if not Assigned(FTransport) then
     begin
+
       Result := E_POINTER;
       Exit;
     end;
@@ -859,6 +886,7 @@ begin
 
   if (Host = '') then
     begin
+
       Result := E_INVALIDARG;
       Exit;
     end;
@@ -867,12 +895,23 @@ begin
   if (Port = 0) then
     Port := FSettings.ControlPort;
 
+  FSendLock.Acquire();
+  try
+    FillChar(FMediaStatusRequestIds,
+             SizeOf(FMediaStatusRequestIds),
+             0);
+    FMediaStatusRequestIndex := 0;
+    FMediaStatusPollingDisabled := False;
+  finally
+    FSendLock.Release();
+  end;
   ClearReceiverVolume();
   SetState(csConnecting);
   Result := FTransport.Connect(Host,
                                Port);
   if FAILED(Result) then
     begin
+
       SetState(csError);
       Exit;
     end;
@@ -886,6 +925,7 @@ begin
   Result := SendConnect(FTransportId);
   if FAILED(Result) then
     begin
+
       Disconnect();
       SetState(csError);
       Exit;
@@ -896,6 +936,7 @@ end;
 
 
 function TMfCastChannel.Disconnect(): HRESULT;
+
 begin
 
   StopWorker(True);
@@ -923,6 +964,7 @@ end;
 
 
 function TMfCastChannel.LaunchReceiver(): HRESULT;
+
 begin
 
   if (FTransportId = '') then
@@ -936,6 +978,7 @@ begin
   Result := SendLaunchReceiverRequest();
   if FAILED(Result) then
     begin
+
       SetState(csError);
       Exit;
     end;
@@ -943,6 +986,7 @@ begin
   Result := RequestReceiverStatus();
   if FAILED(Result) then
     begin
+
       SetState(csError);
       Exit;
     end;
@@ -972,6 +1016,7 @@ begin
 
   if (Trim(ARequest.ContentId) = '') then
     begin
+
       Result := E_INVALIDARG;
       Exit;
     end;
@@ -989,16 +1034,17 @@ begin
 
   RequestId := NextRequestId();
   Payload := '{"type":"LOAD","requestId":' + IntToStr(RequestId) +
-             ',"media":{"contentId":"' + MfCastJsonEscape(ARequest.ContentId) +
-             '","streamType":"' + MfCastStreamTypeToString(ARequest.StreamType) +
-             '","contentType":"' + MfCastJsonEscape(ARequest.ContentType) + '"';
+    ',"media":{"contentId":"' + MfCastJsonEscape(ARequest.ContentId) +
+    '","streamType":"' + MfCastStreamTypeToString(ARequest.StreamType) +
+    '","contentType":"' + MfCastJsonEscape(ARequest.ContentType) + '"';
 
   if (Trim(ARequest.Title) <> '') then
     Payload := Payload + ',"metadata":{"metadataType":0,"title":"' +
-               MfCastJsonEscape(ARequest.Title) + '"}';
+      MfCastJsonEscape(ARequest.Title) + '"}';
 
   if (Length(ARequest.Tracks) > 0) then
     begin
+
       Payload := Payload + ',"tracks":[';
 
       for I := Low(ARequest.Tracks) to High(ARequest.Tracks) do
@@ -1014,9 +1060,9 @@ begin
             TrackType := 'TEXT';
 
           Payload := Payload + '{"trackId":' + IntToStr(Track.TrackId) +
-                     ',"type":"' + MfCastJsonEscape(TrackType) + '"' +
-                     ',"trackContentId":"' + MfCastJsonEscape(Track.ContentId) + '"' +
-                     ',"trackContentType":"' + MfCastJsonEscape(Track.ContentType) + '"';
+            ',"type":"' + MfCastJsonEscape(TrackType) + '"' +
+            ',"trackContentId":"' + MfCastJsonEscape(Track.ContentId) + '"' +
+            ',"trackContentType":"' + MfCastJsonEscape(Track.ContentType) + '"';
 
           if (Trim(Track.Name) <> '') then
             Payload := Payload + ',"name":"' + MfCastJsonEscape(Track.Name) + '"';
@@ -1034,22 +1080,24 @@ begin
 
   if (Length(ARequest.Tracks) > 0) then
     Payload := Payload +
-               ',"textTrackStyle":{' +
-               '"foregroundColor":"#FFFFFFFF",' +
-               '"backgroundColor":"#00000000",' +
-               '"edgeType":"OUTLINE",' +
-               '"edgeColor":"#000000FF",' +
-               '"windowType":"NONE",' +
-               '"windowColor":"#00000000"}';
+      ',"textTrackStyle":{' +
+      '"foregroundColor":"#FFFFFFFF",' +
+      '"backgroundColor":"#00000000",' +
+      '"edgeType":"OUTLINE",' +
+      '"edgeColor":"#000000FF",' +
+      '"windowType":"NONE",' +
+      '"windowColor":"#00000000"}';
 
   Payload := Payload + '}';
 
   if (Length(ARequest.ActiveTrackIds) > 0) then
     begin
+
       Payload := Payload + ',"activeTrackIds":[';
 
       for I := Low(ARequest.ActiveTrackIds) to High(ARequest.ActiveTrackIds) do
         begin
+
           if (I > Low(ARequest.ActiveTrackIds)) then
             Payload := Payload + ',';
 
@@ -1076,6 +1124,7 @@ begin
   OutputDebugString(PChar('MfCast LOAD JSON: ' + Payload));
   if Assigned(FLogger) then
     begin
+
       FLogger.Log(cllDebug,
                   'Channel',
                   'Sending media LOAD: ' + Payload + '.');
@@ -1084,7 +1133,7 @@ begin
                   'Channel',
                   Format('Media LOAD destination: session="%s" transport="%s".',
                          [FSessionId,
-                          FTransportId]));
+        FTransportId]));
     end;
 
   // LOAD creates a new media session. Do not attach an ID learned from the
@@ -1104,6 +1153,7 @@ begin
 
   if SUCCEEDED(Result) then
     begin
+
       SetState(csBuffering);
 
       // First-generation Chromecast hardware can take substantially longer
@@ -1119,23 +1169,25 @@ begin
 
       if (WaitResult = S_OK) then
         Result := S_OK
+      else if (WaitResult = S_FALSE) then
+        begin
+
+          Result := HRESULT(DWORD($800705B4));
+          if Assigned(FLogger) then
+            FLogger.Log(cllWarning,
+                        'Channel',
+                        Format('Media LOAD was not acknowledged within %d ms for contentId="%s"; session="%s" transport="%s" lastNamespace="%s" lastPayload="%s".',
+                               [LoadTimeoutMs,
+              ARequest.ContentId,
+              FSessionId,
+              FTransportId,
+              FLastNamespace,
+              Copy(FLastPayload,
+                   1,
+                   512)]));
+        end
       else
-        if (WaitResult = S_FALSE) then
-          begin
-            Result := HRESULT(DWORD($800705B4));
-            if Assigned(FLogger) then
-              FLogger.Log(cllWarning,
-                          'Channel',
-                          Format('Media LOAD was not acknowledged within %d ms for contentId="%s"; session="%s" transport="%s" lastNamespace="%s" lastPayload="%s".',
-                                 [LoadTimeoutMs,
-                                  ARequest.ContentId,
-                                  FSessionId,
-                                  FTransportId,
-                                  FLastNamespace,
-                                  Copy(FLastPayload, 1, 512)]));
-          end
-        else
-          Result := WaitResult;
+        Result := WaitResult;
     end
   else
     SetState(csError);
@@ -1151,6 +1203,7 @@ begin
 
   if (FTransportId = '') then
     begin
+
       Result := E_UNEXPECTED;
       Exit;
     end;
@@ -1182,6 +1235,7 @@ begin
 
   if (FTransportId = '') then
     begin
+
       Result := E_UNEXPECTED;
       Exit;
     end;
@@ -1213,16 +1267,18 @@ var
 
 begin
 
-  if (InterlockedCompareExchange(FStopInProgress, 
-                                 1,
-                                 0) <> 0) then
+  if (InterlockedCompareExchange(FStopInProgress,
+    1,
+    0) <> 0) then
     begin
+
       Result := S_OK;
       Exit;
     end;
 
   if (FTransportId = '') then
     begin
+
       Result := S_OK;
       Exit;
     end;
@@ -1233,9 +1289,10 @@ begin
   MediaStopResult := S_FALSE;
   if (FMediaSessionId <> 0) then
     begin
+
       RequestId := NextRequestId();
       Payload := '{"type":"STOP","requestId":' + IntToStr(RequestId) +
-                 ',"mediaSessionId":' + IntToStr(FMediaSessionId) + '}';
+        ',"mediaSessionId":' + IntToStr(FMediaSessionId) + '}';
 
       MediaStopResult := SendJson(FTransportId,
                                   FSettings.NamespaceMedia,
@@ -1245,9 +1302,10 @@ begin
   ReceiverStopResult := S_FALSE;
   if (FSessionId <> '') then
     begin
+
       RequestId := NextRequestId();
       Payload := '{"type":"STOP","requestId":' + IntToStr(RequestId) +
-                 ',"sessionId":"' + MfCastJsonEscape(FSessionId) + '"}';
+        ',"sessionId":"' + MfCastJsonEscape(FSessionId) + '"}';
       ReceiverStopResult := SendJson(FSettings.ReceiverId,
                                      FSettings.NamespaceReceiver,
                                      Payload);
@@ -1255,8 +1313,8 @@ begin
 
   OutputDebugString(PChar(Format(
     'MfCast STOP media=%.8x receiver=%.8x mediaSession=%d session=%s transport=%s',
-    [DWORD(MediaStopResult), DWORD(ReceiverStopResult), FMediaSessionId,
-     FSessionId, FTransportId])));
+                                 [DWORD(MediaStopResult), DWORD(ReceiverStopResult), FMediaSessionId,
+    FSessionId, FTransportId])));
 
   // Keep TLS alive briefly so the receiver can process both encrypted STOP
   // messages before controller cleanup closes the control connection.
@@ -1265,11 +1323,13 @@ begin
 
   if SUCCEEDED(MediaStopResult) or SUCCEEDED(ReceiverStopResult) then
     begin
+
       SetState(csStopped);
       Result := S_OK;
     end
   else
     begin
+
       SetState(csError);
       Result := MediaStopResult;
     end;
@@ -1286,13 +1346,16 @@ begin
 
   if (FTransportId = '') then
     begin
+
       Result := E_UNEXPECTED;
       Exit;
     end;
 
   RequestId := NextRequestId();
   SecondsText := StringReplace(FloatToStr(APosition100ns / 10000000.0),
-                               ',', '.', []);
+                               ',',
+                               '.',
+                               []);
   Payload := '{"type":"SEEK","requestId":' + IntToStr(RequestId) + ',"currentTime":' + SecondsText;
 
   if (FMediaSessionId <> 0) then
@@ -1363,6 +1426,7 @@ begin
                                      -1.0);
     if (Level >= 0.0) and (Level <= 1.0) then
       begin
+
         Status.Level := Level;
         Status.HasLevel := True;
       end;
@@ -1372,9 +1436,10 @@ begin
                                       'muted',
                                       False);
     if (Muted = MfCastExtractJsonBoolean(AJson,
-                                         'muted',
-                                         True)) then
+      'muted',
+      True)) then
       begin
+
         Status.Muted := Muted;
         Status.HasMuted := True;
       end;
@@ -1385,10 +1450,10 @@ begin
       Status.ControlType := ControlType;
 
     Changed := (Status.HasLevel <> FReceiverVolume.HasLevel) or
-               (Status.HasMuted <> FReceiverVolume.HasMuted) or
-               (Status.Level <> FReceiverVolume.Level) or
-               (Status.Muted <> FReceiverVolume.Muted) or
-               (Status.ControlType <> FReceiverVolume.ControlType);
+      (Status.HasMuted <> FReceiverVolume.HasMuted) or
+      (Status.Level <> FReceiverVolume.Level) or
+      (Status.Muted <> FReceiverVolume.Muted) or
+      (Status.ControlType <> FReceiverVolume.ControlType);
     FReceiverVolume := Status;
     FReceiverVolumeControlType := Status.ControlType;
   finally
@@ -1414,7 +1479,7 @@ begin
 
   GetReceiverVolume(Status);
   if SameText(Status.ControlType,
-              'fixed') then
+    'fixed') then
     Exit(E_NOTIMPL);
 
   LevelText := StringReplace(FloatToStr(AVolume),
@@ -1422,7 +1487,7 @@ begin
                              '.',
                              []);
   Payload := '{"type":"SET_VOLUME","requestId":' + IntToStr(NextRequestId()) +
-             ',"volume":{"level":' + LevelText + '}}';
+    ',"volume":{"level":' + LevelText + '}}';
   Result := SendJson(FSettings.ReceiverId,
                      FSettings.NamespaceReceiver,
                      Payload);
@@ -1439,7 +1504,7 @@ begin
 
   GetReceiverVolume(Status);
   if SameText(Status.ControlType,
-              'fixed') then
+    'fixed') then
     Exit(E_NOTIMPL);
 
   if AMuted then
@@ -1448,10 +1513,44 @@ begin
     MutedText := 'false';
 
   Payload := '{"type":"SET_VOLUME","requestId":' + IntToStr(NextRequestId()) +
-             ',"volume":{"muted":' + MutedText + '}}';
+    ',"volume":{"muted":' + MutedText + '}}';
   Result := SendJson(FSettings.ReceiverId,
                      FSettings.NamespaceReceiver,
                      Payload);
+end;
+
+
+function TMfCastChannel.SynchronizeReceiverVolume(const ATimeoutMs: Cardinal): HRESULT;
+var
+  Started: DWORD;
+  Data: TBytes;
+  Status: TMfCastReceiverVolumeStatus;
+
+begin
+
+  // A control-only owner can read device volume without LAUNCH or LOAD.
+  // Keep all transport reads on the calling thread during this transaction.
+  StopWorker(False);
+  ClearReceiverVolume();
+  Result := RequestReceiverStatus();
+  if FAILED(Result) then
+    Exit;
+  Started := GetTickCount();
+  repeat
+    Result := ReadFrame(Data);
+    if FAILED(Result) then
+      Exit;
+    if Result = S_OK then
+      begin
+
+        Result := ProcessIncomingMessage(Data);
+        if FAILED(Result) then
+          Exit;
+        if (GetReceiverVolume(Status) = S_OK) and Status.HasLevel then
+          Exit(S_OK);
+      end;
+  until GetTickCount() - Started >= ATimeoutMs;
+  Result := HRESULT(DWORD($800705B4));
 end;
 
 
@@ -1473,6 +1572,7 @@ begin
 
   if (AVolume < 0.0) or (AVolume > 1.0) then
     begin
+
       Result := E_INVALIDARG;
       Exit;
     end;
@@ -1484,17 +1584,19 @@ begin
                              []);
 
   if SameText(FReceiverVolumeControlType,
-              'fixed') then
+    'fixed') then
     begin
+
       if (FMediaSessionId = 0) or (FTransportId = '') then
         begin
+
           Result := E_UNEXPECTED;
           Exit;
         end;
 
       Payload := '{"type":"VOLUME","requestId":' + IntToStr(RequestId) +
-                 ',"mediaSessionId":' + IntToStr(FMediaSessionId) +
-                 ',"volume":{"level":' + LevelText + '}}';
+        ',"mediaSessionId":' + IntToStr(FMediaSessionId) +
+        ',"volume":{"level":' + LevelText + '}}';
 
       if Assigned(FLogger) then
         FLogger.Log(cllDebug,
@@ -1507,8 +1609,9 @@ begin
     end
   else
     begin
+
       Payload := '{"type":"SET_VOLUME","requestId":' + IntToStr(RequestId) +
-                 ',"volume":{"level":' + LevelText + '}}';
+        ',"volume":{"level":' + LevelText + '}}';
 
       Result := SendJson(FSettings.ReceiverId,
                          FSettings.NamespaceReceiver,
@@ -1528,18 +1631,20 @@ var
 begin
 
   if SameText(FReceiverVolumeControlType,
-              'fixed') then
+    'fixed') then
     begin
+
       if (FMediaSessionId = 0) or (FTransportId = '') then
         begin
+
           Result := E_UNEXPECTED;
           Exit;
         end;
 
       RequestId := NextRequestId();
       Payload := '{"type":"VOLUME","requestId":' + IntToStr(RequestId) +
-                 ',"mediaSessionId":' + IntToStr(FMediaSessionId) +
-                 ',"volume":{"muted":';
+        ',"mediaSessionId":' + IntToStr(FMediaSessionId) +
+        ',"volume":{"muted":';
 
       if AMuted then
         Payload := Payload + 'true'
@@ -1598,21 +1703,29 @@ end;
 function TMfCastChannel.RequestMediaStatus(): HRESULT;
 var
   Payload: string;
+  RequestId: Cardinal;
 
 begin
 
   if (FTransportId = '') then
     begin
+
       Result := E_UNEXPECTED;
       Exit;
     end;
 
-  Payload := '{"type":"GET_STATUS","requestId":' + IntToStr(NextRequestId());
-
-  if (FMediaSessionId <> 0) then
-    Payload := Payload + ',"mediaSessionId":' + IntToStr(FMediaSessionId);
-
-  Payload := Payload + '}';
+  RequestId := NextRequestId();
+  FSendLock.Acquire();
+  try
+    FMediaStatusRequestIds[FMediaStatusRequestIndex] := RequestId;
+    FMediaStatusRequestIndex := (FMediaStatusRequestIndex + 1) mod Length(FMediaStatusRequestIds);
+  finally
+    FSendLock.Release();
+  end;
+  // Query the receiver's current session. During replacement, LOADING can
+  // still report the previous mediaSessionId; sending it back here causes
+  // INVALID_MEDIA_SESSION_ID. Playback commands remain session-specific.
+  Payload := '{"type":"GET_STATUS","requestId":' + IntToStr(RequestId) + '}';
 
   Result := SendJson(FTransportId,
                      FSettings.NamespaceMedia,
@@ -1627,8 +1740,8 @@ var
 begin
 
   Payload := '{"type":"LAUNCH","appId":"' +
-             MfCastJsonEscape(FSettings.ReceiverApplicationId) +
-             '","requestId":' + IntToStr(NextRequestId()) + '}';
+    MfCastJsonEscape(FSettings.ReceiverApplicationId) +
+    '","requestId":' + IntToStr(NextRequestId()) + '}';
 
   Result := SendJson(FSettings.ReceiverId,
                      FSettings.NamespaceReceiver,
@@ -1637,6 +1750,7 @@ end;
 
 
 function TMfCastChannel.SynchronizeMediaStatus(const ATimeoutMs: Cardinal): HRESULT;
+
 begin
 
   FReceivedMediaStatus := False;
@@ -1644,6 +1758,7 @@ begin
 
   if SUCCEEDED(Result) then
     begin
+
       Result := WaitForMediaStatus(ATimeoutMs);
       StartWorker();
     end;
@@ -1651,13 +1766,12 @@ end;
 
 
 procedure TMfCastChannel.StartWorker();
+
 begin
 
   FWorkerLock.Acquire();
   try
-    if Assigned(FWorker) or
-       not Assigned(FTransport) or
-       not FTransport.IsConnected() then
+    if Assigned(FWorker) or not Assigned(FTransport) or not FTransport.IsConnected() then
       Exit;
 
     FWorker := TMfCastChannelWorker.Create(Self);
@@ -1687,7 +1801,7 @@ begin
   try
     Worker := FWorker;
     CalledFromWorker := Assigned(Worker) and
-                        (GetCurrentThreadId() = Worker.ThreadID);
+      (GetCurrentThreadId() = Worker.ThreadID);
 
     if not CalledFromWorker then
       FWorker := nil;
@@ -1700,6 +1814,7 @@ begin
 
   if ADisconnectTransport and Assigned(FTransport) then
     begin
+
       FSendLock.Acquire();
 
       try
@@ -1708,29 +1823,33 @@ begin
         // A device may use the last sender's departure to become inactive.
         if FTransport.IsConnected() and (FTransportId <> '') then
           begin
+
             ReceiverId := FSettings.ReceiverId;
             if (ReceiverId = '') then
               ReceiverId := 'receiver-0';
 
             if not SameText(FTransportId, ReceiverId) then
               begin
+
                 CloseResult := SendJson(FTransportId,
-                                       FSettings.NamespaceConnection,
-                                       '{"type":"CLOSE"}');
+                                        FSettings.NamespaceConnection,
+                                        '{"type":"CLOSE"}');
                 if FAILED(CloseResult) and Assigned(FLogger) then
-                  FLogger.Log(cllDebug, 'Channel',
-                    Format('Application CLOSE failed: HRESULT $%.8x.',
-                           [DWORD(CloseResult)]));
+                  FLogger.Log(cllDebug,
+                              'Channel',
+                              Format('Application CLOSE failed: HRESULT $%.8x.',
+                                     [DWORD(CloseResult)]));
               end;
 
             // Still close the device connection if the app has already exited.
             CloseResult := SendJson(ReceiverId,
-                                   FSettings.NamespaceConnection,
-                                   '{"type":"CLOSE"}');
+                                    FSettings.NamespaceConnection,
+                                    '{"type":"CLOSE"}');
             if Assigned(FLogger) then
-              FLogger.Log(cllDebug, 'Channel',
-                Format('Receiver CLOSE completed: HRESULT $%.8x.',
-                       [DWORD(CloseResult)]));
+              FLogger.Log(cllDebug,
+                          'Channel',
+                          Format('Receiver CLOSE completed: HRESULT $%.8x.',
+                                 [DWORD(CloseResult)]));
           end;
 
         FTransport.Disconnect();
@@ -1744,6 +1863,7 @@ begin
 
   if CalledFromWorker then
     begin
+
       // Media-status and error callbacks run on this worker. Cleanup initiated
       // by such a callback must not wait for, or free, the current thread. Keep
       // the object attached so the next foreground cleanup can join it safely.
@@ -1794,6 +1914,7 @@ begin
 
   while not AWorker.IsStopping() do
     begin
+
       ReadResult := ReadFrame(MessageData);
 
       if AWorker.IsStopping() then
@@ -1801,11 +1922,13 @@ begin
 
       if (ReadResult = S_OK) then
         begin
+
           LastReceiveTick := GetTickCount();
           ReadResult := ProcessIncomingMessage(MessageData);
 
           if FAILED(ReadResult) then
             begin
+
               if Assigned(FLogger) then
                 FLogger.Log(cllWarning,
                             'Channel',
@@ -1815,34 +1938,36 @@ begin
               Break;
             end;
         end
-      else
-        if (ReadResult <> S_FALSE) then
-          begin
-            if Assigned(FLogger) then
-              FLogger.Log(cllWarning,
-                          'Channel',
-                          Format('Persistent control receive stopped: HRESULT $%.8x.',
-                                 [DWORD(ReadResult)]));
+      else if (ReadResult <> S_FALSE) then
+        begin
 
-            Break;
-          end;
+          if Assigned(FLogger) then
+            FLogger.Log(cllWarning,
+                        'Channel',
+                        Format('Persistent control receive stopped: HRESULT $%.8x.',
+                               [DWORD(ReadResult)]));
+
+          Break;
+        end;
 
       if AWorker.IsStopping() then
         Break;
 
       // Receivers need not broadcast currentTime while playback is unchanged.
       // Poll only an acknowledged media session, on the existing receive worker.
-      if (FSettings.MediaStatusIntervalMs > 0) and (FMediaSessionId <> 0) and
-         (InterlockedCompareExchange(FStopInProgress,
-                                     0,
-                                     0) = 0) and
-         (FState in [csBuffering, csPlaying, csPaused]) and
-         ((GetTickCount() - LastMediaStatusTick) >= FSettings.MediaStatusIntervalMs) then
+      if (FSettings.MediaStatusIntervalMs > 0) and not FMediaStatusPollingDisabled and (FMediaSessionId <> 0) and
+        (InterlockedCompareExchange(FStopInProgress,
+                                    0,
+                                    0) = 0) and
+        (FState in [csBuffering, csPlaying, csPaused]) and
+        ((GetTickCount() - LastMediaStatusTick) >= FSettings.MediaStatusIntervalMs) then
         begin
+
           MediaStatusResult := RequestMediaStatus();
           LastMediaStatusTick := GetTickCount();
           if FAILED(MediaStatusResult) then
             begin
+
               if Assigned(FLogger) then
                 FLogger.Log(cllWarning,
                             'Channel',
@@ -1854,6 +1979,7 @@ begin
 
       if (GetTickCount() - LastHeartbeatTick) >= HeartbeatIntervalMs then
         begin
+
           HeartbeatResult := SendJson(FSettings.ReceiverId,
                                       FSettings.NamespaceHeartbeat,
                                       '{"type":"PING"}');
@@ -1861,6 +1987,7 @@ begin
 
           if FAILED(HeartbeatResult) then
             begin
+
               if Assigned(FLogger) then
                 FLogger.Log(cllWarning,
                             'Channel',
@@ -1873,6 +2000,7 @@ begin
 
       if (GetTickCount() - LastReceiveTick) >= HeartbeatTimeoutMs then
         begin
+
           if Assigned(FLogger) then
             FLogger.Log(cllWarning,
                         'Channel',
@@ -1891,6 +2019,7 @@ end;
 
 
 function TMfCastChannel.GetState(): TMfCastState;
+
 begin
 
   Result := FState;
@@ -1898,12 +2027,43 @@ end;
 
 
 function TMfCastChannel.NextRequestId(): Cardinal;
+
 begin
 
-  Inc(FRequestId);
-  if (FRequestId = 0) then
-    Inc(FRequestId);
-  Result := FRequestId;
+  FSendLock.Acquire();
+  try
+    if FRequestId = High(Cardinal) then
+      FRequestId := 1
+    else
+      Inc(FRequestId);
+    Result := FRequestId;
+  finally
+    FSendLock.Release();
+  end;
+end;
+
+
+function TMfCastChannel.IsMediaStatusRequest(const ARequestId: Int64): Boolean;
+var
+  I: Integer;
+
+begin
+
+  Result := False;
+  if ARequestId <= 0 then
+    Exit;
+  FSendLock.Acquire();
+  try
+    for I := Low(FMediaStatusRequestIds) to High(FMediaStatusRequestIds) do
+      if FMediaStatusRequestIds[I] = ARequestId then
+        begin
+
+          Result := True;
+          Break;
+        end;
+  finally
+    FSendLock.Release();
+  end;
 end;
 
 
@@ -1918,6 +2078,7 @@ begin
 
   if not Assigned(FTransport) then
     begin
+
       Result := E_POINTER;
       Exit;
     end;
@@ -1936,7 +2097,8 @@ begin
     if (Length(Frame) = 0) then
       Result := E_FAIL
     else
-      Result := FTransport.SendBuffer(@Frame[0], Length(Frame));
+      Result := FTransport.SendBuffer(@Frame[0],
+                                      Length(Frame));
   finally
     FSendLock.Release();
   end;
@@ -1944,6 +2106,7 @@ end;
 
 
 function TMfCastChannel.SendConnect(const ADestinationId: string): HRESULT;
+
 begin
 
   Result := SendJson(ADestinationId,
@@ -1961,7 +2124,9 @@ begin
 
   FLastNamespace := '';
   FLastPayload := '';
-  Result := MfCastProtocolDecodeMessage(AData, Namespace, Payload);
+  Result := MfCastProtocolDecodeMessage(AData,
+                                        Namespace,
+                                        Payload);
   if FAILED(Result) then
     Exit;
 
@@ -1974,32 +2139,33 @@ begin
   // threads enough to disturb real-time desktop capture.  Process every
   // status below, but rely on the existing state/volume logs and throttled
   // OnMediaStatus callback instead of tracing every periodic payload.
-  if Assigned(FLogger) and
-     not (SameText(Namespace,
-                   FSettings.NamespaceMedia) and
-          (Pos('MEDIA_STATUS', Payload) > 0)) then
+  if Assigned(FLogger) and not (SameText(Namespace,
+    FSettings.NamespaceMedia) and
+    (Pos('MEDIA_STATUS',
+         Payload) > 0)) then
     FLogger.Log(cllTrace,
                 'Channel',
                 Format('Received namespace="%s" payload="%s".',
                        [Namespace,
-                        Copy(Payload, 1, 1024)]));
+      Copy(Payload,
+           1,
+           1024)]));
 
   if SameText(Namespace, FSettings.NamespaceHeartbeat) then
     begin
+
       if (Pos('PING',
-             UpperCase(Payload)) > 0) then
+        UpperCase(Payload)) > 0) then
         Result := SendJson(FSettings.ReceiverId,
                            FSettings.NamespaceHeartbeat,
                            '{"type":"PONG"}');
     end
-  else
-    if SameText(Namespace,
-                FSettings.NamespaceReceiver) then
-      Result := ProcessReceiverMessage(Payload)
-    else
-      if SameText(Namespace,
-                  FSettings.NamespaceMedia) then
-        Result := ProcessMediaMessage(Payload);
+  else if SameText(Namespace,
+    FSettings.NamespaceReceiver) then
+    Result := ProcessReceiverMessage(Payload)
+  else if SameText(Namespace,
+    FSettings.NamespaceMedia) then
+    Result := ProcessMediaMessage(Payload);
 end;
 
 
@@ -2014,25 +2180,28 @@ begin
 
   Result := S_OK;
   if (Pos('RECEIVER_STATUS',
-          AJsonPayload) > 0) then
+    AJsonPayload) > 0) then
     begin
+
       VolumeStatus := MfCastExtractJsonObject(AJsonPayload,
                                               'volume');
 
       if (VolumeStatus <> '') then
         begin
+
           UpdateReceiverVolume(VolumeStatus);
 
           if (VolumeStatus <> FLastReceiverVolumeStatus) and
-             Assigned(FLogger) then
+            Assigned(FLogger) then
             begin
+
               FLastReceiverVolumeStatus := VolumeStatus;
               FLogger.Log(cllDebug,
                           'Channel',
                           'Receiver volume status: ' + VolumeStatus + '.');
 
               if SameText(FReceiverVolumeControlType,
-                          'fixed') then
+                'fixed') then
                 FLogger.Log(cllWarning,
                             'Channel',
                             'Chromecast reports fixed device volume; Volume and Mute will target the active media stream.');
@@ -2044,22 +2213,22 @@ begin
       // application's transport as receiver-ready or LOAD will be sent to the
       // old app and silently ignored.
       NewApplicationId := MfCastExtractJsonString(AJsonPayload,
-                                                   'appId');
-      if (FSettings.ReceiverApplicationId <> '') and
-         not SameText(NewApplicationId,
-                      FSettings.ReceiverApplicationId) then
+                                                  'appId');
+      if (FSettings.ReceiverApplicationId <> '') and not SameText(NewApplicationId,
+        FSettings.ReceiverApplicationId) then
         begin
+
           if (NewApplicationId <> '') and Assigned(FLogger) then
             FLogger.Log(cllTrace,
                         'Channel',
                         Format('Ignoring receiver status for appId="%s" while waiting for appId="%s".',
                                [NewApplicationId,
-                                FSettings.ReceiverApplicationId]));
+              FSettings.ReceiverApplicationId]));
           Exit;
         end;
 
       NewTransportId := MfCastExtractJsonString(AJsonPayload,
-                                                 'transportId');
+                                                'transportId');
       if (NewTransportId = '') then
         Exit;
 
@@ -2070,7 +2239,7 @@ begin
         NewSessionId := FSettings.ReceiverApplicationId;
 
       if (FSessionId <> '') and SameText(FTransportId,
-                                         NewTransportId) then
+        NewTransportId) then
         Exit;
 
       FSessionId := NewSessionId;
@@ -2084,18 +2253,18 @@ begin
         FCallbacks.OnReceiverReady(FSessionId,
                                    FTransportId);
     end
-  else
-    if (Pos('CLOSE',
-            AJsonPayload) > 0) then
-      begin
-        FSessionId := '';
-        FTransportId := FSettings.ReceiverId;
-        FMediaSessionId := 0;
-  FMediaDuration100ns := 0;
+  else if (Pos('CLOSE',
+    AJsonPayload) > 0) then
+    begin
 
-        if Assigned(FCallbacks.OnReceiverClosed) then
-          FCallbacks.OnReceiverClosed();
-      end;
+      FSessionId := '';
+      FTransportId := FSettings.ReceiverId;
+      FMediaSessionId := 0;
+      FMediaDuration100ns := 0;
+
+      if Assigned(FCallbacks.OnReceiverClosed) then
+        FCallbacks.OnReceiverClosed();
+    end;
 end;
 
 
@@ -2109,12 +2278,18 @@ var
   CurrentTick: Cardinal;
   NotifyCallback: Boolean;
   DetailedErrorCode: Int64;
+  MessageType: string;
+  RequestId: Int64;
+  Reason: string;
 
 begin
 
   Result := S_OK;
-  if SameText(MfCastExtractJsonString(AJsonPayload, 'type'), 'ERROR') then
+  MessageType := MfCastExtractJsonString(AJsonPayload,
+                                         'type');
+  if SameText(MessageType, 'ERROR') then
     begin
+
       DetailedErrorCode := MfCastExtractJsonInt64(AJsonPayload,
                                                   'detailedErrorCode',
                                                   0);
@@ -2133,13 +2308,39 @@ begin
       Exit;
     end;
 
-  if (Pos('LOAD_FAILED',
-          AJsonPayload) > 0) or
-     (Pos('LOAD_CANCELLED',
-          AJsonPayload) > 0) or
-     (Pos('INVALID_REQUEST',
-          AJsonPayload) > 0) then
+  if SameText(MessageType, 'INVALID_REQUEST') then
     begin
+
+      RequestId := MfCastExtractJsonInt64(AJsonPayload,
+                                          'requestId',
+                                          0);
+      Reason := MfCastExtractJsonString(AJsonPayload,
+                                        'reason');
+      if IsMediaStatusRequest(RequestId) then
+        begin
+
+          // A rejected status query does not invalidate the playing media.
+          // Unsupported polling is disabled until the next connection.
+          if SameText(Reason, 'INVALID_COMMAND') then
+            FMediaStatusPollingDisabled := True;
+          if Assigned(FLogger) then
+            FLogger.Log(cllWarning,
+                        'Channel',
+                        Format('GET_STATUS rejected (requestId %d, reason %s); keeping playback active. %s',
+                               [RequestId, Reason, Copy(AJsonPayload,
+                                                        1,
+                                                        2048)]));
+          Exit;
+        end;
+    end;
+
+  if SameText(MessageType, 'LOAD_FAILED') or
+    SameText(MessageType,
+             'LOAD_CANCELLED') or
+    SameText(MessageType,
+             'INVALID_REQUEST') then
+    begin
+
       Error.Reset();
       Error.HResult := E_FAIL;
       Error.Stage := 'Media status';
@@ -2153,22 +2354,23 @@ begin
       Exit;
     end;
 
-  if (Pos('MEDIA_STATUS', 
-          AJsonPayload) = 0) then
+  if not SameText(MessageType, 'MEDIA_STATUS') then
     Exit;
 
   if (Pos('"status":[]',
-          StringReplace(AJsonPayload,
-                        ' ',
-                        '',
-                        [rfReplaceAll])) > 0) then
+    StringReplace(AJsonPayload,
+                  ' ',
+                  '',
+                  [rfReplaceAll])) > 0) then
     Exit;
 
   if (FPendingLoadContentId <> '') and
-     (Pos(FPendingLoadContentId, AJsonPayload) = 0) then
+    (Pos(FPendingLoadContentId,
+         AJsonPayload) = 0) then
     begin
+
       OutputDebugString(PChar('MfCast MEDIA_STATUS ignored stale status while waiting for ' +
-                              FPendingLoadContentId));
+        FPendingLoadContentId));
       Exit;
     end;
 
@@ -2179,8 +2381,8 @@ begin
   Status.Reset();
 
   Status.MediaSessionId := MfCastExtractJsonInt64(AJsonPayload,
-                                                 'mediaSessionId',
-                                                 0);
+                                                  'mediaSessionId',
+                                                  0);
 
   Status.PlayerState := MfCastExtractJsonString(AJsonPayload,
                                                 'playerState');
@@ -2193,6 +2395,7 @@ begin
 
   if (MediaVolumeStatus <> '') then
     begin
+
       Status.Volume := MfCastExtractJsonSingle(MediaVolumeStatus,
                                                'level',
                                                Status.Volume);
@@ -2207,9 +2410,10 @@ begin
     end;
 
   if (MediaVolumeStatus <> '') and
-     (MediaVolumeStatus <> FLastMediaVolumeStatus) and
-     Assigned(FLogger) then
+    (MediaVolumeStatus <> FLastMediaVolumeStatus) and
+    Assigned(FLogger) then
     begin
+
       FLastMediaVolumeStatus := MediaVolumeStatus;
       FLogger.Log(cllDebug,
                   'Channel',
@@ -2223,14 +2427,15 @@ begin
                                                  'playerState');
 
   if SameText(Status.PlayerState,
-              'IDLE') and
-     ((SameText(ExtendedPlayerState,
-                'LOADING')) or
-      (SameText(ExtendedPlayerState,
-                'BUFFERING'))) then
+    'IDLE') and
+    ((SameText(ExtendedPlayerState,
+               'LOADING')) or
+    (SameText(ExtendedPlayerState,
+              'BUFFERING'))) then
     begin
+
       if SameText(ExtendedPlayerState,
-                  'LOADING') then
+        'LOADING') then
         Status.PlayerState := 'BUFFERING'
       else
         Status.PlayerState := ExtendedPlayerState;
@@ -2238,53 +2443,52 @@ begin
       Status.IdleReason := '';
 
       OutputDebugString(PChar('MfCast MEDIA_STATUS extended playerState=' +
-                              ExtendedPlayerState + ' mapped=' +
-                              Status.PlayerState));
+        ExtendedPlayerState + ' mapped=' +
+        Status.PlayerState));
     end;
   Status.CurrentTime100ns := MfCastExtractJsonTime100ns(AJsonPayload,
-                                                       'currentTime',
-                                                       0);
+                                                        'currentTime',
+                                                        0);
   // Periodic MEDIA_STATUS replies can omit media.duration. Preserve it for
   // this session, but never carry it into a new LOAD or media-session ID.
   if (Status.MediaSessionId <> 0) and (Status.MediaSessionId <> FMediaSessionId) then
     FMediaDuration100ns := 0;
 
   Status.Duration100ns := MfCastExtractJsonTime100ns(AJsonPayload,
-                                                    'duration',
-                                                    FMediaDuration100ns);
+                                                     'duration',
+                                                     FMediaDuration100ns);
   FMediaDuration100ns := Status.Duration100ns;
 
   if Status.MediaSessionId <> 0 then
     FMediaSessionId := Status.MediaSessionId;
   if SameText(Status.PlayerState, 'PLAYING') then
     SetState(csPlaying)
-  else
-    if SameText(Status.PlayerState, 'PAUSED') then
-      SetState(csPaused)
-    else
-      if SameText(Status.PlayerState, 'BUFFERING') or
-         SameText(Status.PlayerState, 'LOADING') then
-        SetState(csBuffering)
-      else
-        if SameText(Status.PlayerState, 'IDLE') then
-          SetState(csStopped);
+  else if SameText(Status.PlayerState, 'PAUSED') then
+    SetState(csPaused)
+  else if SameText(Status.PlayerState, 'BUFFERING') or
+    SameText(Status.PlayerState,
+             'LOADING') then
+    SetState(csBuffering)
+  else if SameText(Status.PlayerState, 'IDLE') then
+    SetState(csStopped);
 
   CurrentTick := GetTickCount();
   NotifyCallback := not SameText(Status.PlayerState,
                                  FLastReportedPlayerState) or
-                    (FLastMediaCallbackTick = 0) or
-                    ((CurrentTick - FLastMediaCallbackTick) >= 500);
+    (FLastMediaCallbackTick = 0) or
+    ((CurrentTick - FLastMediaCallbackTick) >= 500);
 
   if NotifyCallback then
     begin
+
       FLastReportedPlayerState := Status.PlayerState;
       FLastMediaCallbackTick := CurrentTick;
 
       if (InterlockedCompareExchange(FStopInProgress,
-                                     0,
-                                     0) = 0) and
-         Assigned(FCallbacks.OnMediaStatus) and
-         ((Status.MediaSessionId <> 0) or (Status.PlayerState <> '')) then
+        0,
+        0) = 0) and
+        Assigned(FCallbacks.OnMediaStatus) and
+        ((Status.MediaSessionId <> 0) or (Status.PlayerState <> '')) then
         FCallbacks.OnMediaStatus(Status);
     end;
 end;
@@ -2301,6 +2505,7 @@ begin
 
   if (ABuffer = nil) and (ASize > 0) then
     begin
+
       Result := E_POINTER;
       Exit;
     end;
@@ -2310,19 +2515,22 @@ begin
 
   while (TotalRead < ASize) do
     begin
+
       Result := FTransport.ReceiveBuffer(@Ptr[TotalRead],
                                          ASize - TotalRead,
                                          BytesRead);
       if FAILED(Result) then
         begin
+
           if (TotalRead = 0) and
-             (Result = HRESULT(DWORD($8007274C))) then
+            (Result = HRESULT(DWORD($8007274C))) then
             Result := S_FALSE;
           Exit;
         end;
 
       if (BytesRead = 0) then
         begin
+
           if (TotalRead = 0) then
             Result := S_FALSE
           else
@@ -2355,12 +2563,13 @@ begin
     Exit;
 
   MessageLength := (Cardinal(Header[0]) shl 24) or
-                   (Cardinal(Header[1]) shl 16) or
-                   (Cardinal(Header[2]) shl 8) or
-                   Cardinal(Header[3]);
+    (Cardinal(Header[1]) shl 16) or
+    (Cardinal(Header[2]) shl 8) or
+    Cardinal(Header[3]);
 
   if (MessageLength > Cardinal(16 * 1024 * 1024)) then
     begin
+
       Result := E_FAIL;
       Exit;
     end;
@@ -2371,7 +2580,9 @@ begin
 
   if (MessageLength > 0) then
     begin
-      Result := ReadExact(@AMessage[0], MessageLength);
+
+      Result := ReadExact(@AMessage[0],
+                          MessageLength);
       if (Result = S_FALSE) then
         Result := E_FAIL;
     end
@@ -2403,14 +2614,17 @@ begin
 
     if (Result = S_FALSE) then
       begin
+
         if (GetTickCount() - LastStatusTick) >= 3000 then
           begin
+
             RequestReceiverStatus();
             LastStatusTick := GetTickCount();
           end;
 
         if (GetTickCount() - LastLaunchTick) >= 6000 then
           begin
+
             if Assigned(FLogger) then
               FLogger.Log(cllDebug,
                           'Channel',
@@ -2433,10 +2647,10 @@ begin
       Exit;
 
     if (FSessionId <> '') and
-       (FTransportId <> '') and
-       not SameText(FTransportId,
-                    FSettings.ReceiverId) then
+      (FTransportId <> '') and not SameText(FTransportId,
+                                            FSettings.ReceiverId) then
       begin
+
         Result := S_OK;
         Exit;
       end;
@@ -2474,17 +2688,14 @@ begin
     Result := ReadFrame(msgMessage);
     if (Result = S_FALSE) then
       begin
+
         if ((GetTickCount() - LastStatusTick) >= 3000) then
           begin
-            // A Cast V2 media session does not exist until LOAD has been
-            // accepted. Some older Default Media Receiver versions reject a
-            // pre-session GET_STATUS with INVALID_MEDIA_SESSION_ID. That
-            // response is about the diagnostic poll, not the pending LOAD,
-            // but it used to be reported as a LOAD failure. Wait for the
-            // receiver's LOAD response until a session ID has been assigned.
-            if (FPendingLoadContentId = '') or
-               (FMediaSessionId <> 0) then
-              RequestMediaStatus();
+
+            // GET_STATUS does not require a mediaSessionId. Recover a missed
+            // LOAD reply even before a session has been learned. Incoming
+            // status must still match FPendingLoadContentId to acknowledge it.
+            RequestMediaStatus();
             LastStatusTick := GetTickCount();
           end;
         Continue;
@@ -2498,6 +2709,7 @@ begin
 
     if (FState = csError) then
       begin
+
         Result := E_FAIL;
         Exit;
       end;
@@ -2507,8 +2719,9 @@ begin
     // transcoder has produced its first bytes, so waiting for PLAYING here
     // creates a false timeout and makes the controller cancel that transcoder.
     if FReceivedMediaStatus and
-       (FState in [csBuffering, csPlaying, csPaused, csStopped]) then
+      (FState in [csBuffering, csPlaying, csPaused, csStopped]) then
       begin
+
         Result := S_OK;
         Exit;
       end;
@@ -2519,6 +2732,7 @@ end;
 
 
 procedure TMfCastChannel.SetState(const AState: TMfCastState);
+
 begin
 
   FState := AState;
