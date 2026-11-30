@@ -8,12 +8,28 @@ uses
   Vcl.Forms,
   WinApi.ComBaseApi,
   WinApi.ActiveX.ObjBase,
-  WinApi.WIC.WinCodec in '..\..\src\WinApi.WIC.WinCodec.pas',
-  MfPlaylistFile in 'MfPlaylistFile.pas',
-  MfArtworkCaption in 'MfArtworkCaption.pas',
-  RDJ.FilenameParser in 'RDJ.FilenameParser.pas',
+  Vcl.Themes,
+  Vcl.Styles,
+  dlgCastRename in 'dlgCastRename.pas' {CastRenameDialog},
   frmMfPlaylist in 'frmMfPlaylist.pas' {MfPlaylistForm},
-  MfPlaylistPlayer in 'MfPlaylistPlayer.pas';
+  frmMfPlaylistCastSettings in 'frmMfPlaylistCastSettings.pas' {PlaylistCastSettingsDialog},
+  frmMfPlaylistHeosSettings in 'frmMfPlaylistHeosSettings.pas' {PlaylistHeosSettingsDialog},
+  LWFileBrowserExDlg in 'LWFileBrowserExDlg.pas' {LWFileBrowserExDlg},
+  MfArtworkCaption in 'MfArtworkCaption.pas',
+  MfPlaylistAudioTap in 'MfPlaylistAudioTap.pas',
+  MfPlaylistCastDiscovery in 'MfPlaylistCastDiscovery.pas',
+  MfPlaylistFile in 'MfPlaylistFile.pas',
+  MfPlaylistOutputSettings in 'MfPlaylistOutputSettings.pas',
+  MfPlaylistPlayer in 'MfPlaylistPlayer.pas',
+  MfPlaylistReceiverVolume in 'MfPlaylistReceiverVolume.pas',
+  MfPlaylistRemote in 'MfPlaylistRemote.pas',
+  MfPlaylistSettingsUi in 'MfPlaylistSettingsUi.pas',
+  RDJ.FilenameParser in 'RDJ.FilenameParser.pas',
+  RDJ.HeosAacEncoder in 'RDJ.HeosAacEncoder.pas',
+  RDJ.HeosAudioServer in 'RDJ.HeosAudioServer.pas',
+  RDJ.HeosOutput in 'RDJ.HeosOutput.pas',
+  RDJ.RadioAudioServer in 'RDJ.RadioAudioServer.pas',
+  RDJ_NetWorkStationsScanner in 'RDJ_NetWorkStationsScanner.pas';
 
 {$R *.res}
 
@@ -40,9 +56,10 @@ begin
         Application.Title := 'MfPlayList2 - Named Playlists';
         Application.MainFormOnTaskbar := True;
         Application.ShowMainForm := not Smoke;
-        Application.CreateForm(TMfPlaylistForm,
-                               MfPlaylistForm);
-        try
+        Application.CreateForm(TMfPlaylistForm, MfPlaylistForm);
+  Application.CreateForm(TCastRenameDialog, CastRenameDialog);
+  Application.CreateForm(TMfPlaylistForm, MfPlaylistForm);
+  try
           if Smoke then
             Application.ProcessMessages()
           else

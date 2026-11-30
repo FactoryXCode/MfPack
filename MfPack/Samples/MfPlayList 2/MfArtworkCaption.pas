@@ -92,9 +92,15 @@ uses
                                  const ATitle: string;
                                  const APicture: TPicture);
 
+  procedure SaveArtworkCaptionPng(const APicture: TPicture;
+                                  const AFileName: string);
+
 implementation
 
 uses
+{$IFNDEF FPC}
+  Vcl.Imaging.pngimage,
+{$ENDIF}
 
   {WinApi}
   WinApi.ComBaseApi,
@@ -107,7 +113,6 @@ uses
 
   WinApi.WIC.WinCodec,
   WinApi.DirectX.D2D1,
-
   WinApi.DirectX.DWrite,
   WinApi.DirectX.DXGIFormat,
   WinApi.DirectX.DCommon;
@@ -361,8 +366,8 @@ begin
   Padding := 44 * Scale;
   BandTop := H - 230 * Scale;
 
-  MakeFormat(32 * Scale,
-             DWRITE_FONT_WEIGHT_NORMAL,
+  MakeFormat(56 * Scale,
+             DWRITE_FONT_WEIGHT_SEMI_BOLD,
              ArtistFormat);
 
   MakeFormat(56 * Scale,
@@ -442,9 +447,9 @@ begin
     Brush.SetColor(@Color);
 
     Bounds := RectF(Padding,
-                    H - 164 * Scale,
+                    H - 205 * Scale,
                     W - Padding,
-                    H - 112 * Scale);
+                    H - 120 * Scale);
 
     Target.DrawText(PWideChar(AArtist),
                     Length(AArtist),
@@ -537,6 +542,31 @@ begin
 
   finally
     Stream.Free();
+  end;
+end;
+
+
+procedure SaveArtworkCaptionPng(const APicture: TPicture;
+                                const AFileName: string);
+var
+{$IFDEF FPC}
+  Png: TPortableNetworkGraphic;
+{$ELSE}
+  Png: TPngImage;
+{$ENDIF}
+
+begin
+
+{$IFDEF FPC}
+  Png := TPortableNetworkGraphic.Create();
+{$ELSE}
+  Png := TPngImage.Create();
+{$ENDIF}
+  try
+    Png.Assign(APicture.Graphic);
+    Png.SaveToFile(AFileName);
+  finally
+    Png.Free();
   end;
 end;
 

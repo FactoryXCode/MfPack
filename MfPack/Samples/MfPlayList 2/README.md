@@ -52,13 +52,6 @@ Playlists are stored wherever you choose in Save As.
 `MfPlaylistFile.pas` implements storage; `frmMfPlaylist.pas` implements the File menu operations.  
 The Media Foundation sequencer is recreated from the saved ordered paths on Build; COM sources and topologies are not serialized.
   
-## Delphi build  
-  
-Open `MfPlayList2.dproj` in Delphi XE7 or a compatible later version.  
-Choose Win32 or Win64 and Debug or Release.  
-Outputs go to `Build/<platform>/<configuration>`.  
-The add to the project in the uses clause`MfPack/src`.
-  
   
 ## Default audio artwork  
   
@@ -99,6 +92,30 @@ The UI tests check filename cleanup, Unicode, rendered text pixels, unchanged
 source artwork, long titles, real/default covers, track changes and caption cleanup.  
 They also produce `ArtworkCaptionPreview.png` in the test output folder.  
   
+  
+## Drag-and-drop and the Playlists folder  
+  
+Drop one or more local media files from Explorer onto the player to append them in their supplied order.  
+Drag a row within the playlist to move it to another position, or below the last row to move it to the end.  
+Changes use the same unsaved-state tracking as Add, Up and Down.  
+Release the built playback sequence before dropping files or reordering.  
+Folders and missing paths are skipped with a log message.
+  
+Adding or dropping an `.m3u8` inserts one playlist reference.  
+It may be selected alongside media files.  
+Build expands its tracks internally, while the visible list and saved file retain one entry for the inserted playlist.  
+Removing that row removes the whole inserted playlist.  
+Play selected starts its first track. Playback continues with the next main-list entry after its tracks.  
+Open playlist still replaces the current list.  
+References are read again on each build; cycles, empty playlists, missing files and nesting beyond 32 levels are rejected before playback is built.  
+Development builds share the `Playlists` folder in the sample project directory.
+A standalone executable without the sample sources uses `Playlists` beside its executable.  
+The application creates the folder when needed.  
+Open playlist and Save playlist as start in this folder, with previous absolute dialog selections reset.  
+Normal Save continues to write the currently named playlist to its existing location, including one opened from another folder.  
+The chosen storage folder must be writable to create `Playlists`.  
+No project settings are changed by this feature.  
+  
 Reference: [Microsoft camera companion app requirements](https://learn.microsoft.com/en-us/windows-hardware/drivers/stream/camera-companion-apps).  
   
   
@@ -109,6 +126,7 @@ Project location: https://github.com/FactoryXCode/MfPack
 https://sourceforge.net/projects/MFPack
   
 First release date: 24/01/2026  
-Last updated: 26/11/2026  
+Last updated: 30/11/2026  
   
 Copyright © FactoryX. All rights reserved.
+

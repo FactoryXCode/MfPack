@@ -63,6 +63,9 @@
 //==============================================================================
 unit frmMfPlaylist;
 
+// Native Windows dialogs are intentional in this Windows-only form.
+{$WARN SYMBOL_PLATFORM OFF}
+
 interface
 
 uses
@@ -70,6 +73,7 @@ uses
   {WinApi}
   WinApi.Windows,
   WinApi.Messages,
+  Winapi.ShellAPI,
   {System}
   System.SysUtils,
   System.Types,
@@ -84,17 +88,30 @@ uses
   Vcl.Dialogs,
   Vcl.Menus,
   {Application}
+  LWFileBrowserExDlg,
   RDJ.FilenameParser,
   MfArtworkCaption,
   MfPlaylistFile,
+  MfPlaylistOutputSettings,
+  MfPlaylistRemote,
+  MfPlaylistReceiverVolume,
+  frmMfPlaylistCastSettings,
+  frmMfPlaylistHeosSettings,
   MfPlaylistPlayer;
 
 type
 
   TMfPlaylistForm = class(TForm)
-    pnlHeader: TPanel;
-    lblTitle: TLabel;
-    lblIntroduction: TLabel;
+    chkLoop: TCheckBox;
+    chkShuffle: TCheckBox;
+    pnlOutput: TPanel;
+    lblOutput: TLabel;
+    cbxOutput: TComboBox;
+    btnCastSettings: TButton;
+    btnHeosSettings: TButton;
+    lblOutputStatus: TLabel;
+    mnuView: TMenuItem;
+    mnuShowLog: TMenuItem;
     pnlTransport: TPanel;
     btnBuild: TButton;
     btnPlay: TButton;
@@ -103,10 +120,6 @@ type
     btnPlaySelected: TButton;
     btnRelease: TButton;
     lblState: TLabel;
-    pnlTime: TPanel;
-    lblCurrent: TLabel;
-    lblTime: TLabel;
-    prbSegment: TProgressBar;
     pnlLog: TPanel;
     lblLog: TLabel;
     memLog: TMemo;
@@ -128,7 +141,6 @@ type
     imgArtwork: TImage;
     pmProgress: TPopupMenu;
     mnuPlayFromHere: TMenuItem;
-    OpenDialog: TOpenDialog;
     PositionTimer: TTimer;
     PlaylistMenu: TMainMenu;
     mnuFile: TMenuItem;
@@ -136,15 +148,47 @@ type
     mnuOpenPlaylist: TMenuItem;
     mnuSavePlaylist: TMenuItem;
     mnuSavePlaylistAs: TMenuItem;
-    OpenPlaylistDialog: TOpenDialog;
-    SavePlaylistDialog: TSaveDialog;
+    OpenPlaylistDialog: TFileOpenDialog;
+    SavePlaylistDialog: TFileSaveDialog;
+    lblCurrent: TLabel;
+    prbSegment: TProgressBar;
+    lblTime: TLabel;
+    trkReceiverVolume: TTrackBar;
+    lblReceiverVolume: TLabel;
+
+    procedure PlaylistStartDrag(Sender: TObject;
+                                var DragObject: TDragObject);
+
+    procedure PlaylistEndDrag(Sender: TObject;
+                              Target: TObject;
+                              X,
+                              Y: Integer);
+
+    procedure PlaylistDragOver(Sender,
+                               Source: TObject;
+                               X,
+                               Y: Integer;
+                               State: TDragState;
+                               var Accept: Boolean);
+
+    procedure PlaylistDragDrop(Sender,
+                               Source: TObject;
+                               X,
+                               Y: Integer);
+
     procedure NewPlaylistClick(Sender: TObject);
     procedure OpenPlaylistClick(Sender: TObject);
     procedure SavePlaylistClick(Sender: TObject);
     procedure SavePlaylistAsClick(Sender: TObject);
+
     procedure FormCloseQuery(Sender: TObject;
                              var CanClose: Boolean);
 
+    procedure OutputModeChanged(Sender: TObject);
+    procedure CastSettingsClick(Sender: TObject);
+    procedure HeosSettingsClick(Sender: TObject);
+    procedure ShowLogClick(Sender: TObject);
+    procedure ReceiverVolumeChanged(Sender: TObject);
     procedure FormCreate(Sender: TObject);
     procedure FormDestroy(Sender: TObject);
     procedure AddClick(Sender: TObject);
@@ -152,6 +196,7 @@ type
     procedure ClearClick(Sender: TObject);
     procedure UpClick(Sender: TObject);
     procedure DownClick(Sender: TObject);
+    procedure PlaybackModeChanged(Sender: TObject);
     procedure BuildClick(Sender: TObject);
     procedure PlayClick(Sender: TObject);
     procedure PauseClick(Sender: TObject);
@@ -171,15 +216,47 @@ type
                                    var Handled: Boolean);
 
   private
+    FRemote: TPlaylistRemote;
+    FInjectedCastSession: IPlaylistCastSession;
+    FInjectedVolumeConnection: IPlaylistVolumeConnection;
+    FReceiverVolume: TPlaylistReceiverVolume;
+    FUpdatingReceiverVolume: Boolean;
+    FOutputSettings: TPlaylistOutputSettings;
+    FLogEnabled: Boolean;
+    FSettingsError: string;
+    FUpdatingOutput: Boolean;
+    FLoopPlayAllowed: Boolean;
+    FPendingShuffleFiles: TStringList;
+    FPendingShuffleRows: TPlaylistRowMap;
+    FShuffleRequested: Boolean;
+    FShuffleBoundary: Boolean;
+    FPlaybackSubset: Boolean;
+    FNeedFullPlayback: Boolean;
+    FStartAfterBuild: Boolean;
+    FStartRow: Integer;
+    FStartOffsetAfterBuild: Int64;
+    FCastStartSerial: Cardinal;
+    FCastStartSegment: Integer;
+    FCastStartOffset: Int64;
+    FCastPreviewPending: Boolean;
     FPlayer: TMfPlaylistPlayer;
+    FFileBrowser: TLWFileBrowserExDlg;
     FFiles: TStringList;
+    FSegmentRows: TPlaylistRowMap;
+    FRowTrackCounts: TPlaylistRowMap;
     FPlaylistFileName: string;
     FPlaylistModified: Boolean;
     FClosing: Boolean;
+    FPlaylistsDirectory: string;
+    FDragIndex: Integer;
     FNotifyWindow: HWND;
+    FListWindowProc: TWndMethod;
+    FDropListHandle: HWND;
     FVideoWindowProc: TWndMethod;
     FPreviewIndex: Integer;
     FArtworkFileName: string;
+    FCastArtworkFileName: string;
+    FCastArtworkFiles: TStringList;
     FUsingDefaultArtwork: Boolean;
     FArtworkArtist: string;
     FArtworkTitle: string;
@@ -187,6 +264,22 @@ type
     FSeekIndex: Integer;
     FSeekOffset: Int64;
 
+    function StartPlaybackSegment(const ASegment: Integer;
+                                  const AOffset100ns: Int64 = 0): HRESULT;
+    procedure RefreshReceiverVolume();
+    procedure BuildFullPlayback(const AStart: Boolean;
+                                const ASelectedRow: Integer);
+    procedure PrepareLiveShuffle();
+    procedure StartPendingShuffle(const AOffset100ns: Int64 = 0);
+    procedure PrepareCastSegment(const ASegment: Integer;
+                                 const AOffset100ns: Int64 = 0);
+    procedure SaveOutputPreferences();
+    procedure UpdateRemoteOutput();
+    procedure BrowserAddFiles(Sender: TObject);
+    procedure RegisterPlaylistDropTarget();
+    procedure ListWindowProc(var Message: TMessage);
+    function PreparePlaylistFolder(): Boolean;
+    procedure WMDropFiles(var Message: TWMDropFiles); message WM_DROPFILES;
     procedure PlaylistChanged(Sender: TObject);
     procedure UpdatePlaylistTitle();
     function ConfirmPlaylistChanges(): Boolean;
@@ -194,7 +287,8 @@ type
     procedure PlaylistWindowProc(var Message: TMessage);
     procedure VideoWindowProc(var Message: TMessage);
     function PrepareProgressPosition(const APoint: TPoint): Boolean;
-    procedure UpdatePreview();
+    procedure UpdatePreview(const AIndex: Integer = -1);
+    function PrepareCastArtwork(): string;
     procedure LoadDefaultArtwork();
     procedure LoadArtwork(const AMediaFile: string);
     procedure Log(const AText: string);
@@ -204,13 +298,29 @@ type
 
     procedure UpdateControls();
     procedure RefreshPlaylist(const ASelection: Integer);
+    function PlaybackSegmentForRow(const ARow: Integer): Integer;
+    function PlaylistRowForSegment(const ASegment: Integer): Integer;
     procedure UpdateTime();
     procedure MoveItem(const AOffset: Integer);
     procedure DrainEvents();
 
+  protected
+    procedure CreateWnd(); override;
+
   public
 
+    constructor CreateWithVolumeConnection(AOwner: TComponent;
+                                           const AConnection: IPlaylistVolumeConnection);
+    constructor CreateWithCastSession(AOwner: TComponent;
+                                      const ASession: IPlaylistCastSession);
     procedure AddFiles(const AFiles: TStrings);
+    procedure HandleDroppedFiles(const AFiles: TStrings);
+
+    procedure MovePlaylistItem(const AFrom: Integer;
+                               const ATo: Integer);
+
+    property FileBrowser: TLWFileBrowserExDlg read FFileBrowser;
+    property PlaylistsDirectory: string read FPlaylistsDirectory;
     procedure LoadPlaylistFile(const AFileName: string);
     procedure SavePlaylistFile(const AFileName: string);
     property PlaylistFileName: string read FPlaylistFileName;
@@ -222,6 +332,7 @@ type
     property ArtworkCaptionRendered: Boolean read FArtworkCaptionRendered;
     property UsingDefaultArtwork: Boolean read FUsingDefaultArtwork;
     property ArtworkFileName: string read FArtworkFileName;
+    property CastArtworkFileName: string read FCastArtworkFileName;
   end;
 
 var
@@ -246,13 +357,14 @@ var
 
 begin
 
-  if FPlaylistFileName = '' then
+  if (FPlaylistFileName = '') then
     Name := 'Untitled'
   else
     Name := ChangeFileExt(ExtractFileName(FPlaylistFileName),
                           '');
   if FPlaylistModified then
     Name := Name + ' *';
+
   Caption := 'MfPlayList2 - ' + Name;
 end;
 
@@ -269,16 +381,20 @@ end;
 procedure TMfPlaylistForm.LoadPlaylistFile(const AFileName: string);
 var
   Entries: TStringList;
-  I, Missing: Integer;
+  I: Integer;
+  Missing: Integer;
 
 begin
 
-  if FPlayer.HasPlaylist then
-    raise Exception.Create('Release the current playback sequence before opening another playlist.');
   Entries := TStringList.Create();
+
   try
     LoadM3u8(AFileName,
              Entries);
+    // Read completely before releasing the existing session.
+    if FPlayer.HasPlaylist or (FPlayer.State <> plsEmpty) then
+      ReleaseClick(nil);
+
     FFiles.Assign(Entries);
     FPlaylistFileName := ExpandFileName(AFileName);
     FPlaylistModified := False;
@@ -286,6 +402,7 @@ begin
     UpdatePlaylistTitle();
     UpdateControls();
     Missing := 0;
+
     for I := 0 to FFiles.Count - 1 do
       if not FileExists(FFiles[I]) then
         begin
@@ -293,8 +410,12 @@ begin
           Inc(Missing);
           Log('Missing media: ' + FFiles[I]);
         end;
-    Log(Format('Opened %s (%d entries; %d missing). Click Build playlist to prepare playback.',
+
+    Log(Format('Opened %s (%d entries; %d missing).',
                [FPlaylistFileName, FFiles.Count, Missing]));
+
+    BuildClick(nil);
+
   finally
     Entries.Free();
   end;
@@ -307,6 +428,7 @@ begin
 
   SaveM3u8(AFileName,
            FFiles);
+
   FPlaylistFileName := ExpandFileName(AFileName);
   FPlaylistModified := False;
   UpdatePlaylistTitle();
@@ -322,17 +444,25 @@ begin
 
   Result := False;
   FileName := FPlaylistFileName;
+
   if ASaveAs or (FileName = '') then
     begin
 
-      SavePlaylistDialog.FileName := FileName;
+      if not PreparePlaylistFolder() then
+        Exit;
+
+      SavePlaylistDialog.FileName := ExtractFileName(FileName);
+
       if not SavePlaylistDialog.Execute() then
         Exit;
+
       FileName := SavePlaylistDialog.FileName;
     end;
+
   try
     SavePlaylistFile(FileName);
     Result := True;
+
   except
     on E: Exception do
       MessageDlg('Could not save the playlist: ' + E.Message,
@@ -350,6 +480,7 @@ begin
   Result := True;
   if not FPlaylistModified then
     Exit;
+
   case MessageDlg('Save changes to this playlist before continuing?',
                   mtConfirmation,
                   [mbYes, mbNo, mbCancel],
@@ -368,6 +499,7 @@ begin
 
   if FPlayer.HasPlaylist or not ConfirmPlaylistChanges() then
     Exit;
+
   FFiles.Clear();
   FPlaylistFileName := '';
   FPlaylistModified := False;
@@ -381,14 +513,20 @@ procedure TMfPlaylistForm.OpenPlaylistClick(Sender: TObject);
 
 begin
 
-  if FPlayer.HasPlaylist then
+  if not PreparePlaylistFolder() then
     Exit;
+
+  OpenPlaylistDialog.FileName := '';
+
   if not OpenPlaylistDialog.Execute() then
     Exit;
+
   if not ConfirmPlaylistChanges() then
     Exit;
+
   try
     LoadPlaylistFile(OpenPlaylistDialog.FileName);
+
   except
     on E: Exception do
       MessageDlg('Could not open the playlist: ' + E.Message,
@@ -439,29 +577,355 @@ begin
 end;
 
 
+function TMfPlaylistForm.PreparePlaylistFolder(): Boolean;
+
+begin
+
+  Result := False;
+  try
+    if not DirectoryExists(FPlaylistsDirectory) then
+      if not ForceDirectories(FPlaylistsDirectory) then
+        raise Exception.Create('Cannot create ' + FPlaylistsDirectory);
+
+    OpenPlaylistDialog.DefaultFolder := FPlaylistsDirectory;
+    SavePlaylistDialog.DefaultFolder := FPlaylistsDirectory;
+    Result := True;
+
+  except
+    on E: Exception do
+      Log('Cannot prepare the Playlists folder: ' + E.Message);
+  end;
+end;
+
+
+procedure TMfPlaylistForm.HandleDroppedFiles(const AFiles: TStrings);
+var
+  Files: TStringList;
+  FileName: string;
+  I: Integer;
+
+begin
+
+  if FClosing or not Assigned(FPlayer) or (AFiles = nil) or (AFiles.Count = 0) then
+    Exit;
+
+  if FPlayer.HasPlaylist then
+    begin
+
+      Log('Release the playback sequence before dropping files.');
+      Exit;
+    end;
+
+  Files := TStringList.Create();
+  try
+    for I := 0 to AFiles.Count - 1 do
+      begin
+
+        FileName := ExpandFileName(AFiles[I]);
+
+        if DirectoryExists(FileName) then
+          Log('Drop media files rather than a folder: ' + FileName)
+        else if not FileExists(FileName) then
+          Log('Dropped file not found: ' + FileName)
+        else
+          Files.Add(FileName);
+      end;
+
+    if (Files.Count > 0) then
+      AddFiles(Files);
+
+  finally
+    Files.Free();
+  end;
+end;
+
+
+procedure TMfPlaylistForm.MovePlaylistItem(const AFrom: Integer;
+                                           const ATo: Integer);
+
+begin
+
+  if FPlayer.HasPlaylist or
+    (AFrom < 0) or
+    (AFrom >= FFiles.Count) or
+    (ATo < 0) or
+    (ATo >= FFiles.Count) or
+    (AFrom = ATo) then
+    Exit;
+
+  FFiles.Move(AFrom,
+              ATo);
+
+  RefreshPlaylist(ATo);
+  UpdateControls();
+end;
+
+
+procedure TMfPlaylistForm.PlaylistStartDrag(Sender: TObject;
+                                            var DragObject: TDragObject);
+
+begin
+
+  FDragIndex := -1;
+  if (Sender = lstPlaylist) and not FPlayer.HasPlaylist then
+    FDragIndex := lstPlaylist.ItemIndex;
+end;
+
+
+procedure TMfPlaylistForm.PlaylistEndDrag(Sender: TObject;
+                                          Target: TObject;
+                                          X: Integer;
+                                          Y: Integer);
+
+begin
+
+  FDragIndex := -1;
+end;
+
+
+procedure TMfPlaylistForm.PlaylistDragOver(Sender: TObject;
+                                           Source: TObject;
+                                           X: Integer;
+                                           Y: Integer;
+                                           State: TDragState;
+                                           var Accept: Boolean);
+
+begin
+
+  Accept := False;
+  if FClosing or not Assigned(FPlayer) or FPlayer.HasPlaylist or (Sender <> lstPlaylist) then
+    Exit;
+
+  if Assigned(FFileBrowser) and (Source = FFileBrowser.flbFiles) then
+    Accept := FFileBrowser.flbFiles.SelCount > 0
+  else
+    Accept := (Source = lstPlaylist) and (FDragIndex >= 0) and (FDragIndex < FFiles.Count);
+end;
+
+
+procedure TMfPlaylistForm.PlaylistDragDrop(Sender: TObject;
+                                           Source: TObject;
+                                           X: Integer;
+                                           Y: Integer);
+var
+  Destination: Integer;
+  Accept: Boolean;
+
+begin
+
+  PlaylistDragOver(Sender,
+                   Source,
+                   X,
+                   Y,
+                   dsDragMove,
+                   Accept);
+  if not Accept then
+    Exit;
+
+  if Assigned(FFileBrowser) and (Source = FFileBrowser.flbFiles) then
+    begin
+
+      BrowserAddFiles(Source);
+      Exit;
+    end;
+
+  Destination := lstPlaylist.ItemAtPos(Point(X,
+                                             Y),
+                                       True);
+  if (Destination < 0) then
+    Destination := FFiles.Count - 1;
+
+  MovePlaylistItem(FDragIndex,
+                   Destination);
+  FDragIndex := -1;
+end;
+
+
+procedure TMfPlaylistForm.CreateWnd();
+
+begin
+
+  inherited CreateWnd();
+  // Register once per HWND. Playback editability is checked by the drop handler.
+  DragAcceptFiles(Handle,
+                  True);
+end;
+
+
+procedure TMfPlaylistForm.WMDropFiles(var Message: TWMDropFiles);
+var
+  Files: TStringList;
+  FileName: string;
+  Count, I: Integer;
+  Size: Cardinal;
+  Drop: HDROP;
+
+begin
+
+  Message.Result := 0;
+  Drop := Message.Drop;
+  Files := TStringList.Create();
+
+  try
+    try
+      Count := DragQueryFileW(Drop,
+                              $FFFFFFFF,
+                              nil,
+                              0);
+
+      for I := 0 to Count - 1 do
+        begin
+
+          Size := DragQueryFileW(Drop,
+                                 I,
+                                 nil,
+                                 0);
+          SetLength(FileName,
+                    Size + 1);
+
+          Size := DragQueryFileW(Drop,
+                                 I,
+                                 PWideChar(FileName),
+                                 Size + 1);
+          SetLength(FileName,
+                    Size);
+
+          if (FileName <> '') then
+            Files.Add(FileName);
+        end;
+
+    finally
+      DragFinish(Drop);
+    end;
+
+    HandleDroppedFiles(Files);
+
+  finally
+    Files.Free();
+  end;
+end;
+
+
+procedure TMfPlaylistForm.RegisterPlaylistDropTarget();
+
+begin
+
+  if lstPlaylist.HandleAllocated then
+    if (FDropListHandle <> lstPlaylist.Handle) then
+      begin
+
+        DragAcceptFiles(lstPlaylist.Handle,
+                        True);
+
+        FDropListHandle := lstPlaylist.Handle;
+      end;
+end;
+
+
+procedure TMfPlaylistForm.ListWindowProc(var Message: TMessage);
+
+begin
+
+  if Message.Msg = WM_DROPFILES then
+    WMDropFiles(TWMDropFiles(Message))
+  else
+    begin
+
+      FListWindowProc(Message);
+      if (Message.Msg = WM_CREATE) and not FClosing then
+        RegisterPlaylistDropTarget();
+    end;
+end;
+
+
+constructor TMfPlaylistForm.CreateWithVolumeConnection(AOwner: TComponent;
+                                                       const AConnection: IPlaylistVolumeConnection);
+
+begin
+
+  FInjectedVolumeConnection := AConnection;
+  inherited Create(AOwner);
+end;
+
+
+constructor TMfPlaylistForm.CreateWithCastSession(AOwner: TComponent;
+                                                  const ASession: IPlaylistCastSession);
+
+begin
+
+  FInjectedCastSession := ASession;
+  FInjectedVolumeConnection := TUnavailableVolumeConnection.Create();
+  inherited Create(AOwner);
+end;
+
+
 procedure TMfPlaylistForm.FormCreate(Sender: TObject);
 
 begin
 
+  Randomize();
+  FStartRow := -1;
+  FPendingShuffleFiles := TStringList.Create();
+  FCastArtworkFiles := TStringList.Create();
+  FLogEnabled := True;
+  LoadPlaylistOutputSettings(PlaylistSettingsFile(),
+                             FOutputSettings);
+  FLogEnabled := FOutputSettings.ShowLog;
+  pnlLog.Visible := FLogEnabled;
+  mnuShowLog.Checked := FLogEnabled;
+  FUpdatingOutput := True;
+  cbxOutput.ItemIndex := Ord(FOutputSettings.Kind);
+  chkLoop.Checked := FOutputSettings.LoopPlaylist;
+  chkShuffle.Checked := FOutputSettings.ShufflePlaylist;
+  FUpdatingOutput := False;
+  FRemote := TPlaylistRemote.Create(FInjectedCastSession);
+  FInjectedCastSession := nil;
+  FRemote.Configure(FOutputSettings);
+  FReceiverVolume := TPlaylistReceiverVolume.Create(FInjectedVolumeConnection);
+  FReceiverVolume.Start();
+  FInjectedVolumeConnection := nil;
+  FReceiverVolume.Configure(FOutputSettings);
+  RefreshReceiverVolume();
   FFiles := TStringList.Create();
   FFiles.OnChange := PlaylistChanged;
   UpdatePlaylistTitle();
+  FPlaylistsDirectory := PlaylistStorageDirectory(ParamStr(0));
+  FDragIndex := -1;
   FPreviewIndex := -2;
   FSeekIndex := -1;
   HandleNeeded();
   pnlVideo.HandleNeeded();
   FVideoWindowProc := pnlVideo.WindowProc;
   pnlVideo.WindowProc := VideoWindowProc;
+
   // A dedicated window survives any recreation of the main form's HWND.
   FNotifyWindow := AllocateHWnd(PlaylistWindowProc);
+
   FPlayer := TMfPlaylistPlayer.Create(FNotifyWindow,
                                       pnlVideo.Handle);
+
   FPlayer.OnLog := Log;
+  FPlayer.OnAudioSamples := FRemote.PushAudio;
+  PreparePlaylistFolder();
+  OpenPlaylistDialog.Options := OpenPlaylistDialog.Options + [fdoNoChangeDir];
+  SavePlaylistDialog.Options := SavePlaylistDialog.Options + [fdoNoChangeDir];
+  lstPlaylist.DragMode := dmAutomatic;
+  lstPlaylist.OnStartDrag := PlaylistStartDrag;
+  lstPlaylist.OnEndDrag := PlaylistEndDrag;
+  lstPlaylist.OnDragOver := PlaylistDragOver;
+  lstPlaylist.OnDragDrop := PlaylistDragDrop;
+
+  lstPlaylist.HandleNeeded();
+  FListWindowProc := lstPlaylist.WindowProc;
+  lstPlaylist.WindowProc := ListWindowProc;
+  RegisterPlaylistDropTarget();
+
   Log('Use File > Open playlist to restore an M3U8, or add files and save a named playlist.');
-  Log('1. Add files and arrange their order.');
+  Log('1. Add or drop media files, then drag rows to arrange their order.');
   Log('2. Build playlist: create and append partial topologies to the sequencer.');
   Log('3. Play: MENewPresentation queues following segments before they are needed.');
   Log('Release the playlist before editing its file list.');
+
   PositionTimer.Enabled := True;
   UpdateControls();
 end;
@@ -473,6 +937,9 @@ var
 
 begin
 
+  if FNotifyWindow = 0 then
+    Exit;
+
   while PeekMessage(Message,
       FNotifyWindow,
       WM_MFPLAYLIST_EVENT,
@@ -483,22 +950,54 @@ end;
 
 
 procedure TMfPlaylistForm.FormDestroy(Sender: TObject);
+var
+  I: Integer;
 
 begin
 
   FClosing := True;
+  FreeAndNil(FReceiverVolume);
+  FreeAndNil(FFileBrowser);
   PositionTimer.Enabled := False;
+
   if Assigned(FVideoWindowProc) then
     pnlVideo.WindowProc := FVideoWindowProc;
 
   if Assigned(FPlayer) then
-    FPlayer.OnLog := nil;
-  FreeAndNil(FPlayer);
+    begin
+
+      FPlayer.OnLog := nil;
+      FPlayer.ClosePlaylist();
+    end;
+  // Release posted event interfaces before either owner calls MFShutdown.
   DrainEvents();
+  FreeAndNil(FPlayer);
+  FreeAndNil(FRemote);
+
+  if Assigned(FCastArtworkFiles) then
+    for I := 0 to FCastArtworkFiles.Count - 1 do
+      DeleteFile(FCastArtworkFiles[I]);
+
+  FreeAndNil(FCastArtworkFiles);
+
+  if Assigned(FListWindowProc) then
+    begin
+
+      if lstPlaylist.HandleAllocated then
+        DragAcceptFiles(lstPlaylist.Handle,
+                        False);
+      lstPlaylist.WindowProc := FListWindowProc;
+    end;
+
+  FDropListHandle := 0;
+  DrainEvents();
+
   if (FNotifyWindow <> 0) then
     DeallocateHWnd(FNotifyWindow);
+
   FNotifyWindow := 0;
   FreeAndNil(FFiles);
+  FreeAndNil(FPendingShuffleFiles);
 end;
 
 
@@ -520,7 +1019,7 @@ procedure TMfPlaylistForm.Log(const AText: string);
 
 begin
 
-  if FClosing then
+  if FClosing or not FLogEnabled then
     Exit;
 
   memLog.Lines.Add(FormatDateTime('hh:nn:ss.zzz',
@@ -566,10 +1065,13 @@ procedure TMfPlaylistForm.RefreshPlaylist(const ASelection: Integer);
 var
   I: Integer;
   Text: string;
+  Segment: Integer;
+
 
 begin
 
   lstPlaylist.Items.BeginUpdate();
+
   try
     lstPlaylist.Clear();
 
@@ -578,9 +1080,20 @@ begin
 
         Text := Format('%d. %s',
                        [I + 1, ExtractFileName(FFiles[I])]);
-        if FPlayer.HasPlaylist and (I < FPlayer.Count) then
-          Text := Text + Format('  [segment %d]',
-                                [FPlayer.SegmentId(I)]);
+
+        if SameText(ExtractFileExt(FFiles[I]), '.m3u8') then
+          Text := Text + '  [playlist]';
+
+        Segment := PlaybackSegmentForRow(I);
+
+        if FPlayer.HasPlaylist then
+          if SameText(ExtractFileExt(FFiles[I]), '.m3u8') and (I < Length(FRowTrackCounts)) then
+            Text := Text + Format('  [%d tracks]',
+                                  [FRowTrackCounts[I]])
+          else if (Segment >= 0) then
+            Text := Text + Format('  [segment %d]',
+                                  [FPlayer.SegmentId(Segment)]);
+
         lstPlaylist.Items.Add(Text);
       end;
 
@@ -607,8 +1120,9 @@ begin
 
   Built := FPlayer.HasPlaylist;
   Editable := not Built;
+  RegisterPlaylistDropTarget();
   mnuNewPlaylist.Enabled := Editable;
-  mnuOpenPlaylist.Enabled := Editable;
+  mnuOpenPlaylist.Enabled := True;
   Index := lstPlaylist.ItemIndex;
   State := FPlayer.State;
   btnAdd.Enabled := Editable;
@@ -617,8 +1131,9 @@ begin
   btnUp.Enabled := Editable and (Index > 0);
   btnDown.Enabled := Editable and (Index >= 0) and (Index < FFiles.Count - 1);
   btnBuild.Enabled := Editable and (FFiles.Count > 0);
+  chkShuffle.Enabled := True;
   btnRelease.Enabled := Built;
-  btnPlay.Enabled := Built and (State in [plsReady, plsPaused, plsStopped, plsEnded]);
+  btnPlay.Enabled := (FCastStartSerial = 0) and Built and (State in [plsReady, plsPaused, plsStopped, plsEnded]);
 
   if (State = plsPaused) then
     btnPlay.Caption := 'Resume'
@@ -626,10 +1141,11 @@ begin
     btnPlay.Caption := 'Play';
 
   btnPause.Enabled := Built and (State = plsPlaying);
-  btnStop.Enabled := Built and (State in [plsStarting, plsPlaying, plsPaused]);
-  btnPlaySelected.Enabled := Built and (Index >= 0) and
-    (State in [plsReady, plsPlaying, plsPaused, plsStopped, plsEnded]);
+  btnStop.Enabled := Built and ((FCastStartSerial <> 0) or (State in [plsStarting, plsPlaying, plsPaused]));
+  btnPlaySelected.Enabled := Built and (Index >= 0) and (State in [plsReady, plsPlaying, plsPaused, plsStopped, plsEnded]);
   lblState.Caption := 'State: ' + MfPlaylistStateText(State);
+  if FCastStartSerial <> 0 then
+    lblState.Caption := 'Waiting for Cast LOAD acceptance';
 
   if (Index >= 0) and (Index < FFiles.Count) then
     lstPlaylist.Hint := FFiles[Index]
@@ -641,12 +1157,40 @@ begin
 end;
 
 
+function TMfPlaylistForm.PlaybackSegmentForRow(const ARow: Integer): Integer;
+var
+  I: Integer;
+
+begin
+
+  Result := -1;
+  for I := 0 to High(FSegmentRows) do
+    if FSegmentRows[I] = ARow then
+      begin
+
+        Result := I;
+        Exit;
+      end;
+end;
+
+
+function TMfPlaylistForm.PlaylistRowForSegment(const ASegment: Integer): Integer;
+
+begin
+
+  Result := -1;
+  if (ASegment >= 0) and (ASegment < Length(FSegmentRows)) then
+    Result := FSegmentRows[ASegment];
+end;
+
+
 procedure TMfPlaylistForm.UpdateTime();
 var
   Presentation: Int64;
   Position: Int64;
   Duration: Int64;
   Index: Integer;
+  Row: Integer;
 
 begin
 
@@ -655,10 +1199,19 @@ begin
 
   Index := FPlayer.CurrentIndex;
 
-  if (Index >= 0) and (Index < FPlayer.Count) then
-    lblCurrent.Caption := Format('Item %d of %d: %s',
-                                 [Index + 1, FPlayer.Count,
-      ExtractFileName(FPlayer.SegmentFileName(Index))])
+  Row := PlaylistRowForSegment(Index);
+  if (Index >= 0) and (Index < FPlayer.Count) and (Row >= 0) and (Row < FFiles.Count) then
+    begin
+
+      if SameText(ExtractFileExt(FFiles[Row]), '.m3u8') then
+        lblCurrent.Caption := Format('Item %d of %d: %s > %s',
+                                     [Row + 1, FFiles.Count, ExtractFileName(FFiles[Row]),
+          ExtractFileName(FPlayer.SegmentFileName(Index))])
+      else
+        lblCurrent.Caption := Format('Item %d of %d: %s',
+                                     [Row + 1, FFiles.Count,
+          ExtractFileName(FPlayer.SegmentFileName(Index))]);
+    end
   else
     lblCurrent.Caption := 'No segment is playing';
 
@@ -669,6 +1222,7 @@ begin
 
       lblTime.Caption := Format('Segment %s / %s     Presentation clock %s',
                                 [TimeText(Position), TimeText(Duration), TimeText(Presentation)]);
+
       if (Duration > 0) then
         begin
 
@@ -686,6 +1240,9 @@ begin
       lblTime.Caption := 'Segment 00:00:00 / 00:00:00     Presentation clock 00:00:00';
       prbSegment.Position := 0;
     end;
+
+  UpdatePreview();
+  UpdateRemoteOutput();
 end;
 
 
@@ -704,6 +1261,7 @@ begin
     end;
   try
     imgArtwork.Picture.LoadFromFile(FileName);
+
     if Assigned(imgArtwork.Picture.Graphic) and (not imgArtwork.Picture.Graphic.Empty) then
       begin
 
@@ -711,6 +1269,7 @@ begin
         FUsingDefaultArtwork := True;
         Log('Audio artwork: default (' + FileName + ')');
       end;
+
   except
     on E: Exception do
       begin
@@ -728,6 +1287,7 @@ const
                                        '.png',
                                        '.bmp',
                                        '.jpeg');
+
   Names: array[0..4] of string = ('Art',
                                   'Cover',
                                   'Folder',
@@ -753,6 +1313,7 @@ begin
   Others := TStringList.Create();
 
   try
+
     // Prefer a track-specific image, then conventional album-art names.
     for I := Low(Extensions) to High(Extensions) do
       Candidates.Add(ChangeFileExt(AMediaFile,
@@ -765,9 +1326,12 @@ begin
     try
       repeat
         Extension := LowerCase(ExtractFileExt(Search.Name));
+
         if ((Search.Attr and faDirectory) = 0) and
-          ((Extension = '.jpg') or (Extension = '.jpeg') or
-          (Extension = '.png') or (Extension = '.bmp')) then
+          ((Extension = '.jpg') or
+          (Extension = '.jpeg') or
+          (Extension = '.png') or
+          (Extension = '.bmp')) then
           Others.Add(Folder + Search.Name);
       until (FindNext(Search) <> 0);
 
@@ -785,6 +1349,7 @@ begin
       begin
 
         Candidate := Candidates[I];
+
         // The application default is a fallback, even when media is beside the EXE.
         if SameText(ExpandFileName(Candidate),
           ExpandFileName(ExtractFilePath(ParamStr(0)) + 'DefaultArtwork.png')) then
@@ -795,8 +1360,8 @@ begin
 
         try
           imgArtwork.Picture.LoadFromFile(Candidate);
-          if Assigned(imgArtwork.Picture.Graphic) and
-            (not imgArtwork.Picture.Graphic.Empty) then
+
+          if Assigned(imgArtwork.Picture.Graphic) and (not imgArtwork.Picture.Graphic.Empty) then
             begin
 
               FArtworkFileName := Candidate;
@@ -813,29 +1378,92 @@ begin
             end;
         end;
       end;
+
   finally
     Others.Free();
     Candidates.Free();
   end;
-  if FArtworkFileName = '' then
+
+  if (FArtworkFileName = '') then
     LoadDefaultArtwork();
 end;
 
 
-procedure TMfPlaylistForm.UpdatePreview();
+function TMfPlaylistForm.PrepareCastArtwork(): string;
+var
+  Buffer: array[0..MAX_PATH] of WideChar;
+  Count: Cardinal;
+  Id: TGUID;
+  FileName: string;
+
+begin
+
+  if (FCastArtworkFileName = '') and FArtworkCaptionRendered then
+    begin
+
+      FCastArtworkFileName := FArtworkFileName;
+      FileName := '';
+
+      try
+        Count := GetTempPathW(Length(Buffer),
+                              @Buffer[0]);
+
+        if (Count = 0) or (Count >= Cardinal(Length(Buffer))) then
+          raise Exception.Create('Cannot locate the temporary artwork folder.');
+
+        if CreateGUID(Id) <> 0 then
+          raise Exception.Create('Cannot create a unique artwork name.');
+
+        FileName := IncludeTrailingPathDelimiter(string(PWideChar(@Buffer[0]))) +
+          'MfPlayList2-' + GUIDToString(Id) + '.png';
+
+        SaveArtworkCaptionPng(imgArtwork.Picture,
+                              FileName);
+
+        FCastArtworkFiles.Add(FileName);
+        FCastArtworkFileName := FileName;
+
+      except
+        on E: Exception do
+          begin
+
+            if (FileName <> '') then
+              DeleteFile(FileName);
+            Log('Cannot prepare Cast artwork: ' + E.Message);
+          end;
+      end;
+    end;
+
+  Result := FCastArtworkFileName;
+
+  if (Result = '') then
+    Result := FArtworkFileName;
+end;
+
+
+procedure TMfPlaylistForm.UpdatePreview(const AIndex: Integer);
 var
   Index: Integer;
 
 begin
 
-  Index := FPlayer.CurrentIndex;
+  if FCastPreviewPending and (FPlayer.CurrentIndex = FCastStartSegment) and (FPlayer.State = plsPlaying) then
+    FCastPreviewPending := False;
+  Index := AIndex;
+  if Index < 0 then
+    if FCastPreviewPending then
+      Index := FCastStartSegment
+    else
+      Index := FPlayer.CurrentIndex;
 
   if (FPlayer.State = plsError) then
     Index := -1;
+
   if (Index = FPreviewIndex) then
     Exit;
 
   FPreviewIndex := Index;
+  FCastArtworkFileName := '';
   FArtworkArtist := '';
   FArtworkTitle := '';
   FArtworkCaptionRendered := False;
@@ -855,17 +1483,20 @@ begin
                                          FArtworkTitle);
       if Trim(FArtworkArtist) = '' then
         FArtworkArtist := 'Unknown Artist';
+
       if Trim(FArtworkTitle) = '' then
         FArtworkTitle := ChangeFileExt(ExtractFileName(FPlayer.SegmentFileName(Index)),
                                        '');
       LoadArtwork(FPlayer.SegmentFileName(Index));
-      if FArtworkFileName <> '' then
+
+      if (FArtworkFileName <> '') then
       try
         RenderArtworkCaption(FArtworkFileName,
                              FArtworkArtist,
                              FArtworkTitle,
                              imgArtwork.Picture);
         FArtworkCaptionRendered := True;
+
       except
         on E: Exception do
           Log('Cannot render artwork caption: ' + E.Message);
@@ -902,7 +1533,8 @@ begin
   Result := False;
   FSeekIndex := -1;
 
-  if not PtInRect(prbSegment.ClientRect, APoint) then
+  if not PtInRect(prbSegment.ClientRect,
+    APoint) then
     Exit;
 
   if not Assigned(FPlayer) or
@@ -926,6 +1558,7 @@ begin
   // MF segment offsets must be strictly before the segment end.
   if (FSeekOffset >= Duration) then
     FSeekOffset := Duration - 1;
+
   FSeekIndex := FPlayer.CurrentIndex;
   mnuPlayFromHere.Caption := 'Play from this position (' + TimeText(FSeekOffset) + ')';
   Result := True;
@@ -940,9 +1573,8 @@ procedure TMfPlaylistForm.ProgressMouseDown(Sender: TObject;
 
 begin
 
-  if (Sender = prbSegment) and (Button = mbLeft) and (not FClosing) and
-    PrepareProgressPosition(Point(X,
-                                  Y)) then
+  if (Sender = prbSegment) and (Button = mbLeft) and (not FClosing) and PrepareProgressPosition(Point(X,
+    Y)) then
     PlayFromHereClick(nil);
 end;
 
@@ -968,13 +1600,252 @@ end;
 
 
 procedure TMfPlaylistForm.PlayFromHereClick(Sender: TObject);
+var
+  Status: HRESULT;
 
 begin
 
   if (FSeekIndex >= 0) and (FSeekIndex = FPlayer.CurrentIndex) then
-    Report('Play from this position',
-           FPlayer.PlaySegment(FSeekIndex,
-                               FSeekOffset));
+    begin
+
+      Status := StartPlaybackSegment(FSeekIndex,
+                                     FSeekOffset);
+      if Succeeded(Status) then
+        begin
+
+          FLoopPlayAllowed := True;
+          FRemote.NotifySeek(FSeekIndex,
+                             FSeekOffset);
+        end;
+      Report('Play from this position',
+             Status);
+    end;
+end;
+
+
+procedure TMfPlaylistForm.SaveOutputPreferences();
+
+begin
+
+  try
+    SavePlaylistOutputSettings(PlaylistSettingsFile(),
+                               FOutputSettings);
+    FSettingsError := '';
+
+  except
+    on E: Exception do
+      begin
+
+        FSettingsError := 'Cannot save settings: ' + E.Message;
+        lblOutputStatus.Caption := FSettingsError;
+        Log(lblOutputStatus.Caption);
+      end;
+  end;
+end;
+
+
+procedure TMfPlaylistForm.OutputModeChanged(Sender: TObject);
+
+begin
+
+  if FUpdatingOutput or not Assigned(FRemote) or (cbxOutput.ItemIndex < 0) then
+    Exit;
+
+  FCastStartSerial := 0;
+  FCastPreviewPending := False;
+  FOutputSettings.Kind := TPlaylistOutputKind(cbxOutput.ItemIndex);
+  if FOutputSettings.Kind = pokCast then
+    FPlayer.SingleSegmentPlayback := True;
+  FRemote.Configure(FOutputSettings);
+
+  if Assigned(FReceiverVolume) then
+    FReceiverVolume.Configure(FOutputSettings);
+  SaveOutputPreferences();
+  UpdateRemoteOutput();
+end;
+
+
+procedure TMfPlaylistForm.CastSettingsClick(Sender: TObject);
+var
+  Dialog: TPlaylistCastSettingsDialog;
+
+begin
+
+  Dialog := TPlaylistCastSettingsDialog.Create(Self);
+
+  try
+    if Dialog.Execute(FOutputSettings) then
+      begin
+
+        if FOutputSettings.Kind = pokCast then
+          begin
+
+            FCastStartSerial := 0;
+            FCastPreviewPending := False;
+            FRemote.Configure(FOutputSettings);
+
+            if Assigned(FReceiverVolume) then
+              FReceiverVolume.Configure(FOutputSettings);
+          end;
+
+        SaveOutputPreferences();
+        UpdateRemoteOutput();
+      end;
+
+  finally
+    Dialog.Free();
+  end;
+end;
+
+
+procedure TMfPlaylistForm.HeosSettingsClick(Sender: TObject);
+var
+  Dialog: TPlaylistHeosSettingsDialog;
+
+begin
+
+  Dialog := TPlaylistHeosSettingsDialog.Create(Self);
+
+  try
+    if Dialog.Execute(FOutputSettings) then
+      begin
+
+        if FOutputSettings.Kind = pokHeos then
+          FRemote.Configure(FOutputSettings);
+
+        if Assigned(FReceiverVolume) then
+          FReceiverVolume.Configure(FOutputSettings);
+
+        SaveOutputPreferences();
+        UpdateRemoteOutput();
+      end;
+
+  finally
+    Dialog.Free();
+  end;
+end;
+
+
+procedure TMfPlaylistForm.ShowLogClick(Sender: TObject);
+
+begin
+
+  FLogEnabled := not FLogEnabled;
+  FOutputSettings.ShowLog := FLogEnabled;
+  mnuShowLog.Checked := FLogEnabled;
+
+  // A workaround to keep pnlLog beneath pnlTransport.
+  pnlTransport.Visible := False;
+  pnlLog.Visible := FLogEnabled;
+  pnlTransport.Visible := True;
+
+  SaveOutputPreferences();
+end;
+
+
+procedure TMfPlaylistForm.UpdateRemoteOutput();
+var
+  Presentation: Int64;
+  Position: Int64;
+  Duration: Int64;
+  Index: Integer;
+  Source: string;
+  Artwork: string;
+  Messages: TStringList;
+  I: Integer;
+  Status: HRESULT;
+  Segment: Integer;
+  Offset: Int64;
+
+begin
+
+  if FClosing or not Assigned(FPlayer) or not Assigned(FRemote) then
+    Exit;
+
+  Position := 0;
+  FPlayer.GetPlaybackTime(Presentation,
+                          Position,
+                          Duration);
+  Index := FPlayer.CurrentIndex;
+  Source := '';
+
+  if (Index >= 0) and (Index < FPlayer.Count) then
+    Source := FPlayer.SegmentFileName(Index);
+
+  Artwork := FArtworkFileName;
+
+  if FOutputSettings.Kind = pokCast then
+    Artwork := PrepareCastArtwork();
+
+  if FCastStartSerial = 0 then
+    FRemote.Synchronize(FPlayer.State,
+                        Index,
+                        Source,
+                        Artwork,
+                        Position);
+
+  Messages := TStringList.Create();
+
+  try
+    FRemote.Poll(Messages);
+    for I := 0 to Messages.Count - 1 do
+      Log(Messages[I]);
+
+  finally
+    Messages.Free();
+  end;
+
+  if (FSettingsError <> '') then
+    lblOutputStatus.Caption := FSettingsError
+  else
+    lblOutputStatus.Caption := FRemote.Status;
+  if (FCastStartSerial <> 0) and FRemote.CastStartResult(FCastStartSerial, Status) then
+    begin
+
+      if Succeeded(Status) and (FPlayer.State = plsStopping) then
+        Exit;
+      Segment := FCastStartSegment;
+      Offset := FCastStartOffset;
+      FCastStartSerial := 0;
+      if Succeeded(Status) then
+        begin
+
+          Log('Cast LOAD accepted; starting PC playback.');
+          Status := FPlayer.PlaySegment(Segment,
+                                        Offset);
+        end;
+      if Failed(Status) then
+        begin
+
+          FLoopPlayAllowed := False;
+          FRemote.Stop();
+          Report('Start PC playback after Cast LOAD',
+                 Status);
+        end;
+      UpdateControls();
+    end;
+
+end;
+
+
+procedure TMfPlaylistForm.BrowserAddFiles(Sender: TObject);
+var
+  Files: TStringList;
+
+begin
+
+  if FClosing or not Assigned(FFileBrowser) then
+    Exit;
+
+  Files := TStringList.Create();
+
+  try
+    FFileBrowser.GetSelectedFiles(Files);
+    HandleDroppedFiles(Files);
+
+  finally
+    Files.Free();
+  end;
 end;
 
 
@@ -982,8 +1853,26 @@ procedure TMfPlaylistForm.AddClick(Sender: TObject);
 
 begin
 
-  if OpenDialog.Execute() then
-    AddFiles(OpenDialog.Files);
+  if FPlayer.HasPlaylist then
+    Exit;
+
+  if not Assigned(FFileBrowser) then
+    begin
+
+      FFileBrowser := TLWFileBrowserExDlg.Create(Self);
+      FFileBrowser.FileFilter := fbxMedia;
+      FFileBrowser.FormStyle := fsStayOnTop;
+      FFileBrowser.flbFiles.MultiSelect := True;
+      FFileBrowser.flbFiles.ExtendedSelect := True;
+      FFileBrowser.flbFiles.DragMode := dmAutomatic;
+      FFileBrowser.flbFiles.OnEndDrag := PlaylistEndDrag;
+      FFileBrowser.OnAddFiles := BrowserAddFiles;
+      FFileBrowser.btnOk.Caption := 'Add selected';
+      FFileBrowser.btnCancel.Caption := 'Close';
+    end;
+
+  FFileBrowser.Show();
+  FFileBrowser.BringToFront();
 end;
 
 
@@ -1024,20 +1913,12 @@ end;
 procedure TMfPlaylistForm.MoveItem(const AOffset: Integer);
 var
   Index: Integer;
-  Destination: Integer;
 
 begin
 
   Index := lstPlaylist.ItemIndex;
-  Destination := Index + AOffset;
-
-  if FPlayer.HasPlaylist or (Index < 0) or (Destination < 0) or (Destination >= FFiles.Count) then
-    Exit;
-
-  FFiles.Exchange(Index,
-                  Destination);
-  RefreshPlaylist(Destination);
-  UpdateControls();
+  MovePlaylistItem(Index,
+                   Index + AOffset);
 end;
 
 
@@ -1057,21 +1938,225 @@ begin
 end;
 
 
-procedure TMfPlaylistForm.BuildClick(Sender: TObject);
+procedure TMfPlaylistForm.BuildFullPlayback(const AStart: Boolean;
+                                            const ASelectedRow: Integer);
+
+begin
+
+  FCastStartSerial := 0;
+  FCastPreviewPending := False;
+  FRemote.Stop();
+  FShuffleRequested := False;
+  FShuffleBoundary := False;
+  FNeedFullPlayback := False;
+  FPlaybackSubset := False;
+  FPendingShuffleFiles.Clear();
+  FStartOffsetAfterBuild := 0;
+  FStartAfterBuild := AStart;
+  FStartRow := ASelectedRow;
+  FPlayer.ClosePlaylist();
+  FPreviewIndex := -2;
+  BuildClick(nil);
+
+  if not FPlayer.HasPlaylist then
+    FStartAfterBuild := False;
+end;
+
+
+procedure TMfPlaylistForm.PrepareLiveShuffle();
+var
+  Media: TStringList;
+  Rows: TPlaylistRowMap;
+  I, Current: Integer;
+  Status: HRESULT;
+
+begin
+
+  if (FCastStartSerial <> 0) or not FShuffleRequested or not FPlayer.HasPlaylist then
+    Exit;
+
+  if FPlayer.State in [plsPlaying, plsPaused] then
+    begin
+
+      Current := FPlayer.CurrentIndex;
+      if Current < 0 then
+        Exit;
+
+      Media := TStringList.Create();
+
+      try
+        SetLength(Rows,
+                  FPlayer.Count - Current - 1);
+        for I := Current + 1 to FPlayer.Count - 1 do
+          begin
+
+            Media.Add(FPlayer.SegmentFileName(I));
+            Rows[I - Current - 1] := FSegmentRows[I];
+          end;
+
+        ArrangeUpcomingPlayback(Media,
+                                Rows,
+                                PlaylistRowForSegment(Current),
+                                chkShuffle.Checked,
+                                FPendingShuffleFiles,
+                                FPendingShuffleRows);
+
+        Status := FPlayer.FinishCurrentTrack();
+
+        if Succeeded(Status) then
+          begin
+
+            FShuffleRequested := False;
+            FShuffleBoundary := True;
+            Log('Shuffle change queued for the next track; current playback continues.');
+          end
+        else
+          Log(Format('Cannot change the upcoming order ($%.8x).',
+                     [DWORD(Status)]));
+      finally
+        Media.Free();
+      end;
+    end
+  else if FPlayer.State in [plsReady, plsStopped, plsEnded] then
+    BuildFullPlayback(FStartAfterBuild,
+                      FStartRow);
+end;
+
+
+procedure TMfPlaylistForm.PrepareCastSegment(const ASegment: Integer;
+                                             const AOffset100ns: Int64);
+var
+  I, Current: Integer;
+
+begin
+
+  if FCastStartSerial <> 0 then
+    FRemote.Stop();
+  FCastStartSerial := 0;
+  FCastPreviewPending := False;
+  Current := ASegment - 1;
+  FPendingShuffleFiles.Clear();
+  SetLength(FPendingShuffleRows,
+            FPlayer.Count - Current - 1);
+  for I := Current + 1 to FPlayer.Count - 1 do
+    begin
+
+      FPendingShuffleFiles.Add(FPlayer.SegmentFileName(I));
+      FPendingShuffleRows[I - Current - 1] := FSegmentRows[I];
+    end;
+  // Build a fresh local sequence at the boundary. The sequencer must not
+  // advance the next source while the receiver's LOAD remains pending.
+  StartPendingShuffle(AOffset100ns);
+end;
+
+
+procedure TMfPlaylistForm.StartPendingShuffle(const AOffset100ns: Int64);
 var
   Status: HRESULT;
+
+begin
+
+  FShuffleBoundary := False;
+  FNeedFullPlayback := True;
+
+  if FPendingShuffleFiles.Count = 0 then
+    Exit;
+
+  FPlaybackSubset := True;
+  FSegmentRows := Copy(FPendingShuffleRows,
+                       0,
+                       Length(FPendingShuffleRows));
+
+  FPreviewIndex := -2;
+  FStartAfterBuild := True;
+  FStartRow := -1;
+  FStartOffsetAfterBuild := AOffset100ns;
+  Status := FPlayer.BuildPlaylist(FPendingShuffleFiles);
+  FPendingShuffleFiles.Clear();
+
+  if Failed(Status) then
+    FStartAfterBuild := False;
+
+  RefreshPlaylist(lstPlaylist.ItemIndex);
+  Report('Apply upcoming playback order',
+         Status);
+end;
+
+
+procedure TMfPlaylistForm.PlaybackModeChanged(Sender: TObject);
+
+begin
+
+  if FUpdatingOutput then
+    Exit;
+
+  FOutputSettings.LoopPlaylist := chkLoop.Checked;
+  FOutputSettings.ShufflePlaylist := chkShuffle.Checked;
+  SaveOutputPreferences();
+
+  if (Sender = chkShuffle) and Assigned(FPlayer) and FPlayer.HasPlaylist then
+    begin
+
+      FShuffleRequested := True;
+      PrepareLiveShuffle();
+    end;
+end;
+
+
+procedure TMfPlaylistForm.BuildClick(Sender: TObject);
+var
+  I: Integer;
+  Status: HRESULT;
+  Media: TStringList;
+  Rows: TPlaylistRowMap;
 
 begin
 
   if FPlayer.HasPlaylist or (FFiles.Count = 0) then
     Exit;
 
+  Media := TStringList.Create();
   Screen.Cursor := crHourGlass;
 
   try
-    FPlayer.VideoWindow := pnlVideo.Handle;
-    Status := FPlayer.BuildPlaylist(FFiles);
+    try
+      PreparePlaylistPlayback(FFiles,
+                              chkShuffle.Checked,
+                              Media,
+                              Rows);
+      FSegmentRows := Rows;
+
+      SetLength(FRowTrackCounts,
+                FFiles.Count);
+
+      for I := 0 to High(FRowTrackCounts) do
+        FRowTrackCounts[I] := 0;
+
+      for I := 0 to High(Rows) do
+        Inc(FRowTrackCounts[Rows[I]]);
+
+      FPlayer.SingleSegmentPlayback := FOutputSettings.Kind = pokCast;
+      FPlayer.VideoWindow := pnlVideo.Handle;
+      Status := FPlayer.BuildPlaylist(Media);
+
+      if FAILED(Status) then
+        SetLength(FSegmentRows,
+                  0);
+
+    except
+      on E: Exception do
+        begin
+
+          SetLength(FSegmentRows,
+                    0);
+
+          Log('Cannot build playlist: ' + E.Message);
+          Status := E_FAIL;
+        end;
+    end;
+
   finally
+    Media.Free();
     Screen.Cursor := crDefault;
   end;
 
@@ -1081,12 +2166,74 @@ begin
 end;
 
 
-procedure TMfPlaylistForm.PlayClick(Sender: TObject);
+function TMfPlaylistForm.StartPlaybackSegment(const ASegment: Integer;
+                                              const AOffset100ns: Int64): HRESULT;
 
 begin
 
+  if (ASegment < 0) or (ASegment >= FPlayer.Count) then
+    Exit(E_INVALIDARG);
+  if FOutputSettings.Kind <> pokCast then
+    Exit(FPlayer.PlaySegment(ASegment,
+                             AOffset100ns));
+  if Trim(FOutputSettings.CastHost) = '' then
+    Exit(E_INVALIDARG);
+  if (ASegment <> 0) or (FPlayer.CurrentIndex >= 0) then
+    begin
+
+      PrepareCastSegment(ASegment,
+                         AOffset100ns);
+      Exit(S_OK);
+    end;
+  FCastStartSerial := 0;
+  if FPlayer.State in [plsPlaying, plsPaused, plsStarting] then
+    begin
+
+      Result := FPlayer.Stop();
+      if Failed(Result) then
+        Exit;
+    end;
+  FPlayer.SingleSegmentPlayback := True;
+  FCastPreviewPending := True;
+  FCastStartSegment := ASegment;
+  FCastStartOffset := AOffset100ns;
+  UpdatePreview(ASegment);
+  FCastStartSerial := FRemote.PrepareCastStart(ASegment,
+                                               FPlayer.SegmentFileName(ASegment),
+                                               PrepareCastArtwork(),
+                                               AOffset100ns);
+  FLoopPlayAllowed := True;
+  Log(Format('Waiting for Cast LOAD acceptance for item %d before starting the PC.',
+             [ASegment + 1]));
+  UpdateControls();
+  Result := S_OK;
+end;
+
+
+procedure TMfPlaylistForm.PlayClick(Sender: TObject);
+var
+  Status: HRESULT;
+
+begin
+
+  if FNeedFullPlayback and (FPlayer.State in [plsReady, plsStopped, plsEnded]) then
+    begin
+
+      BuildFullPlayback(True,
+                        -1);
+      Exit;
+    end;
+
+  if (FOutputSettings.Kind = pokCast) and (FPlayer.State <> plsPaused) then
+    Status := StartPlaybackSegment(0)
+  else
+    Status := FPlayer.Play();
+
+  if Succeeded(Status) then
+    FLoopPlayAllowed := True;
+
   Report('Play',
-         FPlayer.Play());
+         Status);
 end;
 
 
@@ -1103,18 +2250,53 @@ procedure TMfPlaylistForm.StopClick(Sender: TObject);
 
 begin
 
+  FCastStartSerial := 0;
+  FCastPreviewPending := False;
+  FRemote.Stop();
+  FLoopPlayAllowed := False;
+  FNeedFullPlayback := FNeedFullPlayback or FShuffleBoundary or FShuffleRequested;
+  FShuffleBoundary := False;
+  FShuffleRequested := False;
+  FStartAfterBuild := False;
+  FPendingShuffleFiles.Clear();
+
   Report('Stop',
          FPlayer.Stop());
 end;
 
 
 procedure TMfPlaylistForm.PlaySelectedClick(Sender: TObject);
+var
+  Segment: Integer;
+  Status: HRESULT;
 
 begin
 
   if btnPlaySelected.Enabled then
-    Report('Play selected segment',
-           FPlayer.PlaySegment(lstPlaylist.ItemIndex));
+    begin
+
+      if FShuffleBoundary or FShuffleRequested or FNeedFullPlayback then
+        begin
+
+          BuildFullPlayback(True,
+                            lstPlaylist.ItemIndex);
+          Exit;
+        end;
+
+      Segment := PlaybackSegmentForRow(lstPlaylist.ItemIndex);
+      Status := StartPlaybackSegment(Segment);
+
+      if Succeeded(Status) then
+        begin
+
+          FLoopPlayAllowed := True;
+          if FOutputSettings.Kind <> pokCast then
+            FRemote.NotifySeek(Segment,
+                               0);
+        end;
+      Report('Play selected segment',
+             Status);
+    end;
 end;
 
 
@@ -1122,7 +2304,21 @@ procedure TMfPlaylistForm.ReleaseClick(Sender: TObject);
 
 begin
 
+  FLoopPlayAllowed := False;
+  FShuffleBoundary := False;
+  FShuffleRequested := False;
+  FNeedFullPlayback := False;
+  FPlaybackSubset := False;
+  FStartAfterBuild := False;
+  FPendingShuffleFiles.Clear();
+  FCastStartSerial := 0;
+  FCastPreviewPending := False;
+  FRemote.Stop();
   FPlayer.ClosePlaylist();
+
+  SetLength(FSegmentRows,
+            0);
+
   DrainEvents();
   pnlVideo.Invalidate();
   RefreshPlaylist(lstPlaylist.ItemIndex);
@@ -1139,10 +2335,61 @@ begin
 end;
 
 
+procedure TMfPlaylistForm.RefreshReceiverVolume();
+var
+  State: TPlaylistReceiverVolumeState;
+  Caption: string;
+
+begin
+
+  if FClosing or not Assigned(FReceiverVolume) then
+    Exit;
+  State := FReceiverVolume.Snapshot();
+  case FOutputSettings.Kind of
+    pokCast: Caption := 'Chromecast volume';
+    pokHeos: Caption := 'HEOS volume';
+    else
+      Caption := 'Receiver volume';
+  end;
+  FUpdatingReceiverVolume := True;
+  try
+    trkReceiverVolume.Enabled := State.Available and State.CanSet and (FOutputSettings.Kind <> pokNone);
+    if State.Available then
+      begin
+
+        trkReceiverVolume.Position := State.Level;
+        lblReceiverVolume.Caption := Format('%s: %d%%',
+                                            [Caption, State.Level]);
+      end
+    else
+      begin
+
+        trkReceiverVolume.Position := 0;
+        lblReceiverVolume.Caption := Caption + ': --';
+      end;
+  finally
+    FUpdatingReceiverVolume := False;
+  end;
+end;
+
+
+procedure TMfPlaylistForm.ReceiverVolumeChanged(Sender: TObject);
+
+begin
+
+  if FUpdatingReceiverVolume or not Assigned(FReceiverVolume) or not trkReceiverVolume.Enabled then
+    Exit;
+  if FReceiverVolume.SetVolume(trkReceiverVolume.Position) then
+    lblReceiverVolume.Caption := Format('Receiver volume: %d%%',
+                                        [trkReceiverVolume.Position]);
+end;
+
+
 procedure TMfPlaylistForm.PositionTimerTimer(Sender: TObject);
 
 begin
 
+  RefreshReceiverVolume();
   UpdateTime();
 end;
 
@@ -1150,6 +2397,8 @@ end;
 procedure TMfPlaylistForm.PlaylistWindowProc(var Message: TMessage);
 var
   Packet: TMfPlaylistEventPacket;
+  PreviousState: TMfPlaylistState;
+  Status: HRESULT;
 
 begin
 
@@ -1169,7 +2418,77 @@ begin
     if Assigned(FPlayer) and (not FClosing) then
       begin
 
+        PreviousState := FPlayer.State;
         FPlayer.ProcessEvent(Packet);
+
+        if FShuffleBoundary and (FPlayer.State = plsEnded) and FLoopPlayAllowed then
+          StartPendingShuffle();
+
+        PrepareLiveShuffle();
+
+        if FStartAfterBuild and (FPlayer.State = plsReady) then
+          begin
+
+            FStartAfterBuild := False;
+
+            if (FStartRow >= 0) then
+              Status := StartPlaybackSegment(PlaybackSegmentForRow(FStartRow),
+                                             FStartOffsetAfterBuild)
+            else
+              Status := StartPlaybackSegment(0,
+                                             FStartOffsetAfterBuild);
+
+            if Succeeded(Status) then
+              begin
+
+                FLoopPlayAllowed := True;
+
+                if FOutputSettings.Kind <> pokCast then
+                  if (FStartRow >= 0) then
+                    FRemote.NotifySeek(PlaybackSegmentForRow(FStartRow),
+                                       0)
+                  else
+                    FRemote.NotifySeek(0,
+                                       0);
+              end;
+
+            Report('Start updated playback order',
+                   Status);
+          end;
+
+        if (PreviousState <> plsEnded) and (FPlayer.State = plsEnded) and
+          (FCastStartSerial = 0) and FLoopPlayAllowed and FPlayer.SingleSegmentPlayback and
+          (FPlayer.CurrentIndex + 1 < FPlayer.Count) then
+          PrepareCastSegment(FPlayer.CurrentIndex + 1);
+
+        if (PreviousState <> plsEnded) and (FPlayer.State = plsEnded) and
+          (FCastStartSerial = 0) and FLoopPlayAllowed and chkLoop.Checked and (FPlayer.Count > 0) then
+          begin
+
+            if FPlaybackSubset or FNeedFullPlayback or chkShuffle.Checked then
+              BuildFullPlayback(True,
+                                -1)
+            else
+              begin
+
+                Status := StartPlaybackSegment(0);
+
+                if Succeeded(Status) then
+                  begin
+
+                    FRemote.NotifySeek(0,
+                                       0);
+                    Log('Loop: restarting the playlist.');
+                  end
+                else
+                  begin
+
+                    FLoopPlayAllowed := False;
+                    Log(Format('Cannot loop the playlist ($%.8x).',
+                               [DWORD(Status)]));
+                  end;
+              end;
+          end;
         UpdateControls();
       end;
 

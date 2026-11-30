@@ -79,7 +79,9 @@ uses
   {MediaFoundationApi}
   WinApi.MediaFoundationApi.MfObjects,
   WinApi.MediaFoundationApi.MfIdl,
-  WinApi.MediaFoundationApi.Evr;
+  WinApi.MediaFoundationApi.Evr,
+
+  MfPlaylistAudioTap;
 
 const
   WM_MFPLAYLIST_EVENT = WM_APP + 51;
@@ -161,12 +163,18 @@ type
     FClock: IMFPresentationClock;
     FVideoDisplay: IMFVideoDisplayControl;
     FAudioActivate: IMFActivate;
+    FAudioTapActivate: IMFActivate;
+    FOnAudioSamples: TMfPlaylistAudioSamples;
     FVideoActivate: IMFActivate;
     FCallback: IMFAsyncCallback;
     FCallbackObject: TMfPlaylistSessionEvents;
     FSegments: TMfPlaylistSegments;
     FState: TMfPlaylistState;
     FCurrentIndex: Integer;
+    FPendingSegmentIndex: Integer;
+    FSegmentStartAcknowledged: Boolean;
+    FFinishCurrentTrack: Boolean;
+    FSingleSegmentPlayback: Boolean;
     FGeneration: NativeUInt;
     FPresentationOffset: Int64;
     FStartedMF: Boolean;
@@ -187,6 +195,7 @@ type
     function EventObject(const AEvent: IMFMediaEvent;
                          out AObject: IUnknown): HRESULT;
     procedure TopologyStatus(const AEvent: IMFMediaEvent);
+    procedure SetSingleSegmentPlayback(const AValue: Boolean);
     procedure AcquireVideoDisplay();
     function GetCount(): Integer;
     function GetHasPlaylist(): Boolean;
@@ -203,6 +212,7 @@ type
     function BuildPlaylist(const AFiles: TStrings): HRESULT;
     procedure ClosePlaylist();
     procedure ProcessEvent(const APacket: TMfPlaylistEventPacket);
+    function FinishCurrentTrack(): HRESULT;
     function Play(): HRESULT;
     function Pause(): HRESULT;
     function Stop(): HRESULT;
@@ -219,6 +229,7 @@ type
     function SegmentFileName(const AIndex: Integer): string;
     function SegmentHasVideo(const AIndex: Integer): Boolean;
 
+    property SingleSegmentPlayback: Boolean read FSingleSegmentPlayback write SetSingleSegmentPlayback;
     property State: TMfPlaylistState read FState;
     property CurrentIndex: Integer read FCurrentIndex;
     property Count: Integer read GetCount;
@@ -226,6 +237,7 @@ type
     property LastError: string read FLastError;
     property QueuedCount: Integer read FQueuedCount;
     property TransitionCount: Integer read FTransitionCount;
+    property OnAudioSamples: TMfPlaylistAudioSamples read FOnAudioSamples write FOnAudioSamples;
     property OnLog: TMfPlaylistLogEvent read FOnLog write FOnLog;
     // Set before building, after the host has created its current video HWND.
     property VideoWindow: HWND read FVideoWindow write FVideoWindow;
@@ -467,6 +479,8 @@ begin
   FNotifyWindow := ANotifyWindow;
   FVideoWindow := AVideoWindow;
   FCurrentIndex := -1;
+  FPendingSegmentIndex := -1;
+  FSegmentStartAcknowledged := False;
 
   Check(MFStartup(MF_VERSION,
                   MFSTARTUP_FULL),
@@ -530,6 +544,8 @@ var
   Activate: IMFActivate;
   HaveAudio: Boolean;
   HaveVideo: Boolean;
+  TeeNode: IMFTopologyNode;
+  TapNode: IMFTopologyNode;
 
 begin
 
@@ -657,9 +673,56 @@ begin
         Result := ATopology.AddNode(OutputNode);
         if FAILED(Result) then
           Exit;
-        Result := InputNode.ConnectOutput(0,
-                                          OutputNode,
-                                          0);
+        if IsEqualGUID(MajorType, MFMediaType_Audio) and Assigned(FOnAudioSamples) then
+          begin
+
+            if not Assigned(FAudioTapActivate) then
+              begin
+
+                Result := CreatePlaylistAudioTap(FOnAudioSamples,
+                                                 FAudioTapActivate);
+                if Failed(Result) then
+                  Exit;
+              end;
+            Result := MFCreateTopologyNode(MF_TOPOLOGY_TEE_NODE,
+                                           TeeNode);
+            if Failed(Result) then
+              Exit;
+            Result := MFCreateTopologyNode(MF_TOPOLOGY_OUTPUT_NODE,
+                                           TapNode);
+            if Failed(Result) then
+              Exit;
+            Result := TapNode.SetObject(FAudioTapActivate);
+            if Failed(Result) then
+              Exit;
+            Result := TapNode.SetUINT32(MF_TOPONODE_STREAMID,
+                                        0);
+            if Failed(Result) then
+              Exit;
+            Result := ATopology.AddNode(TeeNode);
+            if Failed(Result) then
+              Exit;
+            Result := ATopology.AddNode(TapNode);
+            if Failed(Result) then
+              Exit;
+            Result := InputNode.ConnectOutput(0,
+                                              TeeNode,
+                                              0);
+            if Failed(Result) then
+              Exit;
+            Result := TeeNode.ConnectOutput(0,
+                                            OutputNode,
+                                            0);
+            if Failed(Result) then
+              Exit;
+            Result := TeeNode.ConnectOutput(1,
+                                            TapNode,
+                                            0);
+          end
+        else
+          Result := InputNode.ConnectOutput(0,
+                                            OutputNode,
+                                            0);
         if FAILED(Result) then
           Exit;
       end;
@@ -762,9 +825,34 @@ end;
 function TMfPlaylistPlayer.QueuePresentation(const APresentation: IMFPresentationDescriptor): HRESULT;
 var
   Topology: IMFTopology;
+  Original: IMFTopology;
+  ElementId: MFSequencerElementId;
 
 begin
 
+  Result := FSequencer.GetPresentationContext(APresentation,
+                                              ElementId,
+                                              Original);
+  if Result = MF_S_SEQUENCER_CONTEXT_CANCELED then
+    begin
+
+      Log('MENewPresentation: ignore a cancelled sequencer context.');
+      Exit(S_OK);
+    end;
+  if FAILED(Result) then
+    Exit;
+
+  // Cast starts each segment only after the receiver accepts that item's LOAD.
+  // Suppress preroll before the first Play as well as between later segments.
+  if FSingleSegmentPlayback and
+    (((FPendingSegmentIndex >= 0) and (ElementId <> FSegments[FPendingSegmentIndex].ElementId)) or
+    ((FPendingSegmentIndex < 0) and (FCurrentIndex >= 0) and (ElementId <> FSegments[FCurrentIndex].ElementId)) or
+    ((FPendingSegmentIndex < 0) and (FCurrentIndex < 0) and (ElementId <> FSegments[0].ElementId))) then
+    Exit(S_OK);
+  if FFinishCurrentTrack and (FCurrentIndex >= 0) and
+    (ElementId <> FSegments[FCurrentIndex].ElementId) and
+    ((FPendingSegmentIndex < 0) or (ElementId <> FSegments[FPendingSegmentIndex].ElementId)) then
+    Exit(S_OK);
   // Steps 6 and 7 use the provider's rewritten topology, never the original
   // native-source topology stored in the playlist construction loop.
   Result := FProvider.GetMediaSourceTopology(APresentation,
@@ -778,8 +866,8 @@ begin
     begin
 
       Inc(FQueuedCount);
-      Log(Format('SetTopology: queued presentation %d through IMFMediaSourceTopologyProvider.',
-                 [FQueuedCount]));
+      Log(Format('SetTopology: queued presentation %d through IMFMediaSourceTopologyProvider (segment %d).',
+                 [FQueuedCount, ElementId]));
     end;
 end;
 
@@ -895,6 +983,7 @@ begin
       FSession.Shutdown();
     end;
 
+  FFinishCurrentTrack := False;
   FProvider := nil;
   FSequencer := nil;
   FSequenceSource := nil;
@@ -902,10 +991,13 @@ begin
   FCallbackObject := nil;
   FCallback := nil;
   FAudioActivate := nil;
+  FAudioTapActivate := nil;
   FVideoActivate := nil;
   SetLength(FSegments,
             0);
   FCurrentIndex := -1;
+  FPendingSegmentIndex := -1;
+  FSegmentStartAcknowledged := False;
   FQueuedCount := 0;
   FTransitionCount := 0;
   FPresentationOffset := 0;
@@ -955,7 +1047,8 @@ begin
     end;
 
   if (Status <> DWORD(MF_TOPOSTATUS_STARTED_SOURCE)) and
-    (Status <> DWORD(MF_TOPOSTATUS_SINK_SWITCHED)) then
+    (Status <> DWORD(MF_TOPOSTATUS_SINK_SWITCHED)) and
+    (Status <> DWORD(MF_TOPOSTATUS_ENDED)) then
     Exit;
 
   if FAILED(EventObject(AEvent,
@@ -972,11 +1065,35 @@ begin
     if (FSegments[Index].TopologyId = Id) then
       begin
 
-        // STARTED_SOURCE can describe preroll. SINK_SWITCHED is the actual
-        // handoff; only the first source needs STARTED_SOURCE as an initial cue.
-        if (Status = DWORD(MF_TOPOSTATUS_SINK_SWITCHED)) or (FCurrentIndex < 0) then
+        if Status = DWORD(MF_TOPOSTATUS_ENDED) then
           begin
 
+            if (FFinishCurrentTrack or FSingleSegmentPlayback) and (Index = FCurrentIndex) and
+              (FPendingSegmentIndex < 0) and (FState = plsPlaying) then
+              begin
+
+                FState := plsEnded;
+                Log('Current track completed; waiting at the segment boundary.');
+              end;
+            Break;
+          end;
+        // Skips briefly switch through cancelled preroll topologies. They
+        // must not replace the requested item in the GUI or remote output.
+        if (FPendingSegmentIndex >= 0) and (Index <> FPendingSegmentIndex) then
+          Break;
+        if (FPendingSegmentIndex < 0) and (FCurrentIndex >= 0) and
+          (Index < FCurrentIndex) then
+          Break;
+
+        // STARTED_SOURCE can describe preroll. SINK_SWITCHED is the actual
+        // handoff; only the first source needs STARTED_SOURCE as an initial cue.
+        if (Status = DWORD(MF_TOPOSTATUS_SINK_SWITCHED)) or (FCurrentIndex < 0) or
+          (FPendingSegmentIndex = Index) then
+          begin
+
+            FPendingSegmentIndex := -1;
+            if FSegmentStartAcknowledged and (FState = plsStarting) then
+              FState := plsPlaying;
             if (FCurrentIndex <> Index) then
               begin
 
@@ -1053,7 +1170,9 @@ begin
     MESessionStarted:
       begin
 
-        FState := plsPlaying;
+        FSegmentStartAcknowledged := True;
+        if FPendingSegmentIndex < 0 then
+          FState := plsPlaying;
         Log('MESessionStarted');
       end;
 
@@ -1089,6 +1208,33 @@ begin
           FPresentationOffset := Int64(Offset);
       end;
   end;
+end;
+
+
+procedure TMfPlaylistPlayer.SetSingleSegmentPlayback(const AValue: Boolean);
+
+begin
+
+  if FSingleSegmentPlayback = AValue then
+    Exit;
+  FSingleSegmentPlayback := AValue;
+  if AValue and Assigned(FSession) and (FState in [plsPlaying, plsPaused]) then
+    FSession.ClearTopologies();
+end;
+
+
+function TMfPlaylistPlayer.FinishCurrentTrack(): HRESULT;
+
+begin
+
+  if not Assigned(FSession) or (FCurrentIndex < 0) or not (FState in [plsPlaying, plsPaused]) then
+    Exit(MF_E_INVALIDREQUEST);
+  if FFinishCurrentTrack then
+    Exit(S_OK);
+  FFinishCurrentTrack := True;
+  Result := FSession.ClearTopologies();
+  if Failed(Result) then
+    FFinishCurrentTrack := False;
 end;
 
 
@@ -1137,6 +1283,7 @@ begin
   if not Assigned(FSession) then
     Exit(MF_E_INVALIDREQUEST);
 
+  FFinishCurrentTrack := False;
   Result := FSession.Stop();
 
   if SUCCEEDED(Result) then
@@ -1172,6 +1319,11 @@ begin
     if SUCCEEDED(Result) then
       begin
 
+        if AIndex = FCurrentIndex then
+          FPendingSegmentIndex := -1
+        else
+          FPendingSegmentIndex := AIndex;
+        FSegmentStartAcknowledged := False;
         FState := plsStarting;
         Log(Format('Start segment %d through MF_TIME_FORMAT_SEGMENT_OFFSET.',
                    [AIndex + 1]));
