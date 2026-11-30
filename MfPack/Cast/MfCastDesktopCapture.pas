@@ -60,7 +60,9 @@
 //
 //==============================================================================
 unit MfCastDesktopCapture;
+
 interface
+
 uses
   {WinApi}
   WinApi.Windows,
@@ -72,6 +74,7 @@ uses
   MfCastTypes,
   MfCastInterfaces,
   MfCastMediaInterfaces;
+
 type
   TMfCastDesktopCapturePipeline = class(TInterfacedObject,
                                         IMfCastCapturePipeline,
@@ -97,14 +100,18 @@ type
                   const AMessage: string);
     procedure SetState(const AState: TMfCastState);
     procedure SignalStartup(const AResult: HRESULT);
+
   public
     constructor Create();
     destructor Destroy(); override;
+
     procedure SetLogger(const ALogger: IMfCastLogger);
+
     function Start(const ASettings: TMfCastCaptureSettings;
                    const AVideoSubtype: TGUID;
                    const APublisher: IMfCastSegmentPublisher;
                    const APreviewSink: IMfCastPreviewSink): HRESULT;
+
     function Stop(): HRESULT;
     function GetState(): TMfCastState;
     function SetArtwork(const ASourceName: string): HRESULT;
@@ -140,14 +147,9 @@ uses
   MfCastArtwork,
   MfCastCaptureWriter;
   
-const
-  // MF_SINK_WRITER_D3D_MANAGER, absent from some Delphi SDK translations.
-  MFCAST_SINK_WRITER_D3D_MANAGER: TGUID = (D1: $EC822DA2;
-                                           D2: $E1E9; 
-                                           D3: $4B29; 
-                                           D4: ($A0, $D8, $56, $3C, $71, $9F, $52, $69));
-    
+
 type
+
   TMfCastDesktopCaptureWorker = class(TThread)
   private
     FOwner: TMfCastDesktopCapturePipeline;
@@ -159,11 +161,16 @@ type
     FQueuedAudioIndex: DWORD;
     FPreviewWidth: UINT32;
     FPreviewHeight: UINT32;
-    function SubmitEncodedSample(const AAudio: Boolean; const AData: TBytes;
-      const ATime, ADuration: Int64): HRESULT;
-    function SubmitPreviewSample(const AAudio: Boolean; const AData: TBytes;
-      const ATime, ADuration: Int64): HRESULT;
+
+    function SubmitEncodedSample(const AAudio: Boolean;
+                                 const AData: TBytes;
+                                 const ATime, ADuration: Int64): HRESULT;
+
+    function SubmitPreviewSample(const AAudio: Boolean;
+                                 const AData: TBytes;
+                                 const ATime, ADuration: Int64): HRESULT;
     procedure StopOutputQueues();
+
     function CreateWriter(const AByteStream: IMFByteStream;
                           const AWidth: UINT32;
                           const AHeight: UINT32;
@@ -209,8 +216,10 @@ type
 function MfCastPerformanceDelta100ns(const ACounterDelta: Int64;
                                      const AFrequency: Int64): Int64;
 begin
+
   if (ACounterDelta <= 0) or (AFrequency <= 0) then
     Exit(0);
+
   // Split the calculation to avoid overflowing Int64 on long-running casts.
   Result := (ACounterDelta div AFrequency) * 10000000 +
             ((ACounterDelta mod AFrequency) * 10000000) div AFrequency;
@@ -228,19 +237,35 @@ begin
 
 end;
 
+
 function TMfCastDesktopCaptureWorker.SubmitEncodedSample(const AAudio: Boolean;
-  const AData: TBytes; const ATime, ADuration: Int64): HRESULT;
-var EncodedLength: QWORD;
+                                                         const AData: TBytes;
+                                                         const ATime: Int64;
+                                                         const ADuration: Int64): HRESULT;
+var
+  EncodedLength: QWORD;
+
 begin
+
   if AAudio then
-    Result := WriteAudioPacket(FQueuedSinkWriter, FQueuedAudioIndex,
-      @AData[0], Length(AData), False, ATime, ADuration)
+    Result := WriteAudioPacket(FQueuedSinkWriter,
+                               FQueuedAudioIndex,
+                               @AData[0],
+                               Length(AData),
+                               False,
+                               ATime,
+                               ADuration)
   else
-    Result := WriteFrame(FQueuedSinkWriter, FQueuedVideoIndex,
-      AData, ATime, ADuration);
+    Result := WriteFrame(FQueuedSinkWriter,
+                         FQueuedVideoIndex,
+                         AData,
+                         ATime,
+                         ADuration);
+
   if SUCCEEDED(Result) and (not AAudio) and not FOwner.FStartupReady then
     begin
       Result := FQueuedByteStream.GetLength(EncodedLength);
+
       if SUCCEEDED(Result) and (EncodedLength > 83) then
         begin
           FOwner.Log(cllDebug, Format('Encoded live MP4 data ready: %d bytes.', [EncodedLength]));
@@ -249,25 +274,43 @@ begin
     end;
 end;
 
+
 function TMfCastDesktopCaptureWorker.SubmitPreviewSample(const AAudio: Boolean;
-  const AData: TBytes; const ATime, ADuration: Int64): HRESULT;
+                                                         const AData: TBytes;
+                                                         const ATime: Int64;
+                                                         const ADuration: Int64): HRESULT;
 begin
-  Result := PresentPreviewFrame(AData, FPreviewWidth, FPreviewHeight, ATime, ADuration);
+
+  Result := PresentPreviewFrame(AData,
+                                FPreviewWidth,
+                                FPreviewHeight,
+                                ATime,
+                                ADuration);
 end;
 
+
 procedure TMfCastDesktopCaptureWorker.StopOutputQueues();
-var VideoPeak, AudioPeak, VideoDropped, AudioDropped: Integer;
+var
+  VideoPeak: Integer;
+  AudioPeak: Integer;
+  VideoDropped: Integer;
+  AudioDropped: Integer;
+
 begin
+
   if Assigned(FPreviewQueue) then
     FreeAndNil(FPreviewQueue);
+
   if Assigned(FEncodeQueue) then
     begin
       FEncodeQueue.Terminate();
       FEncodeQueue.GetStats(VideoPeak, AudioPeak, VideoDropped, AudioDropped);
       FreeAndNil(FEncodeQueue);
-      FOwner.Log(cllDebug, Format('Capture output queue statistics: videoPeak=%d audioPeak=%d droppedVideo=%d droppedAudio=%d.',
-        [VideoPeak, AudioPeak, VideoDropped, AudioDropped]));
+      FOwner.Log(cllDebug,
+                 Format('Capture output queue statistics: videoPeak=%d audioPeak=%d droppedVideo=%d droppedAudio=%d.',
+                        [VideoPeak, AudioPeak, VideoDropped, AudioDropped]));
     end;
+
   FQueuedSinkWriter := nil;
   FQueuedByteStream := nil;
 end;
@@ -316,6 +359,7 @@ begin
                                   UInt64(10000000));
   if FAILED(Result) then
     Exit;
+
   // Keep Sink Writer backpressure enabled. The hardware encoder is
   // asynchronous; disabling throttling lets unbounded GPU samples accumulate.
   Result := Attributes.SetUINT32(MF_LOW_LATENCY,
@@ -331,9 +375,10 @@ begin
   if Assigned(ADxgiDeviceManager) then
     begin
       // Not declared by older Delphi SDK headers.
-      Result := Attributes.SetUnknown(MFCAST_SINK_WRITER_D3D_MANAGER,
+      Result := Attributes.SetUnknown(MF_SINK_WRITER_D3D_MANAGER,
                                       ADxgiDeviceManager);
-      if FAILED(Result) then Exit;
+      if FAILED(Result) then
+        Exit;
     end;
     
   Result := MFCreateSinkWriterFromURL(PWideChar(WideString('mfcast-capture.mp4')),
@@ -346,13 +391,14 @@ begin
   FrameRateNumerator := FOwner.FSettings.FrameRateNumerator;
   FrameRateDenominator := FOwner.FSettings.FrameRateDenominator;
  
-  if FrameRateNumerator = 0 then
+  if (FrameRateNumerator = 0) then
     FrameRateNumerator := 30;
     
-  if FrameRateDenominator = 0 then
+  if (FrameRateDenominator = 0) then
     FrameRateDenominator := 1;
     
   Bitrate := FOwner.FSettings.VideoBitrate;
+
   if (Bitrate = 0) then
     Bitrate := 4000000;
     
@@ -473,12 +519,17 @@ begin
   if IsEqualGUID(AVideoInputSubtype, MFVideoFormat_NV12) then
     begin
       Result := InputType.SetUINT32(MF_MT_DEFAULT_STRIDE, AWidth);
-      if FAILED(Result) then Exit;
+
+      if FAILED(Result) then
+        Exit;
       Result := InputType.SetUINT32(MF_MT_FIXED_SIZE_SAMPLES, 1);
-      if FAILED(Result) then Exit;
+
+      if FAILED(Result) then
+        Exit;
       Result := InputType.SetUINT32(MF_MT_SAMPLE_SIZE,
                                     (AWidth * AHeight * 3) div 2);
-      if FAILED(Result) then Exit;
+      if FAILED(Result) then
+        Exit;
       
     end;
     
@@ -492,26 +543,32 @@ begin
     begin
       OutputType := nil;
       Result := MFCreateMediaType(OutputType);
+
       if FAILED(Result) then
         Exit;
       
-      Result := OutputType.SetGUID(MF_MT_MAJOR_TYPE, MFMediaType_Audio);
+      Result := OutputType.SetGUID(MF_MT_MAJOR_TYPE,
+                                   MFMediaType_Audio);
       if FAILED(Result) then
         Exit;
         
-      Result := OutputType.SetGUID(MF_MT_SUBTYPE, MFAudioFormat_AAC);
+      Result := OutputType.SetGUID(MF_MT_SUBTYPE,
+                                   MFAudioFormat_AAC);
       if FAILED(Result) then
         Exit;
       
-      Result := OutputType.SetUINT32(MF_MT_AUDIO_NUM_CHANNELS, 2);
+      Result := OutputType.SetUINT32(MF_MT_AUDIO_NUM_CHANNELS,
+                                     2);
       if FAILED(Result) then
         Exit;
         
-      Result := OutputType.SetUINT32(MF_MT_AUDIO_SAMPLES_PER_SECOND, 48000);
+      Result := OutputType.SetUINT32(MF_MT_AUDIO_SAMPLES_PER_SECOND,
+                                     48000);
       if FAILED(Result) then
         Exit;
       
-      Result := OutputType.SetUINT32(MF_MT_AUDIO_BITS_PER_SAMPLE, 16);
+      Result := OutputType.SetUINT32(MF_MT_AUDIO_BITS_PER_SAMPLE,
+                                     16);
       if FAILED(Result) then
         Exit;
       
@@ -535,6 +592,7 @@ begin
       
       InputType := nil;
       Result := MFCreateMediaType(InputType);
+
       if FAILED(Result) then
         Exit;
       
@@ -616,14 +674,13 @@ begin
                                 Sample);
 end;
 
-function TMfCastDesktopCaptureWorker.WriteAudioPacket(
-  const AWriter: IMFSinkWriter;
-  const AStreamIndex: DWORD;
-  const AData: PByte;
-  const AByteCount: DWORD;
-  const ASilent: Boolean;
-  const ATime: Int64;
-  const ADuration: Int64): HRESULT;
+function TMfCastDesktopCaptureWorker.WriteAudioPacket(const AWriter: IMFSinkWriter;
+                                                      const AStreamIndex: DWORD;
+                                                      const AData: PByte;
+                                                      const AByteCount: DWORD;
+                                                      const ASilent: Boolean;
+                                                      const ATime: Int64;
+                                                      const ADuration: Int64): HRESULT;
   
 var
   Sample: IMFSample;
@@ -704,11 +761,14 @@ begin
   if FAILED(Result) then
     Exit;
   
-  Result := MFCreateMemoryBuffer(Length(AData), Buffer);
+  Result := MFCreateMemoryBuffer(Length(AData),
+                                 Buffer);
   if FAILED(Result) then
     Exit;
   
-  Result := Buffer.Lock(Data, @MaximumLength, @CurrentLength);
+  Result := Buffer.Lock(Data,
+                        @MaximumLength,
+                        @CurrentLength);
   if FAILED(Result) then
     Exit;
   
@@ -851,23 +911,28 @@ begin
     if FAILED(Result) then
       Exit;
     
-    Result := OutputType.SetGUID(MF_MT_MAJOR_TYPE, MFMediaType_Audio);
+    Result := OutputType.SetGUID(MF_MT_MAJOR_TYPE,
+                                 MFMediaType_Audio);
     if FAILED(Result) then 
       Exit;
     
-    Result := OutputType.SetGUID(MF_MT_SUBTYPE, MFAudioFormat_AAC);
+    Result := OutputType.SetGUID(MF_MT_SUBTYPE,
+                                 MFAudioFormat_AAC);
     if FAILED(Result) then
       Exit;
     
-    Result := OutputType.SetUINT32(MF_MT_AUDIO_NUM_CHANNELS, 2);
+    Result := OutputType.SetUINT32(MF_MT_AUDIO_NUM_CHANNELS,
+                                   2);
     if FAILED(Result) then
       Exit;
     
-    Result := OutputType.SetUINT32(MF_MT_AUDIO_SAMPLES_PER_SECOND, 48000);
+    Result := OutputType.SetUINT32(MF_MT_AUDIO_SAMPLES_PER_SECOND,
+                                   48000);
     if FAILED(Result) then
       Exit;
     
-    Result := OutputType.SetUINT32(MF_MT_AUDIO_BITS_PER_SAMPLE, 16);
+    Result := OutputType.SetUINT32(MF_MT_AUDIO_BITS_PER_SAMPLE,
+                                   16);
     if FAILED(Result) then
       Exit;
     
@@ -876,7 +941,8 @@ begin
     if FAILED(Result) then
       Exit;
     
-    Result := OutputType.SetUINT32(MF_MT_AAC_PAYLOAD_TYPE, 0);
+    Result := OutputType.SetUINT32(MF_MT_AAC_PAYLOAD_TYPE,
+                                   0);
     if FAILED(Result) then
       Exit;
     
@@ -899,11 +965,14 @@ begin
     if FAILED(Result) then
       Exit;
     
-    Result := Attributes.SetUINT32(MF_LOW_LATENCY, UINT32(True));
+    Result := Attributes.SetUINT32(MF_LOW_LATENCY,
+                                   UINT32(True));
     if FAILED(Result) then
       Exit;
     
-    Result := MFCreateSinkWriterFromMediaSink(MediaSink, Attributes, Writer);
+    Result := MFCreateSinkWriterFromMediaSink(MediaSink,
+                                              Attributes,
+                                              Writer);
     if FAILED(Result) then
       Exit;
     
@@ -911,12 +980,15 @@ begin
     if FAILED(Result) then
       Exit;
     
-    Result := MFInitMediaTypeFromWaveFormatEx(InputType, WaveFormat,
-      SizeOf(WAVEFORMATEX) + WaveFormat^.cbSize);
+    Result := MFInitMediaTypeFromWaveFormatEx(InputType,
+                                              WaveFormat,
+                                              SizeOf(WAVEFORMATEX) + WaveFormat^.cbSize);
     if FAILED(Result) then
       Exit;
     
-    Result := Writer.SetInputMediaType(0, InputType, nil);
+    Result := Writer.SetInputMediaType(0,
+                                       InputType,
+                                       nil);
     if FAILED(Result) then
       Exit;
     
@@ -961,14 +1033,14 @@ begin
         if FAILED(Hr) then
           Exit(Hr);
           
-        while PacketFrames > 0 do
+        while (PacketFrames > 0) do
           begin
             AudioData := nil;
             AudioFrames := 0;
             AudioFlags := 0;
             AudioDevicePosition := 0;
             AudioQpcPosition := 0;
-            
+
             Hr := CaptureClient.GetBuffer(AudioData, AudioFrames, AudioFlags,
                                           @AudioDevicePosition,
                                           @AudioQpcPosition);
@@ -1007,10 +1079,11 @@ begin
                   else
                     begin
                       AudioPacketTime := Int64(AudioQpcPosition) - CaptureStartQpc100ns;
-                      if (AudioPacketTime < 0)
-                        then AudioPacketTime := 0;
+
+                      if (AudioPacketTime < 0) then
+                        AudioPacketTime := 0;
                     end;
-                    
+
                   if AudioTimelineStarted and (AudioPacketTime < AudioTime) then
                     AudioPacketTime := AudioTime;
                     
@@ -1247,8 +1320,13 @@ begin
       UseGpuSurfaces := False;
       Width := FOwner.FSettings.Width;
       Height := FOwner.FSettings.Height;
-      if Width = 0 then Width := 1280;
-      if Height = 0 then Height := 720;
+
+      if Width = 0 then
+        Width := 1280;
+
+      if Height = 0 then
+        Height := 720;
+
       Width := Width and not UINT32(1);
       Height := Height and not UINT32(1);
       Result := MfCastLoadArtworkRgb32(FOwner.FSettings.ArtworkSourceName,
@@ -1258,13 +1336,16 @@ begin
           FOwner.Log(cllError, 'The selected artwork image could not be decoded.');
           Exit;
         end;
+
       FOwner.FArtworkLock.Acquire;
+
       try
         FOwner.FArtworkWidth := Width;
         FOwner.FArtworkHeight := Height;
       finally
         FOwner.FArtworkLock.Release;
       end;
+
       FOwner.Log(cllInfo, 'Static artwork decoded; live system audio uses WASAPI without desktop duplication.');
     end
   else
@@ -1639,31 +1720,33 @@ begin
   
   if not ArtworkMode then
     begin
-  StagingDescription := Description;
-  StagingDescription.Width := Width;
-  StagingDescription.Height := Height;
-  StagingDescription.BindFlags := 0;
-  StagingDescription.Usage := D3D11_USAGE_STAGING;
-  StagingDescription.CPUAccessFlags := D3D11_CPU_ACCESS_READ;
-  StagingDescription.MiscFlags := 0;
+      StagingDescription := Description;
+      StagingDescription.Width := Width;
+      StagingDescription.Height := Height;
+      StagingDescription.BindFlags := 0;
+      StagingDescription.Usage := D3D11_USAGE_STAGING;
+      StagingDescription.CPUAccessFlags := D3D11_CPU_ACCESS_READ;
+      StagingDescription.MiscFlags := 0;
   
-  Result := Device.CreateTexture2D(StagingDescription,
-                                   nil,
-                                   @StagingTexture);
-  if FAILED(Result) then
-    Exit;
+      Result := Device.CreateTexture2D(StagingDescription,
+                                       nil,
+                                       @StagingTexture);
+     if FAILED(Result) then
+        Exit;
     
-  SourceBox.left := 0;
-  SourceBox.top := 0;
-  SourceBox.front := 0;
-  SourceBox.right := Width;
-  SourceBox.bottom := Height;
-  SourceBox.back := 1;
+      SourceBox.left := 0;
+      SourceBox.top := 0;
+      SourceBox.front := 0;
+      SourceBox.right := Width;
+      SourceBox.bottom := Height;
+      SourceBox.back := 1;
   
-  if UseGpuSurfaces then
-    SetLength(Frame, (Width * Height * 3) div 2)
-  else
-    SetLength(Frame, Width * Height * 4);
+      if UseGpuSurfaces then
+        SetLength(Frame,
+                  (Width * Height * 3) div 2)
+      else
+        SetLength(Frame,
+                  Width * Height * 4);
     
     end;
 
@@ -1686,7 +1769,10 @@ begin
   // Keep at most eight encoder frames and two preview frames; preview drops
   // stale images instead of delaying capture. Use source cadence up to 30 fps.
   PreviewInterval := FrameDuration;
-  if PreviewInterval < 333333 then PreviewInterval := 333333;
+
+  if (PreviewInterval < 333333) then
+    PreviewInterval := 333333;
+
   FQueuedSinkWriter := Writer;
   FQueuedByteStream := ByteStream;
   FQueuedVideoIndex := StreamIndex;
@@ -1696,14 +1782,18 @@ begin
   FEncodeQueue := TMfCastCaptureWriter.Create(SubmitEncodedSample,
     FOwner.FLogger, 'CaptureEncoder');
   FEncodeQueue.Start();
+
   if Assigned(FOwner.FPreviewSink) then
     begin
       FPreviewQueue := TMfCastCaptureWriter.Create(SubmitPreviewSample,
         FOwner.FLogger, 'CapturePreview', 2, 0);
       FPreviewQueue.Start();
+
     end;
-  FOwner.Log(cllInfo, Format('Independent capture/encoder/preview workers; PCM batching=100 ms; preview interval=%d us.',
-    [PreviewInterval div 10]));
+
+  FOwner.Log(cllInfo,
+             Format('Independent capture/encoder/preview workers; PCM batching=100 ms; preview interval=%d us.',
+                    [PreviewInterval div 10]));
 
   if not QueryPerformanceFrequency(PerformanceFrequency) then
     Exit(HRESULT_FROM_WIN32(GetLastError()));
@@ -1711,6 +1801,7 @@ begin
   if Assigned(AudioClient) then
     begin
       Result := AudioClient.Start();
+
       if FAILED(Result) then
         Exit;
      
@@ -1742,12 +1833,17 @@ begin
   SyntheticSilenceActive := False;
   SilenceFrames := 0;
   SilenceDuration := 0;
+
   if Assigned(CaptureClient) and Assigned(WaveFormat) then
     begin
       SilenceFrames := WaveFormat^.nSamplesPerSec div 100;
-      if SilenceFrames = 0 then SilenceFrames := 1;
+
+      if SilenceFrames = 0 then
+        SilenceFrames := 1;
+
       SilenceDuration := (Int64(SilenceFrames) * 10000000) div WaveFormat^.nSamplesPerSec;
     end;
+
   VideoProcessorFrame := 0;
   FOwner.SetState(csPlaying);
   
@@ -1760,7 +1856,10 @@ begin
   while not Terminated do
     begin
       Result := FEncodeQueue.GetResult();
-      if FAILED(Result) then Exit;
+
+      if FAILED(Result) then
+        Exit;
+
       Resource := nil;
       DesktopTexture := nil;
       MappedTexture := False;
@@ -1772,160 +1871,166 @@ begin
           // The UI decodes replacements outside the lock. Swap only complete
           // frames here; encoder, audio clock and receiver session keep running.
           FOwner.FArtworkLock.Acquire;
+
           try
             if Length(FOwner.FPendingArtwork) > 0 then
               begin
                 Frame := FOwner.FPendingArtwork;
                 FOwner.FPendingArtwork := nil;
               end;
+
           finally
             FOwner.FArtworkLock.Release;
           end;
+
           Sleep(5);
+
           if not QueryPerformanceCounter(CurrentCounter) then
             Exit(HRESULT_FROM_WIN32(GetLastError()));
+
           ElapsedTime := MfCastPerformanceDelta100ns(CurrentCounter - CaptureStartCounter,
                                                      PerformanceFrequency);
           FramePresentationTime := (ElapsedTime div FrameDuration) * FrameDuration;
           FrameUpdated := (LastVideoTime < 0) or
                             (FramePresentationTime >= LastVideoTime + FrameDuration);
-          if Assigned(FOwner.FPreviewSink) and
-             ((LastPreviewTime < 0) or (ElapsedTime >= LastPreviewTime + PreviewInterval)) then
+          if Assigned(FOwner.FPreviewSink) and ((LastPreviewTime < 0) or (ElapsedTime >= LastPreviewTime + PreviewInterval)) then
             begin
               Hr := FPreviewQueue.QueueVideo(Frame, FramePresentationTime,
                                           PreviewInterval);
-              if SUCCEEDED(Hr) then LastPreviewTime := ElapsedTime;
+              if SUCCEEDED(Hr) then
+                LastPreviewTime := ElapsedTime;
             end;
         end
       else
         begin
-      Hr := Duplication.AcquireNextFrame(5,
-                                         FrameInfo,
-                                         Resource);
-      if SUCCEEDED(Hr) then
-        begin
-          FramePresentCounter := FrameInfo.LastPresentTime.QuadPart;
-          
-          if (FrameInfo.AccumulatedFrames > 1) then
-            Inc(MissedDesktopFrames,
-                FrameInfo.AccumulatedFrames - 1);
-                
-          if not QueryPerformanceCounter(CurrentCounter) then
+          Hr := Duplication.AcquireNextFrame(5,
+                                             FrameInfo,
+                                             Resource);
+          if SUCCEEDED(Hr) then
             begin
-              Result := HRESULT_FROM_WIN32(GetLastError());
-              Duplication.ReleaseFrame();
-              Exit;
-            end;
+              FramePresentCounter := FrameInfo.LastPresentTime.QuadPart;
+          
+              if (FrameInfo.AccumulatedFrames > 1) then
+                Inc(MissedDesktopFrames,
+                    FrameInfo.AccumulatedFrames - 1);
+                
+              if not QueryPerformanceCounter(CurrentCounter) then
+                begin
+                  Result := HRESULT_FROM_WIN32(GetLastError());
+                  Duplication.ReleaseFrame();
+                  Exit;
+                end;
             
-          ElapsedTime := MfCastPerformanceDelta100ns(CurrentCounter - CaptureStartCounter,
-                                                     PerformanceFrequency);
+              ElapsedTime := MfCastPerformanceDelta100ns(CurrentCounter - CaptureStartCounter,
+                                                         PerformanceFrequency);
          
-          if (FramePresentCounter > 0) then
-            FramePresentationTime := MfCastPerformanceDelta100ns(FramePresentCounter - CaptureStartCounter,
-                                                                 PerformanceFrequency)
-          else
-            FramePresentationTime := ElapsedTime;
+              if (FramePresentCounter > 0) then
+                FramePresentationTime := MfCastPerformanceDelta100ns(FramePresentCounter - CaptureStartCounter,
+                                                                     PerformanceFrequency)
+              else
+                FramePresentationTime := ElapsedTime;
             
-          if (FramePresentationTime < 0) then
-            FramePresentationTime := 0;
+              if (FramePresentationTime < 0) then
+                FramePresentationTime := 0;
             
-          if FramePresentationTime > ElapsedTime then
-            FramePresentationTime := ElapsedTime;
+              if FramePresentationTime > ElapsedTime then
+                FramePresentationTime := ElapsedTime;
             
-          // Encode a constant-rate 30-fps timeline. Raw desktop-present QPC
-          // values include small scheduling variations that otherwise become
-          // visible as uneven motion on Chromecast receivers.
-          FramePresentationTime := ((FramePresentationTime + (FrameDuration div 2)) div FrameDuration) * FrameDuration;
-          ShouldCaptureFrame := (LastVideoTime < 0) or (FramePresentationTime + MFCAST_VIDEO_SCHEDULER_TOLERANCE_100NS >= LastVideoTime + FrameDuration);
+              // Encode a constant-rate 30-fps timeline. Raw desktop-present QPC
+              // values include small scheduling variations that otherwise become
+              // visible as uneven motion on Chromecast receivers.
+              FramePresentationTime := ((FramePresentationTime + (FrameDuration div 2)) div FrameDuration) * FrameDuration;
+              ShouldCaptureFrame := (LastVideoTime < 0) or (FramePresentationTime + MFCAST_VIDEO_SCHEDULER_TOLERANCE_100NS >= LastVideoTime + FrameDuration);
           
-          ShouldPresentPreview := Assigned(FOwner.FPreviewSink) and ((LastPreviewTime < 0) or (FramePresentationTime >= LastPreviewTime + PreviewInterval));
+              ShouldPresentPreview := Assigned(FOwner.FPreviewSink) and ((LastPreviewTime < 0) or (FramePresentationTime >= LastPreviewTime + PreviewInterval));
           
-          try
-            // Desktop duplication commonly reports at 60 Hz while a first-
-            // generation Chromecast accepts 1080p at 30 fps. Discard the
-            // over-rate frame before copying it into the encoder surface.
-            if ShouldCaptureFrame then
-              begin
-                Hr := Resource.QueryInterface(IID_ID3D11Texture2D,
-                                               DesktopTexture);
-                if FAILED(Hr) then
+              try
+                // Desktop duplication commonly reports at 60 Hz while a first-
+                // generation Chromecast accepts 1080p at 30 fps. Discard the
+                // over-rate frame before copying it into the encoder surface.
+                if ShouldCaptureFrame then
                   begin
-                    Result := Hr;
-                    Exit;
-                  end;
+                    Hr := Resource.QueryInterface(IID_ID3D11Texture2D,
+                                                  DesktopTexture);
+                    if FAILED(Hr) then
+                      begin
+                        Result := Hr;
+                        Exit;
+                      end;
                   
-                if UseGpuSurfaces then
-                  begin
-                    ZeroMemory(@VideoInputViewDescription,
-                               SizeOf(VideoInputViewDescription));
+                    if UseGpuSurfaces then
+                      begin
+                        ZeroMemory(@VideoInputViewDescription,
+                                   SizeOf(VideoInputViewDescription));
                                
-                    VideoInputViewDescription.ViewDimension := D3D11_VPIV_DIMENSION_TEXTURE2D;
-                    VideoInputViewDescription.Texture2D.MipSlice := 0;
-                    VideoInputViewDescription.Texture2D.ArraySlice := 0;
-                    VideoInputView := nil;
+                        VideoInputViewDescription.ViewDimension := D3D11_VPIV_DIMENSION_TEXTURE2D;
+                        VideoInputViewDescription.Texture2D.MipSlice := 0;
+                        VideoInputViewDescription.Texture2D.ArraySlice := 0;
+                        VideoInputView := nil;
                     
-                    Hr := VideoDevice.CreateVideoProcessorInputView(DesktopTexture,
-                                                                    VideoEnumerator,
-                                                                    @VideoInputViewDescription,
-                                                                    @VideoInputView);
-                    if FAILED(Hr) then
-                      begin
-                        Result := Hr;
-                        Exit;
-                      end;
+                        Hr := VideoDevice.CreateVideoProcessorInputView(DesktopTexture,
+                                                                        VideoEnumerator,
+                                                                        @VideoInputViewDescription,
+                                                                        @VideoInputView);
+                        if FAILED(Hr) then
+                          begin
+                            Result := Hr;
+                            Exit;
+                          end;
                       
-                    ZeroMemory(@VideoStream, SizeOf(VideoStream));
-                    VideoStream.Enable := True;
-                    VideoStream.pInputSurface := VideoInputView;
+                        ZeroMemory(@VideoStream,
+                                   SizeOf(VideoStream));
+                        VideoStream.Enable := True;
+                        VideoStream.pInputSurface := VideoInputView;
                     
-                    Hr := VideoContext.VideoProcessorBlt(VideoProcessor,
-                                                         VideoOutputView,
-                                                         VideoProcessorFrame,
-                                                         1,
-                                                         @VideoStream);
-                    if FAILED(Hr) then
-                      begin
-                        Result := Hr;
-                        Exit;
-                      end;
+                        Hr := VideoContext.VideoProcessorBlt(VideoProcessor,
+                                                             VideoOutputView,
+                                                             VideoProcessorFrame,
+                                                             1,
+                                                             @VideoStream);
+                        if FAILED(Hr) then
+                          begin
+                            Result := Hr;
+                            Exit;
+                          end;
                       
-                    Inc(VideoProcessorFrame);
-                    // The reference sample explicitly stages NV12 and copies
-                    // it into a normal MF memory buffer. This avoids the driver
-                    // dependent IMFVideoSampleAllocatorEx initialization that
-                    // blocked this machine for more than fifteen seconds.
-                    Context.CopyResource(Nv12StagingTexture,
-                                         GpuFrameTexture);
+                        Inc(VideoProcessorFrame);
+                        // The reference sample explicitly stages NV12 and copies
+                        // it into a normal MF memory buffer. This avoids the driver
+                        // dependent IMFVideoSampleAllocatorEx initialization that
+                        // blocked this machine for more than fifteen seconds.
+                        Context.CopyResource(Nv12StagingTexture,
+                                             GpuFrameTexture);
                     
-                    ZeroMemory(@Mapped,
-                               SizeOf(Mapped));
+                        ZeroMemory(@Mapped,
+                                   SizeOf(Mapped));
                                
-                    Hr := Context.Map(Nv12StagingTexture,
-                                      0,
-                                      D3D11_MAP_READ,
-                                      0,
-                                      Mapped);
-                    if FAILED(Hr) then
-                      begin
-                        Result := Hr;
-                        Exit;
-                      end;
+                        Hr := Context.Map(Nv12StagingTexture,
+                                          0,
+                                          D3D11_MAP_READ,
+                                          0,
+                                          Mapped);
+                        if FAILED(Hr) then
+                          begin
+                            Result := Hr;
+                            Exit;
+                          end;
                       
-                    try
-                      for Row := 0 to Height - 1 do
-                        Move(PByte(NativeUInt(Mapped.pData) + NativeUInt(Row) * Mapped.RowPitch)^,
-                                   Frame[Row * Width],
-                                   Width);
+                        try
+                          for Row := 0 to Height - 1 do
+                            Move(PByte(NativeUInt(Mapped.pData) + NativeUInt(Row) * Mapped.RowPitch)^,
+                                       Frame[Row * Width],
+                                       Width);
                              
-                      for Row := 0 to (Height div 2) - 1 do
-                        Move(PByte(NativeUInt(Mapped.pData) + NativeUInt(Height + Row) * Mapped.RowPitch)^,
-                                   Frame[Width * Height + Row * Width],
-                                   Width);
+                          for Row := 0 to (Height div 2) - 1 do
+                            Move(PByte(NativeUInt(Mapped.pData) + NativeUInt(Height + Row) * Mapped.RowPitch)^,
+                                       Frame[Width * Height + Row * Width],
+                                       Width);
                                    
-                    finally
-                      Context.Unmap(Nv12StagingTexture, 0);
-                    end;
-                  end;
+                       finally
+                          Context.Unmap(Nv12StagingTexture, 0);
+                        end;
+                     end;
                   
                 // The preview needs BGRA in addition to the encoder's NV12.
                 // Read back only at preview cadence, then hand a private copy
@@ -2135,6 +2240,7 @@ begin
               Inc(AudioTime, SilenceDuration);
             end;
         end;
+
       if FrameHeld and
          ((FrameUpdated and 
          ((LastVideoTime < 0) or 
@@ -2151,12 +2257,15 @@ begin
             FirstVideoTime := LastVideoTime;
             
           Result := FEncodeQueue.QueueVideo(Frame, LastVideoTime, FrameDuration);
+
           if FAILED(Result) and UseGpuSurfaces then
             FOwner.Log(cllError,
-              Format('Encoder queue rejected an NV12 frame (0x%.8x).',
-                [Cardinal(Result)]));
+                       Format('Encoder queue rejected an NV12 frame (0x%.8x).',
+                              [Cardinal(Result)]));
                               
-          if FAILED(Result) then Exit;
+          if FAILED(Result) then
+            Exit;
+
           // This diagnostic is intentionally sparse. It shows whether the
           // samples entering Media Foundation remain aligned, without adding
           // enough debugger traffic to disturb real-time capture.
@@ -2164,8 +2273,8 @@ begin
             begin
               TimelineLogTick := GetTickCount();
               FOwner.Log(cllDebug,
-                Format('A/V input timeline: video=%d ms audio=%d ms delta(audio-video)=%d ms firstDelta=%d ms.',
-                       [LastVideoTime div 10000, AudioTime div 10000, (AudioTime - LastVideoTime) div 10000, (FirstAudioTime - FirstVideoTime) div 10000]));
+                         Format('A/V input timeline: video=%d ms audio=%d ms delta(audio-video)=%d ms firstDelta=%d ms.',
+                                [LastVideoTime div 10000, AudioTime div 10000, (AudioTime - LastVideoTime) div 10000, (FirstAudioTime - FirstVideoTime) div 10000]));
             end;
         end;
     end;
@@ -2176,9 +2285,9 @@ begin
                       [MissedDesktopFrames]));
                       
   StopOutputQueues();
+
   if Terminated then
     begin
-      
       // Stop is cancellation, not end-of-file authoring. Discard queued encoder
       // work so the UI does not wait for Finalize to drain a dead live stream.
       Writer.Flush(StreamIndex);
@@ -2192,6 +2301,7 @@ begin
     
   finally
     StopOutputQueues();
+
     if AudioStarted and Assigned(AudioClient) then
       AudioClient.Stop();
       
@@ -2253,6 +2363,7 @@ begin
         FOwner.FWorkerResult := RunAudioCapture()
       else
         FOwner.FWorkerResult := RunCapture();
+
     except
       on E: Exception do
         begin
@@ -2317,6 +2428,7 @@ begin
   Stop();
   FreeAndNil(FStartupEvent);
   FreeAndNil(FArtworkLock);
+
   inherited Destroy();
 end;
 
@@ -2395,7 +2507,9 @@ end;
 
 function TMfCastDesktopCapturePipeline.Stop(): HRESULT;
 begin
+
   FArtworkLock.Acquire;
+
   try
     Inc(FArtworkEpoch);
     FArtworkWidth := 0;
@@ -2408,8 +2522,10 @@ begin
   if Assigned(FWorker) then
     begin
       FWorker.Terminate();
+
       if Assigned(FPublisher) then
         FPublisher.AbortPresentation(E_ABORT);
+
       FWorker.WaitFor();
       FreeAndNil(FWorker);
     end;
@@ -2427,12 +2543,14 @@ var
   Epoch: Cardinal;
   Pixels: TBytes;
   ComResult: HRESULT;
+
 begin
-  FArtworkLock.Acquire;
+
+ FArtworkLock.Acquire;
   try
-    if (FArtworkWidth = 0) or (FArtworkHeight = 0) or
-       (FState <> csPlaying) then
+    if (FArtworkWidth = 0) or (FArtworkHeight = 0) or (FState <> csPlaying) then
       Exit(S_FALSE);
+
     Width := FArtworkWidth;
     Height := FArtworkHeight;
     Epoch := FArtworkEpoch;
@@ -2443,12 +2561,14 @@ begin
   ComResult := CoInitializeEx(nil, COINIT_MULTITHREADED);
   if FAILED(ComResult) and (ComResult <> RPC_E_CHANGED_MODE) then
     Exit(ComResult);
+
   try
     Result := MfCastLoadArtworkRgb32(ASourceName, Width, Height, Pixels);
   finally
     if SUCCEEDED(ComResult) then
       CoUninitialize;
   end;
+
   if FAILED(Result) then
     Exit; // Preserve the current image if the replacement cannot be decoded.
 
@@ -2461,6 +2581,7 @@ begin
   finally
     FArtworkLock.Release;
   end;
+
   Log(cllInfo, 'Live artwork replacement queued: ' + ASourceName);
   Result := S_OK;
 end;

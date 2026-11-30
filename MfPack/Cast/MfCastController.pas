@@ -93,6 +93,7 @@ type
     MediaInspector: IMfCastMediaInspector;
     MediaPlanner: IMfCastMediaPlanner;
     SegmentPublisher: IMfCastSegmentPublisher;
+
     // Desktop capture owns a different live presentation from file remuxing
     // and transcoding. Never reuse SegmentPublisher for DXGI capture.
     DesktopPublisher: IMfCastSegmentPublisher;
@@ -169,6 +170,7 @@ type
     function RecoverControlConnection(): HRESULT;
 
     function ConnectReceiver(const ADevice: TMfCastDevice): HRESULT;
+
     function ExecuteCastFile(const ADevice: TMfCastDevice;
                              const ASourceName: string;
                              const ASubtitle: TMfCastSubtitleAsset;
@@ -200,6 +202,7 @@ type
                                      const ASubtitle: TMfCastSubtitleAsset;
                                      const ASubtitleMode: TMfCastSubtitleMode;
                                      out ALoadRequest: TMfCastLoadRequest): HRESULT;
+
     function PrepareRemuxedStream(const ASourceName: string;
                                   out ALoadRequest: TMfCastLoadRequest): HRESULT;
 
@@ -212,6 +215,7 @@ type
 
     procedure ReceiverReady(const ASessionId: string;
                             const ATransportId: string);
+
     procedure ReceiverClosed();
     procedure ChannelReceiverVolumeChanged(const AStatus: TMfCastReceiverVolumeStatus);
     procedure ChannelMediaStatus(const AStatus: TMfCastMediaStatus);
@@ -386,7 +390,6 @@ begin
 
     if FAILED(Hr) then
       begin
-
         FController.Log(cllError,
                         Format('Automatic Cast control-channel recovery failed: HRESULT $%.8x.',
                                [DWORD(Hr)]));
@@ -488,7 +491,6 @@ begin
   AAddress.S_addr := inet_addr(PAnsiChar(HostAnsi));
   if (AAddress.S_addr <> u_long(INADDR_NONE)) then
     begin
-
       Result := True;
       Exit;
     end;
@@ -522,7 +524,7 @@ begin
   Sock := INVALID_SOCKET;
 
   if not MfCastResolveHostIPv4(APeerHost,
-    PeerInAddr) then
+                               PeerInAddr) then
     Exit;
 
   if (WSAStartup($0202,
@@ -533,6 +535,7 @@ begin
     Sock := socket(AF_INET,
                    SOCK_DGRAM,
                    IPPROTO_UDP);
+
     if (Sock = INVALID_SOCKET) then
       Exit;
 
@@ -549,8 +552,8 @@ begin
     PeerAddr.sin_addr := PeerInAddr;
 
     if (WinApi.WinSock.connect(Sock,
-      TSockAddr(PeerAddr),
-      SizeOf(PeerAddr)) = SOCKET_ERROR) then
+                               TSockAddr(PeerAddr),
+                               SizeOf(PeerAddr)) = SOCKET_ERROR) then
       Exit;
 
     FillChar(LocalAddr,
@@ -558,13 +561,13 @@ begin
              0);
 
     LocalSize := SizeOf(LocalAddr);
+
     if (getsockname(Sock,
-      TSockAddr(LocalAddr),
-      LocalSize) = SOCKET_ERROR) then
+                    TSockAddr(LocalAddr),
+                    LocalSize) = SOCKET_ERROR) then
       Exit;
 
-    if (LocalAddr.sin_addr.S_addr = 0) or
-      (Integer(LocalAddr.sin_addr.S_un_b.s_b1) = 127) then
+    if (LocalAddr.sin_addr.S_addr = 0) or (Integer(LocalAddr.sin_addr.S_un_b.s_b1) = 127) then
       Exit;
 
     ALocalAddress := MfCastAddressToString(LocalAddr.sin_addr);
@@ -776,7 +779,6 @@ begin
 
   if Assigned(FSourceResolver) then
     begin
-
       try
         FSourceResolver.Release(ResolvedSource);
 
@@ -897,7 +899,6 @@ begin
 
   if (FState <> csIdle) then
     begin
-
       Result := E_UNEXPECTED;
       Exit;
     end;
@@ -906,7 +907,6 @@ begin
 
   if Assigned(FComponents.Discovery) then
     begin
-
       Result := FComponents.Discovery.Configure(ASettings.Protocol,
                                                 ASettings.Discovery);
       if FAILED(Result) then
@@ -915,32 +915,32 @@ begin
 
   if Assigned(FComponents.Channel) then
     begin
-
       Result := FComponents.Channel.Configure(ASettings.Protocol);
+
       if FAILED(Result) then
         Exit;
     end;
 
   if Assigned(FComponents.HttpServer) then
     begin
-
       Result := FComponents.HttpServer.Configure(ASettings.Http);
+
       if FAILED(Result) then
         Exit;
     end;
 
   if Assigned(FComponents.DesktopHttpServer) then
     begin
-
       Result := FComponents.DesktopHttpServer.Configure(ASettings.Http);
+
       if FAILED(Result) then
         Exit;
     end;
 
   if Assigned(FComponents.TranscodePipeline) then
     begin
-
       Result := FComponents.TranscodePipeline.Configure(ASettings.Encoding);
+
       if FAILED(Result) then
         Exit;
     end;
@@ -1034,7 +1034,6 @@ begin
 
   if not Assigned(FComponents.Discovery) then
     begin
-
       Result := S_OK;
       Exit;
     end;
@@ -1049,7 +1048,6 @@ begin
 
   if not Assigned(FComponents.Discovery) then
     begin
-
       Result := E_POINTER;
       Exit;
     end;
@@ -1067,7 +1065,6 @@ begin
 
   if not Assigned(FComponents.Discovery) then
     begin
-
       SetLength(ADevices,
                 0);
 
@@ -1094,7 +1091,6 @@ begin
 
       if not Assigned(FComponents.RemuxPipeline) or not Assigned(FComponents.SegmentPublisher) then
         begin
-
           Result := FailCastAttempt(E_POINTER,
                                     'Start remuxer',
                                     'The Chromecast remux pipeline is not available.');
@@ -1105,7 +1101,6 @@ begin
                                             FComponents.SegmentPublisher);
       if (hr <> S_OK) then
         begin
-
           Result := FailCastAttempt(hr,
                                     'Start remuxer',
                                     'The Chromecast remux pipeline could not be started.');
@@ -1123,7 +1118,6 @@ begin
 
       if not Assigned(FComponents.TranscodePipeline) or not Assigned(FComponents.SegmentPublisher) then
         begin
-
           Result := FailCastAttempt(E_POINTER,
                                     'Start transcoder',
                                     'The Chromecast transcoding pipeline is not available.');
@@ -1160,7 +1154,6 @@ begin
 
   if (Result = S_OK) then
     begin
-
       FActiveLoadRequest := FPendingLoadRequest;
 
       if (Trim(FCurrentMedia.SourceName) <> '') and
@@ -1188,7 +1181,6 @@ begin
                        [DWORD(hr)]))
           else if FUsingTranscodedStream then
             begin
-
               hr := FComponents.DirectPreviewPlayer.ConfigureSubtitles(FActiveTranscodeRequest);
 
               if FAILED(hr) then
@@ -1204,7 +1196,6 @@ begin
 
       if Result = HRESULT(DWORD($800705B4)) then
         begin
-
           if (HttpRequestsAfter = HttpRequestsBefore) then
             Result := FailCastAttempt(Result,
                                       'Load media',
@@ -1237,7 +1228,6 @@ begin
   if (FPlaybackTimeOffset100ns > 0) and
     (Result < FPlaybackTimeOffset100ns) then
     begin
-
       Log(cllDebug,
           Format('Normalizing receiver position %.3f to source position %.3f seconds.',
                  [Result / 10000000.0, (Result + FPlaybackTimeOffset100ns) / 10000000.0]));
@@ -1271,7 +1261,6 @@ var
 
   function Cancelled(): Boolean;
   begin
-
     Result := (InterlockedCompareExchange(FConnectCancelGeneration,
                                           0,
                                           0) <> CancelGeneration) or
@@ -1301,17 +1290,19 @@ begin
   RetryIndex := 0;
   RetryCount := MFCAST_CONNECT_RETRY_COUNT;
   StageTick := GetTickCount64();
+
   if Cancelled() then
     Result := E_ABORT
   else
     Result := FComponents.Channel.Connect(ADevice);
+
   RecoveryTick := GetTickCount64();
+
   // A reset means the service answered TCP but may still be starting TLS.
   RecoveryWindow := MfCastIsConnectionClosed(Result);
 
   if MfCastIsConnectRetryable(Result) and not Cancelled() then
     begin
-
       if HaveWakeTarget then
         begin
 
@@ -1323,7 +1314,6 @@ begin
 
           if SUCCEEDED(WakeResult) then
             begin
-
               RecoveryWindow := True;
               RecoveryTick := GetTickCount64();
               Log(cllInfo,
@@ -1345,20 +1335,22 @@ begin
                [MFCAST_CONNECT_RECOVERY_WINDOW_MS]));
   while MfCastIsConnectRetryable(Result) and not Cancelled() do
     begin
-
       DelayMs := MFCAST_CONNECT_RETRY_DELAY_MS;
       ElapsedMs := GetTickCount64() - RecoveryTick;
+
       if RecoveryWindow then
         begin
-
           if ElapsedMs >= MFCAST_CONNECT_RECOVERY_WINDOW_MS then
             Break;
           if DelayMs > MFCAST_CONNECT_RECOVERY_WINDOW_MS - ElapsedMs then
             DelayMs := Cardinal(MFCAST_CONNECT_RECOVERY_WINDOW_MS - ElapsedMs);
         end
-      else if RetryIndex >= RetryCount then
-        Break;
+      else
+        if (RetryIndex >= RetryCount) then
+          Break;
+
       Inc(RetryIndex);
+
       if RecoveryWindow then
         Log(cllWarning,
             Format('Receiver is not ready (HRESULT $%.8x); waiting %d ms before retry %d (%d ms elapsed in the %d ms recovery window).',
@@ -1367,20 +1359,25 @@ begin
         Log(cllWarning,
             Format('Receiver is not ready (HRESULT $%.8x); waiting %d ms before connection retry %d of %d.',
                    [DWORD(Result), DelayMs, RetryIndex, RetryCount]));
+
       Sleep(DelayMs);
+
       if Cancelled() then
         Break;
+
       if RecoveryWindow and (GetTickCount64() - RecoveryTick >= MFCAST_CONNECT_RECOVERY_WINDOW_MS) then
         Break;
+
       Result := FComponents.Channel.Connect(ADevice);
     end;
+
   if Cancelled() then
     begin
-
       Result := E_ABORT;
       Log(cllInfo,
           'Cast connection canceled.');
     end;
+
   if RecoveryWindow and MfCastIsConnectRetryable(Result) then
     Log(cllWarning,
         Format('The Cast control service did not become ready within the recovery window (%d ms; HRESULT $%.8x).',
@@ -1396,10 +1393,8 @@ begin
              [Int64(GetTickCount64() - StageTick), DWORD(Result)]));
   if (Result <> S_OK) then
     begin
-
       if Result = E_ABORT then
         begin
-
           CleanupCastAttempt(False);
           SetState(csStopped);
           Exit;
@@ -1418,9 +1413,9 @@ begin
 
   StageTick := GetTickCount64();
   Result := FComponents.Channel.LaunchReceiver();
+
   if MfCastIsLaunchRetryable(Result) then
     begin
-
       // Some receivers retain or close a stale sender connection while the
       // Default Media Receiver is being created. Recreate and reconnect the
       // channel once for both closed-connection and bounded timeout failures.
@@ -1437,7 +1432,6 @@ begin
 
       if (Result = S_OK) then
         begin
-
           Result := FComponents.Channel.Connect(ADevice);
           Log(cllDebug,
               Format('Launch recovery: connect HRESULT $%.8x.',
@@ -1446,7 +1440,6 @@ begin
 
       if (Result = S_OK) then
         begin
-
           Result := FComponents.Channel.LaunchReceiver();
           Log(cllDebug,
               Format('Launch recovery: receiver retry HRESULT $%.8x.',
@@ -1459,7 +1452,6 @@ begin
              [Int64(GetTickCount64() - StageTick), DWORD(Result)]));
   if (Result <> S_OK) then
     begin
-
       Result := FailCastAttempt(Result,
                                 'Launch receiver',
                                 'The Chromecast receiver could not be started.');
@@ -1468,7 +1460,6 @@ begin
 
   if (FState = csError) then
     begin
-
       Result := E_FAIL;
       Exit;
     end;
@@ -1492,14 +1483,12 @@ begin
     csPaused,
     csStopping] then
     begin
-
       Result := HRESULT_FROM_WIN32(ERROR_BUSY);
       Exit;
     end;
 
   if not Assigned(FComponents.Channel) then
     begin
-
       Result := E_POINTER;
       Exit;
     end;
@@ -1539,19 +1528,14 @@ function TMfCastController.LoadFile(const ASourceName: string;
 
 begin
 
-  if not (FState in [csConnected,
-    csBuffering,
-    csPlaying,
-    csPaused]) then
+  if not (FState in [csConnected, csBuffering, csPlaying, csPaused]) then
     begin
-
       Result := E_UNEXPECTED;
       Exit;
     end;
 
   if (FState <> csConnected) then
     begin
-
       // Fence callbacks before aborting the old HTTP response. Its receiver
       // errors must not start recovery or tear down the replacement LOAD.
       FReplacementLoadPending := True;
@@ -1616,21 +1600,12 @@ begin
 
   if (Length(AInitSegment) = 0) then
     begin
-
       Result := E_INVALIDARG;
       Exit;
     end;
 
-  if FState in [csConnecting,
-    csConnected,
-    csLaunchingReceiver,
-    csPreparingMedia,
-    csBuffering,
-    csPlaying,
-    csPaused,
-    csStopping] then
+  if FState in [csConnecting, csConnected, csLaunchingReceiver, csPreparingMedia, csBuffering, csPlaying, csPaused, csStopping] then
     begin
-
       Result := HRESULT_FROM_WIN32(ERROR_BUSY);
       Exit;
     end;
@@ -1639,7 +1614,6 @@ begin
     (not Assigned(FComponents.HttpServer)) or
     (not Assigned(FComponents.SegmentPublisher)) then
     begin
-
       Result := E_POINTER;
       Exit;
     end;
@@ -1692,7 +1666,6 @@ begin
 
   if (Result <> S_OK) then
     begin
-
       Result := FailCastAttempt(Result,
                                 'Configure HTTP server',
                                 'The local Chromecast HTTP server could not be configured.');
@@ -1703,7 +1676,6 @@ begin
 
   if (Result <> S_OK) then
     begin
-
       Result := FailCastAttempt(Result,
                                 'Start HTTP server',
                                 'The local Chromecast HTTP server could not be started.');
@@ -1730,9 +1702,9 @@ begin
 
   if FAILED(Result) or (not Assigned(AByteStream)) then
     begin
-
       if SUCCEEDED(Result) then
         Result := E_POINTER;
+
       AByteStream := nil;
       Result := FailCastAttempt(Result,
                                 'Open live stream',
@@ -1753,7 +1725,6 @@ begin
 
   if FAILED(Result) then
     begin
-
       AByteStream := nil;
       Result := FailCastAttempt(Result,
                                 'Prime live stream',
@@ -1765,7 +1736,6 @@ begin
                                             Url);
   if FAILED(Result) then
     begin
-
       AByteStream := nil;
       Result := FailCastAttempt(Result,
                                 'Build live stream URL',
@@ -1788,7 +1758,6 @@ begin
   Result := ConnectReceiver(ADevice);
   if (Result <> S_OK) then
     begin
-
       AByteStream := nil;
       Exit;
     end;
@@ -1799,7 +1768,6 @@ begin
   Result := StartPendingMedia();
   if (Result <> S_OK) then
     begin
-
       AByteStream := nil;
       Exit;
     end;
@@ -1835,6 +1803,7 @@ begin
   StartupTick := GetTickCount64();
   Log(cllDebug,
       'Startup timing: desktop cast preparation started.');
+
   if FState in [csError, csStopped] then
     CleanupCastAttempt();
 
@@ -1853,6 +1822,7 @@ begin
   SetState(csPreparingMedia);
 
   StageTick := GetTickCount64();
+
   if FComponents.DesktopHttpServer.IsRunning() then
     FComponents.DesktopHttpServer.Stop();
 
@@ -1921,10 +1891,11 @@ begin
 
   if ASettings.AudioOnly then
     FPendingLoadRequest.Title := 'System audio capture'
-  else if (Trim(ASettings.ArtworkSourceName) <> '') then
-    FPendingLoadRequest.Title := 'System audio with artwork'
   else
-    FPendingLoadRequest.Title := 'Desktop capture';
+    if (Trim(ASettings.ArtworkSourceName) <> '') then
+      FPendingLoadRequest.Title := 'System audio with artwork'
+    else
+      FPendingLoadRequest.Title := 'Desktop capture';
 
   // Keep LOAD paused until the receiver has acknowledged the media session.
   FPendingLoadRequest.AutoPlay := False;
@@ -1932,7 +1903,6 @@ begin
   Result := ConnectReceiver(ADevice);
   if FAILED(Result) then
     begin
-
       CleanupCastAttempt(False);
       Exit;
     end;
@@ -1951,19 +1921,19 @@ begin
              [Int64(GetTickCount64() - StageTick), DWORD(Result)]));
   if FAILED(Result) then
     begin
-
       if ASettings.AudioOnly then
         Result := FailCastAttempt(Result,
                                   'Start system-audio capture',
                                   'WASAPI loopback or the AAC encoder could not be started.')
-      else if Trim(ASettings.ArtworkSourceName) <> '' then
-        Result := FailCastAttempt(Result,
-                                  'Start audio with artwork',
-                                  'The artwork image, WASAPI loopback, or the video/audio encoder could not be started.')
       else
-        Result := FailCastAttempt(Result,
-                                  'Start desktop capture',
-                                  'DXGI desktop capture or the hardware encoder could not be started.');
+        if Trim(ASettings.ArtworkSourceName) <> '' then
+          Result := FailCastAttempt(Result,
+                                    'Start audio with artwork',
+                                    'The artwork image, WASAPI loopback, or the video/audio encoder could not be started.')
+        else
+          Result := FailCastAttempt(Result,
+                                    'Start desktop capture',
+                                    'DXGI desktop capture or the hardware encoder could not be started.');
 
       CleanupCastAttempt();
       Exit;
@@ -1974,9 +1944,9 @@ begin
   Log(cllDebug,
       Format('Startup timing: media LOAD acknowledgement took %d ms (HRESULT $%.8x).',
              [Int64(GetTickCount64() - StageTick), DWORD(Result)]));
+
   if FAILED(Result) then
     begin
-
       CleanupCastAttempt();
       Exit;
     end;
@@ -1984,9 +1954,9 @@ begin
   // Preserve receiver volume when starting the acknowledged desktop session.
   StageTick := GetTickCount64();
   Result := FComponents.Channel.Play();
+
   if FAILED(Result) then
     begin
-
       Result := FailCastAttempt(Result,
                                 'Start desktop playback',
                                 'The receiver could not start desktop playback.');
@@ -1998,6 +1968,7 @@ begin
       Format('Startup timing: PLAY submission took %d ms; desktop startup commands accepted after %d ms total.',
              [Int64(GetTickCount64() - StageTick),
     Int64(GetTickCount64() - StartupTick)]));
+
   if ASettings.AudioOnly then
     Log(cllInfo,
         Format('System-audio capture LOAD accepted: url="%s".',
@@ -2048,7 +2019,6 @@ begin
 
   if (Trim(ASourceName) = '') then
     begin
-
       Result := E_INVALIDARG;
       Exit;
     end;
@@ -2068,14 +2038,12 @@ begin
     csPaused,
     csStopping]) then
     begin
-
       Result := HRESULT_FROM_WIN32(ERROR_BUSY);
       Exit;
     end;
 
   if not Assigned(FComponents.MediaInspector) or not Assigned(FComponents.MediaPlanner) or not Assigned(FComponents.Channel) or not Assigned(FComponents.HttpServer) then
     begin
-
       Result := E_POINTER;
       Exit;
     end;
@@ -2111,7 +2079,6 @@ begin
   ResolveRequired := False;
   if Assigned(FSourceResolver) then
     begin
-
       try
         ResolveRequired := FSourceResolver.CanResolve(EffectiveSourceName);
       except
@@ -2129,7 +2096,6 @@ begin
 
   if ResolveRequired then
     begin
-
       Log(cllInfo,
           Format('Resolving indirect media source: "%s"',
                  [EffectiveSourceName]));
@@ -2139,7 +2105,6 @@ begin
       except
         on E: Exception do
           begin
-
             Result := FailCastAttempt(E_FAIL,
                                       'Resolve media source',
                                       'The indirect media source could not be resolved.',
@@ -2150,7 +2115,6 @@ begin
 
       if (Result <> S_OK) or (Trim(ResolvedSource.SourceName) = '') then
         begin
-
           if Result = S_OK then
             Result := E_INVALIDARG;
           Result := FailCastAttempt(Result,
@@ -2172,7 +2136,6 @@ begin
                                                FCurrentMedia);
   if (Result <> S_OK) then
     begin
-
       Result := FailCastAttempt(Result,
                                 'Inspect media',
                                 'The media source could not be inspected.');
@@ -2184,7 +2147,6 @@ begin
   // live pipeline state, but Play can use this snapshot to start over.
   if AConnectReceiver then
     begin
-
       FLastCastDevice := ADevice;
       FLastCastSourceName := ASourceName;
       FLastCastSubtitle := ASubtitle;
@@ -2198,7 +2160,6 @@ begin
 
   if FHasResolvedSource then
     begin
-
       if (Trim(FResolvedSource.ContentType) <> '') then
         FCurrentMedia.ContentType := Trim(FResolvedSource.ContentType);
 
@@ -2235,7 +2196,6 @@ begin
   if (ASubtitleMode in [csmExternalTextTrack, csmBurnIntoVideo]) and
     (not FCurrentMedia.HasTimedText) then
     begin
-
       Result := FailCastAttempt(E_INVALIDARG,
                                 'Prepare subtitles',
                                 'The requested subtitle mode has no active subtitle data.');
@@ -2250,7 +2210,6 @@ begin
                                                 SelectedSubtitleMode);
   if (Result <> S_OK) then
     begin
-
       Result := FailCastAttempt(Result,
                                 'Choose media mode',
                                 'A suitable Chromecast media route could not be selected.');
@@ -2264,7 +2223,6 @@ begin
     (not FCurrentMedia.HasVideo) and
     (FAudioArtworkSourceName <> '') then
     begin
-
       SelectedMediaMode := cmmTranscodeAudioWithArtwork;
       SelectedSubtitleMode := csmNone;
     end;
@@ -2273,7 +2231,6 @@ begin
     ((not FCurrentMedia.HasAudio) or FCurrentMedia.HasVideo or
     (FAudioArtworkSourceName = '')) then
     begin
-
       Result := FailCastAttempt(E_INVALIDARG,
                                 'Choose audio artwork route',
                                 'Audio artwork playback requires an audio-only source and a configured picture.');
@@ -2291,7 +2248,6 @@ begin
     ((not Assigned(FComponents.TranscodePipeline)) or
     (not Assigned(FComponents.SegmentPublisher))) then
     begin
-
       Result := FailCastAttempt(E_NOTIMPL,
                                 'Choose media route',
                                 'This media requires remuxing or transcoding, but no conversion pipeline is configured.',
@@ -2304,7 +2260,6 @@ begin
     ((not Assigned(FComponents.RemuxPipeline)) or
     (not Assigned(FComponents.SegmentPublisher))) then
     begin
-
       Result := FailCastAttempt(E_NOTIMPL,
                                 'Choose media route',
                                 'This media can be remuxed without re-encoding, but no remux pipeline is configured.',
@@ -2323,7 +2278,6 @@ begin
     (not IsEqualGUID(FCurrentMedia.AudioSubtype,
                      MFAudioFormat_AAC)))) then
     begin
-
       Result := FailCastAttempt(MF_E_INVALIDMEDIATYPE,
                                 'Choose remux route',
                                 'The Matroska streams are not compatible with MP4 pass-through.');
@@ -2334,7 +2288,6 @@ begin
     FCurrentMedia.HasTimedText and
     (SelectedSubtitleMode <> csmNone) then
     begin
-
       Result := FailCastAttempt(E_NOTIMPL,
                                 'Choose remux route',
                                 'Active subtitles require the full transcoding route.');
@@ -2343,7 +2296,6 @@ begin
 
   if not MfCastIsHttpSource(EffectiveSourceName) then
     begin
-
       if FComponents.HttpServer.IsRunning then
         FComponents.HttpServer.Stop();
 
@@ -2366,7 +2318,6 @@ begin
       Result := FComponents.HttpServer.Configure(HttpSettings);
       if (Result <> S_OK) then
         begin
-
           Result := FailCastAttempt(Result,
                                     'Configure HTTP server',
                                     'The local Chromecast HTTP server could not be configured.');
@@ -2376,7 +2327,6 @@ begin
       Result := FComponents.HttpServer.Start();
       if (Result <> S_OK) then
         begin
-
           Result := FailCastAttempt(Result,
                                     'Start HTTP server',
                                     'The local Chromecast HTTP server could not be started.');
@@ -2413,37 +2363,34 @@ begin
 
       if SelectedMediaMode in [cmmDirectFile, cmmDirectWithTextTrack] then
         begin
-
           FUsingTranscodedStream := False;
           FUsingRemuxedStream := False;
           FPendingLoadRequest.StartTime100ns := StartTime100ns;
           FPlaybackTimeOffset100ns := 0;
         end
-      else if (SelectedMediaMode = cmmRemuxFile) then
-        begin
-
-          FUsingTranscodedStream := False;
-          FUsingRemuxedStream := True;
-          FPendingRemuxRequest.StartTime100ns := StartTime100ns;
-          FPendingLoadRequest.StartTime100ns := 0;
-          FPlaybackTimeOffset100ns := StartTime100ns;
-        end
       else
-        begin
-
-          // The transcoder seeks into the source and rebases its output to
-          // zero. Add the source offset back to receiver status callbacks so
-          // the player UI always sees the original media timeline.
-          FPendingTranscodeRequest.StartTime100ns := StartTime100ns;
-          FUsingRemuxedStream := False;
-          FPendingLoadRequest.StartTime100ns := 0;
-          FPlaybackTimeOffset100ns := StartTime100ns;
-        end;
+        if (SelectedMediaMode = cmmRemuxFile) then
+          begin
+            FUsingTranscodedStream := False;
+            FUsingRemuxedStream := True;
+            FPendingRemuxRequest.StartTime100ns := StartTime100ns;
+            FPendingLoadRequest.StartTime100ns := 0;
+            FPlaybackTimeOffset100ns := StartTime100ns;
+          end
+        else
+          begin
+            // The transcoder seeks into the source and rebases its output to
+            // zero. Add the source offset back to receiver status callbacks so
+            // the player UI always sees the original media timeline.
+            FPendingTranscodeRequest.StartTime100ns := StartTime100ns;
+            FUsingRemuxedStream := False;
+            FPendingLoadRequest.StartTime100ns := 0;
+            FPlaybackTimeOffset100ns := StartTime100ns;
+          end;
     end;
 
   if (Result <> S_OK) then
     begin
-
       Result := FailCastAttempt(Result,
                                 'Prepare media',
                                 'The media could not be prepared for Chromecast.');
@@ -2452,7 +2399,6 @@ begin
 
   if AConnectReceiver then
     begin
-
       Result := ConnectReceiver(ADevice);
       if (Result <> S_OK) then
         Exit;
@@ -2472,7 +2418,6 @@ begin
 
   if not Assigned(FComponents.MediaInspector) then
     begin
-
       SetLength(ATracks,
                 0);
       Result := E_POINTER;
@@ -2496,7 +2441,6 @@ begin
 
   if (SourceName = '') then
     begin
-
       FAudioArtworkSourceName := '';
       Result := S_OK;
       Exit;
@@ -2504,7 +2448,6 @@ begin
 
   if not FileExists(SourceName) then
     begin
-
       Result := HRESULT_FROM_WIN32(ERROR_FILE_NOT_FOUND);
       Exit;
     end;
@@ -2517,18 +2460,17 @@ begin
     (Extension = '.bmp') or
     (Extension = '.gif')) then
     begin
-
       Result := HRESULT_FROM_WIN32(ERROR_NOT_SUPPORTED);
       Exit;
     end;
 
   if Supports(FComponents.CapturePipeline, IMfCastLiveArtworkControl, LiveArtwork) then
     begin
-
       Result := LiveArtwork.SetArtwork(SourceName);
       if FAILED(Result) then
         Exit;
     end;
+
   FAudioArtworkSourceName := SourceName;
   Result := S_OK;
 end;
@@ -2547,7 +2489,6 @@ begin
     csPaused,
     csStopping] then
     begin
-
       Result := HRESULT_FROM_WIN32(ERROR_BUSY);
       Exit;
     end;
@@ -2569,7 +2510,6 @@ begin
 
   if (FState in [csStopped, csError]) and FHasLastCastRequest then
     begin
-
       Log(cllInfo,
           'PLAY after cast shutdown or failure; restarting the previous cast from the beginning.');
       Result := ExecuteCastFile(FLastCastDevice,
@@ -2591,7 +2531,6 @@ begin
     ((Trim(FCurrentDevice.Address) <> '') or
     (Trim(FCurrentDevice.HostName) <> '')) then
     begin
-
       Log(cllWarning,
           Format('PLAY found a closed control connection (HRESULT $%.8x); reconnecting to the active receiver.',
                  [DWORD(Result)]));
@@ -2612,7 +2551,6 @@ begin
 
       if SUCCEEDED(RecoveryResult) then
         begin
-
           RecoveryResult := FComponents.Channel.LaunchReceiver();
           Log(cllDebug,
               Format('PLAY recovery: attach receiver HRESULT $%.8x.',
@@ -2621,7 +2559,6 @@ begin
 
       if SUCCEEDED(RecoveryResult) then
         begin
-
           RecoveryResult := FComponents.Channel.SynchronizeMediaStatus(
             MEDIA_STATUS_RECOVERY_TIMEOUT_MS);
           Log(cllDebug,
@@ -2631,7 +2568,6 @@ begin
 
       if SUCCEEDED(RecoveryResult) then
         begin
-
           Result := FComponents.Channel.Play();
           Log(cllInfo,
               Format('PLAY recovery retry completed with HRESULT $%.8x.',
@@ -2653,7 +2589,6 @@ begin
   if SUCCEEDED(Result) and FUsingTranscodedStream and
     Assigned(FComponents.TranscodePipeline) then
     begin
-
       RecoveryResult := FComponents.TranscodePipeline.Resume();
       Log(cllDebug,
           Format('Transcode resume completed with HRESULT $%.8x.',
@@ -2699,7 +2634,6 @@ begin
 
   if FState in [csStopping, csStopped] then
     begin
-
       Result := S_OK;
       Exit;
     end;
@@ -2774,7 +2708,6 @@ begin
 
   if MfCastIsConnectionClosed(ReceiverResult) then
     begin
-
       Log(cllWarning,
           Format('Receiver closed the control connection while stopping; treating HRESULT $%.8x as a completed stop.',
                  [DWORD(ReceiverResult)]));
@@ -2783,13 +2716,11 @@ begin
 
   if SUCCEEDED(ReceiverResult) then
     begin
-
       SetState(csStopped);
       Result := S_OK;
     end
   else
     begin
-
       SetState(csError);
       Result := ReceiverResult;
     end;
@@ -2822,7 +2753,6 @@ begin
 
       if FSeekInProgress then
         begin
-
           Result := HRESULT_FROM_WIN32(ERROR_BUSY);
           Exit;
         end;
@@ -2864,7 +2794,6 @@ begin
 
         if FAILED(Result) then
           begin
-
             Result := FailCastAttempt(Result,
                                       'Seek generated stream',
                                       'The current Chromecast conversion could not be stopped.');
@@ -2877,7 +2806,6 @@ begin
                                                                  EntryPath);
         if FAILED(Result) then
           begin
-
             Result := FailCastAttempt(Result,
                                       'Seek publisher',
                                       'A new Chromecast stream could not be published.');
@@ -2888,7 +2816,6 @@ begin
                                                   Url);
         if FAILED(Result) then
           begin
-
             Result := FailCastAttempt(Result,
                                       'Seek URL',
                                       'The new Chromecast stream URL could not be created.');
@@ -2904,14 +2831,12 @@ begin
 
         if SeekUsesRemux then
           begin
-
             RemuxRestartRequest.StartTime100ns := SeekPosition100ns;
             Result := FComponents.RemuxPipeline.Start(RemuxRestartRequest,
                                                       FComponents.SegmentPublisher);
           end
         else
           begin
-
             RestartRequest.StartTime100ns := SeekPosition100ns;
             Result := FComponents.TranscodePipeline.Start(RestartRequest,
                                                           FComponents.SegmentPublisher,
@@ -2919,7 +2844,6 @@ begin
           end;
         if FAILED(Result) then
           begin
-
             Result := FailCastAttempt(Result,
                                       'Seek generated stream',
                                       'The Chromecast conversion could not restart at the selected position.');
@@ -2940,7 +2864,6 @@ begin
         Result := FComponents.Channel.LoadMedia(ReloadRequest);
         if (Result <> S_OK) then
           begin
-
             OutputDebugString(PChar(Format('MfCast seek: direct LOAD failed hr=%.8x; recreating control channel',
                                            [DWORD(Result)])));
 
@@ -2954,7 +2877,6 @@ begin
 
             if (Result <> S_OK) then
               begin
-
                 Result := RecreateControlChannel();
 
                 if (Result = S_OK) then
@@ -2974,7 +2896,6 @@ begin
                                     'The Chromecast receiver rejected the restarted stream.')
         else
           begin
-
             if Assigned(FComponents.DirectPreviewPlayer) and
               FComponents.DirectPreviewPlayer.IsActive() then
               FComponents.DirectPreviewPlayer.Seek(SeekPosition100ns);
@@ -3016,11 +2937,10 @@ var
 begin
 
   if not MfCastDecodeTrackId(ATrackId,
-    Kind,
-    Source,
-    StreamIndex) or (Kind <> ctkAudio) or (Source <> ctsMediaFoundation) then
+                             Kind,
+                             Source,
+                             StreamIndex) or (Kind <> ctkAudio) or (Source <> ctsMediaFoundation) then
     begin
-
       Result := E_INVALIDARG;
       Exit;
     end;
@@ -3030,7 +2950,6 @@ begin
 
       if FState in [csIdle, csDiscovering, csStopped, csError] then
         begin
-
           FQueuedAudioTrackId := ATrackId;
           FQueuedAudioStreamIndex := StreamIndex;
           FHasQueuedAudioTrack := True;
@@ -3079,14 +2998,12 @@ begin
 
   if not ASubtitle.Enabled then
     begin
-
       Result := DisableSubtitles();
       Exit;
     end;
 
   if not FUsingTranscodedStream then
     begin
-
       Result := HRESULT_FROM_WIN32(ERROR_NOT_SUPPORTED);
       Exit;
     end;
@@ -3130,13 +3047,12 @@ var
 begin
 
   if not MfCastDecodeTrackId(ATrackId,
-    Kind,
-    Source,
-    StreamIndex) or
-    (Kind <> ctkSubtitle) or
-    (not (Source in [ctsMediaFoundation, ctsMatroska])) then
+                             Kind,
+                             Source,
+                             StreamIndex) or
+                             (Kind <> ctkSubtitle) or
+                             (not (Source in [ctsMediaFoundation, ctsMatroska])) then
     begin
-
       Result := E_INVALIDARG;
       Exit;
     end;
@@ -3158,7 +3074,6 @@ begin
 
   if not FUsingTranscodedStream then
     begin
-
       Result := HRESULT_FROM_WIN32(ERROR_NOT_SUPPORTED);
       Exit;
     end;
@@ -3191,7 +3106,6 @@ begin
 
   if not Assigned(FComponents.Channel) then
     begin
-
       Result := E_OUTOFMEMORY;
       Exit;
     end;
@@ -3245,6 +3159,7 @@ begin
 
   Result := FComponents.Channel.SynchronizeMediaStatus(
     CONTROL_RECOVERY_STATUS_TIMEOUT_MS);
+
   if Result = S_FALSE then
     Result := HRESULT_FROM_WIN32(ERROR_TIMEOUT);
 
@@ -3323,28 +3238,27 @@ begin
 
   if (FPreviewVolume < 0.0) then
     FPreviewVolume := 0.0
-  else if (FPreviewVolume > 1.0) then
-    FPreviewVolume := 1.0;
+  else
+    if (FPreviewVolume > 1.0) then
+      FPreviewVolume := 1.0;
 
   Log(cllInfo,
       Format('Volume requested: %.0f%%.',
              [AVolume * 100.0]));
 
-  if FUsingTranscodedStream and
-    Assigned(FComponents.TranscodePipeline) then
+  if FUsingTranscodedStream and Assigned(FComponents.TranscodePipeline) then
     begin
-
       Log(cllDebug,
           'Applying Volume to decoded PCM before AAC encoding.');
       Result := FComponents.TranscodePipeline.SetVolume(AVolume);
     end
-  else if Assigned(FComponents.Channel) then
-    Result := FComponents.Channel.SetVolume(AVolume)
   else
-    Result := E_POINTER;
+    if Assigned(FComponents.Channel) then
+      Result := FComponents.Channel.SetVolume(AVolume)
+    else
+      Result := E_POINTER;
 
-  if Assigned(FComponents.DirectPreviewPlayer) and
-    FComponents.DirectPreviewPlayer.IsActive() then
+  if Assigned(FComponents.DirectPreviewPlayer) and FComponents.DirectPreviewPlayer.IsActive() then
     FComponents.DirectPreviewPlayer.SetVolume(FPreviewVolume);
 
   Log(cllDebug,
@@ -3369,18 +3283,17 @@ begin
   if FUsingTranscodedStream and
     Assigned(FComponents.TranscodePipeline) then
     begin
-
       Log(cllDebug,
           'Applying Mute to decoded PCM before AAC encoding.');
       Result := FComponents.TranscodePipeline.SetMuted(AMuted);
     end
-  else if Assigned(FComponents.Channel) then
-    Result := FComponents.Channel.SetMuted(AMuted)
   else
-    Result := E_POINTER;
+    if Assigned(FComponents.Channel) then
+      Result := FComponents.Channel.SetMuted(AMuted)
+    else
+      Result := E_POINTER;
 
-  if Assigned(FComponents.DirectPreviewPlayer) and
-    FComponents.DirectPreviewPlayer.IsActive() then
+  if Assigned(FComponents.DirectPreviewPlayer) and FComponents.DirectPreviewPlayer.IsActive() then
     FComponents.DirectPreviewPlayer.SetMuted(FPreviewMuted);
 
   Log(cllDebug,
@@ -3413,6 +3326,7 @@ begin
   if (Device.Address <> '') and Assigned(FComponents.Channel) then
   try
     VolumeResult := FComponents.Channel.SetVolume(0.0);
+
     if Succeeded(VolumeResult) then
       Log(cllInfo,
           'Receiver volume 0% requested before disconnect.')
@@ -3420,6 +3334,7 @@ begin
       Log(cllWarning,
           Format('Receiver volume reset failed (HRESULT $%.8x); continuing disconnect.',
                  [DWORD(VolumeResult)]));
+
   except
     on E: Exception do
       Log(cllWarning,
@@ -3437,13 +3352,13 @@ begin
   if (StandbyResult = S_OK) then
     Log(cllInfo,
         Detail)
-  else if (StandbyResult = S_FALSE) then
-    begin
-
-      if (Device.Id <> '') or (Device.ServiceInstance <> '') then
-        Log(cllInfo,
-            'Receiver disconnected. ' + Detail);
-    end
+  else
+    if (StandbyResult = S_FALSE) then
+      begin
+        if (Device.Id <> '') or (Device.ServiceInstance <> '') then
+          Log(cllInfo,
+              'Receiver disconnected. ' + Detail);
+      end
   else
     Log(cllWarning,
         Format('Receiver disconnected, but standby control returned $%.8x: %s',
@@ -3552,7 +3467,6 @@ begin
 
   if FReplacementLoadPending and (FMediaLoadStartTick = 0) then
     begin
-
       Log(cllDebug,
           'Ignoring receiver-close callback while replacing the previous stream.');
       Exit;
@@ -3560,7 +3474,6 @@ begin
 
   if InterlockedCompareExchange(FNetworkRecoveryInProgress, 0, 0) <> 0 then
     begin
-
       Log(cllDebug,
           'Ignoring receiver-close callback while media-network recovery is active.');
       Exit;
@@ -3568,7 +3481,6 @@ begin
 
   if InterlockedCompareExchange(FControlRecoveryInProgress, 0, 0) <> 0 then
     begin
-
       Log(cllDebug,
           'Ignoring duplicate receiver-close callback while control recovery is active.');
       Exit;
@@ -3578,10 +3490,8 @@ begin
     ((Trim(FCurrentDevice.Address) <> '') or
     (Trim(FCurrentDevice.HostName) <> '')) then
     begin
-
       if InterlockedCompareExchange(FControlRecoveryInProgress, 1, 0) = 0 then
         begin
-
           Log(cllWarning,
               'Receiver closed the Cast control channel; reconnecting without stopping the active media stream.');
 
@@ -3625,10 +3535,8 @@ begin
   if AStatus.HasMuted then
     FPreviewMuted := AStatus.Muted;
 
-  if Assigned(FComponents.DirectPreviewPlayer) and
-    FComponents.DirectPreviewPlayer.IsActive() then
+  if Assigned(FComponents.DirectPreviewPlayer) and FComponents.DirectPreviewPlayer.IsActive() then
     begin
-
       if AStatus.HasLevel then
         FComponents.DirectPreviewPlayer.SetVolume(AStatus.Level);
 
@@ -3690,12 +3598,10 @@ begin
     (not FMediaPlaybackStarted) and
     (FMediaLoadStartTick <> 0) then
     begin
-
       StartupElapsedMs := GetTickCount() - FMediaLoadStartTick;
 
       if (StartupElapsedMs < TRANSCODE_STARTUP_IDLE_GRACE_MS) then
         begin
-
           Log(cllWarning,
               Format('Ignoring transient startup/seek IDLE status: mediaSessionId=%d idleReason="%s" elapsed=%d ms.',
                      [AStatus.MediaSessionId,
@@ -3731,57 +3637,54 @@ begin
   if SameText(AStatus.PlayerState,
     'PLAYING') then
     begin
-
       FMediaPlaybackStarted := True;
       FReplacementLoadPending := False;
       SetState(csPlaying);
     end
-  else if SameText(AStatus.PlayerState,
-    'PAUSED') then
-    begin
-
-      FMediaPlaybackStarted := True;
-      FReplacementLoadPending := False;
-      SetState(csPaused);
-    end
-  else if SameText(AStatus.PlayerState,
-    'BUFFERING') or
-    SameText(AStatus.PlayerState,
-             'LOADING') then
-    SetState(csBuffering)
-  else if SameText(AStatus.PlayerState,
-    'IDLE') then
-    begin
-
-      if SameText(AStatus.IdleReason,
-        'ERROR') then
-        begin
-
-          if FMediaPlaybackStarted then
-            begin
-
-              // Android TV reports IDLE/ERROR while shutting its Cast
-              // receiver down, before the control socket itself fails.
-              // Once media has played successfully this is a terminal,
-              // restartable receiver loss rather than a load failure.
-              Log(cllWarning,
-                  'The receiver ended an active media session; stopping the cast and preserving it for Play restart.');
-              CleanupCastAttempt(False);
-              SetState(csStopped);
-            end
-          else
-            FailCastAttempt(E_FAIL,
-                            'Media status',
-                            'The Chromecast receiver stopped playback with an error.',
-                            AStatus.IdleReason);
-        end
+  else
+    if SameText(AStatus.PlayerState,
+                'PAUSED') then
+      begin
+        FMediaPlaybackStarted := True;
+        FReplacementLoadPending := False;
+        SetState(csPaused);
+      end
+    else
+      if SameText(AStatus.PlayerState,
+                  'BUFFERING') or SameText(AStatus.PlayerState,
+                  'LOADING') then
+        SetState(csBuffering)
       else
-        begin
+        if SameText(AStatus.PlayerState,
+                    'IDLE') then
+          begin
+            if SameText(AStatus.IdleReason,
+                        'ERROR') then
+              begin
+                if FMediaPlaybackStarted then
+                  begin
 
-          CleanupCastAttempt();
-          SetState(csStopped);
-        end;
-    end;
+                    // Android TV reports IDLE/ERROR while shutting its Cast
+                    // receiver down, before the control socket itself fails.
+                    // Once media has played successfully this is a terminal,
+                    // restartable receiver loss rather than a load failure.
+                    Log(cllWarning,
+                        'The receiver ended an active media session; stopping the cast and preserving it for Play restart.');
+                    CleanupCastAttempt(False);
+                    SetState(csStopped);
+                  end
+                else
+                  FailCastAttempt(E_FAIL,
+                                  'Media status',
+                                  'The Chromecast receiver stopped playback with an error.',
+                                  AStatus.IdleReason);
+              end
+            else
+              begin
+                CleanupCastAttempt();
+                SetState(csStopped);
+              end;
+          end;
 end;
 
 
@@ -3810,7 +3713,6 @@ begin
     SameText(AError.Stage,
              'Media network') then
     begin
-
       Log(cllDebug,
           Format('Ignoring media-network error while replacing the previous stream: HRESULT $%.8x.',
                  [DWORD(AError.HResult)]));
@@ -3826,12 +3728,12 @@ begin
         1,
         0) = 0) then
         begin
-
           RecoveryPosition100ns := CurrentFilePosition100ns();
 
           Log(cllWarning,
               Format('Chromecast interrupted the generated media download; restarting at %.3f seconds.',
                      [RecoveryPosition100ns / 10000000.0]));
+
           try
             RecoveryThread := TMfCastNetworkRecoveryThread.Create(Self,
                                                                   RecoveryPosition100ns);
@@ -3936,7 +3838,6 @@ begin
 
   if MfCastIsHttpSource(ASourceName) then
     begin
-
       ALoadRequest.ContentId := Trim(ASourceName);
       ALoadRequest.ContentType := FCurrentMedia.ContentType;
       ALoadRequest.StreamType := cstBuffered;
@@ -3945,7 +3846,6 @@ begin
 
       if (ASubtitleMode = csmExternalTextTrack) then
         begin
-
           Result := E_NOTIMPL;
           Exit;
         end;
@@ -3956,7 +3856,6 @@ begin
 
   if not Assigned(FComponents.HttpServer) then
     begin
-
       Result := E_POINTER;
       Exit;
     end;
@@ -3970,7 +3869,6 @@ begin
 
   if (FCurrentSubtitlePublishedPath <> '') then
     begin
-
       FComponents.HttpServer.Unpublish(FCurrentSubtitlePublishedPath);
       FCurrentSubtitlePublishedPath := '';
     end;
@@ -3988,7 +3886,6 @@ begin
                                             Url);
   if FAILED(Result) then
     begin
-
       FComponents.HttpServer.Unpublish(PublishedPath);
       Exit;
     end;
@@ -4003,10 +3900,8 @@ begin
 
   if (ASubtitleMode = csmExternalTextTrack) then
     begin
-
       if (not ASubtitle.Enabled) or (Length(ASubtitle.Data) = 0) then
         begin
-
           Result := E_INVALIDARG;
           Exit;
         end;
@@ -4035,7 +3930,6 @@ begin
 
       if FAILED(Result) then
         begin
-
           FComponents.HttpServer.Unpublish(SubtitlePath);
           Exit;
         end;
@@ -4062,6 +3956,7 @@ begin
       // Some Android Cast receivers retain a text track object across media
       // sessions when its ID is reused. Give each LOAD a fresh track identity.
       SubtitleTrackId := Int64(GetTickCount());
+
       if SubtitleTrackId = 0 then
         SubtitleTrackId := 1;
 
@@ -4103,7 +3998,6 @@ begin
     (not Assigned(FComponents.SegmentPublisher)) or
     (not Assigned(FComponents.HttpServer)) then
     begin
-
       Result := E_POINTER;
       Exit;
     end;
@@ -4112,19 +4006,20 @@ begin
   Request.SourceName := ASourceName;
   Request.Title := FCurrentMedia.Title;
   Request.SubtitleMode := ASubtitleMode;
+
   if FHasQueuedAudioTrack then
     begin
-
       Request.AudioTrackId := FQueuedAudioTrackId;
       Request.AudioStreamIndex := FQueuedAudioStreamIndex;
       Request.HasAudioStreamIndex := True;
       FHasQueuedAudioTrack := False;
     end;
+
   if (not FCurrentMedia.HasVideo) and
     (FAudioArtworkSourceName <> '') then
     begin
-
       Request.ArtworkSourceName := FAudioArtworkSourceName;
+
       // A normal cadence lets the H.264 encoder and receiver establish their
       // startup buffer promptly. The pixels remain identical for every frame.
       Request.ArtworkFrameRate := 25;
@@ -4169,7 +4064,6 @@ begin
                                             Url);
   if FAILED(Result) then
     begin
-
       FComponents.SegmentPublisher.AbortPresentation(Result);
       Exit;
     end;
@@ -4186,6 +4080,7 @@ begin
     ALoadRequest.ContentType := 'audio/aac'
   else
     ALoadRequest.ContentType := 'video/mp4';
+
   // SegmentPublisher exposes an incomplete fragmented-MP4 resource over a
   // chunked HTTP response. Advertise the same LIVE contract used by
   // CastLiveFragmentedMp4; BUFFERED describes a finite, range-addressable
@@ -4213,7 +4108,6 @@ begin
     (not Assigned(FComponents.SegmentPublisher)) or
     (not Assigned(FComponents.HttpServer)) then
     begin
-
       Result := E_POINTER;
       Exit;
     end;
@@ -4232,7 +4126,6 @@ begin
                                             Url);
   if FAILED(Result) then
     begin
-
       FComponents.SegmentPublisher.AbortPresentation(Result);
       Exit;
     end;

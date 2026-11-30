@@ -135,15 +135,19 @@ type
     function NextRequestId(): Cardinal;
     function IsMediaStatusRequest(const ARequestId: Int64): Boolean;
     function SendLaunchReceiverRequest(): HRESULT;
+
     function SendJson(const ADestinationId: string;
                       const ANamespace: string;
                       const AJsonPayload: string): HRESULT;
+
     function SendConnect(const ADestinationId: string): HRESULT;
     function ProcessIncomingMessage(const AData: TBytes): HRESULT;
     function ProcessReceiverMessage(const AJsonPayload: string): HRESULT;
     function ProcessMediaMessage(const AJsonPayload: string): HRESULT;
+
     function ReadExact(ABuffer: Pointer;
                        const ASize: Cardinal): HRESULT;
+
     function ReadFrame(out AMessage: TBytes): HRESULT;
     function WaitForReceiverReady(const ATimeoutMs: Cardinal): HRESULT;
     function WaitForMediaStatus(const ATimeoutMs: Cardinal): HRESULT;
