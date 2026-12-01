@@ -77,6 +77,7 @@ type
     Available: Boolean;
     CanSet: Boolean;
     Level: Integer;
+    ErrorCode: HRESULT;
   end;
 
   IPlaylistVolumeConnection = interface
@@ -107,6 +108,8 @@ type
     FGeneration: Cardinal;
     FCommandSerial: Cardinal;
     FPending: Boolean;
+    FConfirmPending: Boolean;
+    FLastChange: Cardinal;
     FLevel: Integer;
     FState: TPlaylistReceiverVolumeState;
 
@@ -225,9 +228,9 @@ begin
   // Never join the running media application while observing device volume.
   Protocol.ReceiverApplicationId := 'mfplaylist-volume-only';
   Protocol.SenderId := 'mfplaylist-volume-' + IntToStr(GetCurrentProcessId());
-  Protocol.ConnectTimeoutMs := 1000;
-  Protocol.ReadTimeoutMs := 250;
-  Protocol.WriteTimeoutMs := 500;
+  Protocol.ConnectTimeoutMs := 1500;
+  Protocol.ReadTimeoutMs := 1000;
+  Protocol.WriteTimeoutMs := 1000;
   FChannel := TMfCastChannel.Create(TMfCastTcpTransport.Create());
   Result := FChannel.Configure(Protocol);
   if Failed(Result) then
@@ -250,7 +253,7 @@ begin
   ACanSet := False;
   if not Assigned(FChannel) then
     Exit(E_UNEXPECTED);
-  Result := FChannel.SynchronizeReceiverVolume(1500);
+  Result := FChannel.SynchronizeReceiverVolume(3000);
   if Result <> S_OK then
     Exit;
   Result := FChannel.GetReceiverVolume(Status);
@@ -441,9 +444,11 @@ begin
     FSettings := ASettings;
     Inc(FGeneration);
     FPending := False;
+    FConfirmPending := False;
     FState.Available := False;
     FState.CanSet := False;
     FState.Level := 0;
+    FState.ErrorCode := S_FALSE;
   finally
     FLock.Release();
   end;
@@ -477,6 +482,8 @@ begin
         FLevel := ALevel;
         FState.Level := ALevel;
         FPending := True;
+        FConfirmPending := True;
+        FLastChange := GetTickCount();
         Inc(FCommandSerial);
       end;
   finally
@@ -495,7 +502,7 @@ var
   Connected, Pending, CanSet: Boolean;
   Level, Requested: Integer;
   Hr: HRESULT;
-  WaitMs: Cardinal;
+  WaitMs, Elapsed: Cardinal;
 
 begin
 
@@ -505,6 +512,7 @@ begin
     while not Terminated do
       begin
 
+        WaitMs := 0;
         FLock.Acquire();
         try
           Settings := FSettings;
@@ -512,10 +520,25 @@ begin
           Command := FCommandSerial;
           Pending := FPending;
           Requested := FLevel;
-          FPending := False;
+          if Pending then
+            begin
+
+              // Like RDJPro, coalesce rapid trackbar changes before sending.
+              Elapsed := GetTickCount() - FLastChange;
+              if Elapsed < 150 then
+                WaitMs := 150 - Elapsed
+              else
+                FPending := False;
+            end;
         finally
           FLock.Release();
         end;
+        if WaitMs > 0 then
+          begin
+
+            FWake.WaitFor(WaitMs);
+            Continue;
+          end;
         WaitMs := 1000;
         Hr := E_UNEXPECTED;
         Level := 0;
@@ -559,13 +582,13 @@ begin
 
                   Connection.Disconnect();
                   Connected := False;
-                  WaitMs := 5000;
+                  WaitMs := 1000;
                 end;
             end;
         except
           Hr := E_FAIL;
           Connected := False;
-          WaitMs := 5000;
+          WaitMs := 1000;
           if Assigned(Connection) then
             Connection.Disconnect();
         end;
@@ -574,9 +597,18 @@ begin
           if (FGeneration = Generation) and (FCommandSerial = Command) then
             begin
 
+              FState.ErrorCode := Hr;
               FState.Available := (Hr = S_OK) and (Level >= 0) and (Level <= 100);
               FState.CanSet := FState.Available and CanSet;
-              FState.Level := Level;
+              // A successful write can be followed by an older status reply.
+              // Keep the requested position until confirmed, with a bounded
+              // grace period if the receiver rejects or rounds the request.
+              if FConfirmPending and
+                ((Hr <> S_OK) or not CanSet or (Abs(Level - FLevel) <= 1) or
+                (GetTickCount() - FLastChange >= 3000)) then
+                FConfirmPending := False;
+              if not FConfirmPending then
+                FState.Level := Level;
             end;
         finally
           FLock.Release();

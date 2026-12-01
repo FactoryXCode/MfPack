@@ -109,7 +109,6 @@ object MfPlaylistForm: TMfPlaylistForm
     Color = clWindow
     ParentBackground = False
     TabOrder = 1
-    ExplicitTop = 409
     DesignSize = (
       1120
       173)
@@ -477,6 +476,8 @@ object MfPlaylistForm: TMfPlaylistForm
       Height = 327
       Align = alClient
       BevelOuter = bvNone
+      Color = clWindow
+      ParentBackground = False
       TabOrder = 1
       object lblPreview: TLabel
         Left = 0
@@ -504,28 +505,30 @@ object MfPlaylistForm: TMfPlaylistForm
         TabOrder = 0
       end
       object pnlArtwork: TPanel
-        Left = 0
-        Top = 23
-        Width = 693
-        Height = 304
+        AlignWithMargins = True
+        Left = 3
+        Top = 26
+        Width = 687
+        Height = 298
         Align = alClient
+        AutoSize = True
         BevelOuter = bvNone
         Color = clBlack
         ParentBackground = False
+        ShowCaption = False
         TabOrder = 1
         Visible = False
         object imgArtwork: TImage
           Left = 0
           Top = 0
-          Width = 693
-          Height = 304
+          Width = 687
+          Height = 298
           Align = alClient
           Center = True
           Proportional = True
           Stretch = True
-          ExplicitLeft = 82
-          ExplicitWidth = 646
-          ExplicitHeight = 264
+          ExplicitLeft = 6
+          ExplicitTop = 5
         end
       end
     end

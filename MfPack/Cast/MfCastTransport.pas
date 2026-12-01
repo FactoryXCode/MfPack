@@ -1030,7 +1030,19 @@ begin
 
   Result := DoTlsHandshake(AHost);
   if FAILED(Result) then
-    Disconnect();
+    begin
+      if Assigned(FLogger) then
+        FLogger.Log(cllWarning,
+                    'Transport',
+                    Format('TCP connected to %s:%d, but the TLS handshake failed (HRESULT $%.8x). A connection reset does not establish that the receiver is in standby.',
+                           [AHost, APort, DWORD(Result)]));
+      Disconnect();
+    end
+  else if Assigned(FLogger) then
+    FLogger.Log(cllDebug,
+                'Transport',
+                Format('TCP and TLS connected to %s:%d.',
+                       [AHost, APort]));
 end;
 
 

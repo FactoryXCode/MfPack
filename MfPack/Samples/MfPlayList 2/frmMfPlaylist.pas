@@ -221,6 +221,8 @@ type
     FInjectedVolumeConnection: IPlaylistVolumeConnection;
     FReceiverVolume: TPlaylistReceiverVolume;
     FUpdatingReceiverVolume: Boolean;
+    FReceiverVolumeAvailable: Boolean;
+    FReceiverVolumeError: HRESULT;
     FOutputSettings: TPlaylistOutputSettings;
     FLogEnabled: Boolean;
     FSettingsError: string;
@@ -965,10 +967,10 @@ begin
 
   if Assigned(FPlayer) then
     begin
-
       FPlayer.OnLog := nil;
       FPlayer.ClosePlaylist();
     end;
+
   // Release posted event interfaces before either owner calls MFShutdown.
   DrainEvents();
   FreeAndNil(FPlayer);
@@ -982,7 +984,6 @@ begin
 
   if Assigned(FListWindowProc) then
     begin
-
       if lstPlaylist.HandleAllocated then
         DragAcceptFiles(lstPlaylist.Handle,
                         False);
@@ -2344,6 +2345,9 @@ begin
 
   if FClosing or not Assigned(FReceiverVolume) then
     Exit;
+  // Polling must never reposition the thumb while the user is dragging it.
+  if trkReceiverVolume.HandleAllocated and (GetCapture() = trkReceiverVolume.Handle) then
+    Exit;
   State := FReceiverVolume.Snapshot();
   case FOutputSettings.Kind of
     pokCast: Caption := 'Chromecast volume';
@@ -2351,6 +2355,18 @@ begin
     else
       Caption := 'Receiver volume';
   end;
+  if FOutputSettings.Kind <> pokNone then
+    begin
+
+      if State.Available and not FReceiverVolumeAvailable then
+        Log(Format('%s initialized: %d%%',
+                   [Caption, State.Level]))
+      else if Failed(State.ErrorCode) and (State.ErrorCode <> FReceiverVolumeError) then
+        Log(Format('%s read failed ($%.8x); retrying independently of playback.',
+                   [Caption, DWORD(State.ErrorCode)]));
+    end;
+  FReceiverVolumeAvailable := State.Available;
+  FReceiverVolumeError := State.ErrorCode;
   FUpdatingReceiverVolume := True;
   try
     trkReceiverVolume.Enabled := State.Available and State.CanSet and (FOutputSettings.Kind <> pokNone);
@@ -2360,12 +2376,17 @@ begin
         trkReceiverVolume.Position := State.Level;
         lblReceiverVolume.Caption := Format('%s: %d%%',
                                             [Caption, State.Level]);
+        if (FOutputSettings.Kind = pokCast) and not State.CanSet then
+          lblReceiverVolume.Caption := lblReceiverVolume.Caption + ' (fixed)';
       end
     else
       begin
 
         trkReceiverVolume.Position := 0;
-        lblReceiverVolume.Caption := Caption + ': --';
+        if FOutputSettings.Kind = pokNone then
+          lblReceiverVolume.Caption := Caption + ': --'
+        else
+          lblReceiverVolume.Caption := Caption + ': waiting for receiver...';
       end;
   finally
     FUpdatingReceiverVolume := False;

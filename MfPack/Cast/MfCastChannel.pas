@@ -1527,6 +1527,7 @@ end;
 function TMfCastChannel.SynchronizeReceiverVolume(const ATimeoutMs: Cardinal): HRESULT;
 var
   Started: DWORD;
+  RequestId: Cardinal;
   Data: TBytes;
   Status: TMfCastReceiverVolumeStatus;
 
@@ -1536,7 +1537,10 @@ begin
   // Keep all transport reads on the calling thread during this transaction.
   StopWorker(False);
   ClearReceiverVolume();
-  Result := RequestReceiverStatus();
+  RequestId := NextRequestId();
+  Result := SendJson(FSettings.ReceiverId,
+                     FSettings.NamespaceReceiver,
+                     '{"type":"GET_STATUS","requestId":' + IntToStr(RequestId) + '}');
   if FAILED(Result) then
     Exit;
   Started := GetTickCount();
@@ -1550,7 +1554,21 @@ begin
         Result := ProcessIncomingMessage(Data);
         if FAILED(Result) then
           Exit;
-        if (GetReceiverVolume(Status) = S_OK) and Status.HasLevel then
+        // SET_VOLUME may echo the old level before an asynchronous update.
+        // Consume queued and unsolicited messages, but only finish when this
+        // GET_STATUS reply arrives; otherwise repeated reads fall behind.
+        if SameText(FLastNamespace, FSettings.NamespaceReceiver) and
+          SameText(MfCastExtractJsonString(FLastPayload,
+                                           'type'),
+                   'RECEIVER_STATUS') and
+          (MfCastExtractJsonInt64(FLastPayload,
+                                  'requestId',
+                                  -1) = RequestId) and
+          (MfCastExtractJsonSingle(MfCastExtractJsonObject(FLastPayload,
+                                                           'volume'),
+                                   'level',
+                                   -1.0) >= 0.0) and
+          (GetReceiverVolume(Status) = S_OK) and Status.HasLevel then
           Exit(S_OK);
       end;
   until GetTickCount() - Started >= ATimeoutMs;

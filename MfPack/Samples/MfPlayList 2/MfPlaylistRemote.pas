@@ -146,6 +146,7 @@ type
 
 
   TPlaylistRemote = class
+
   private
     FSettings: TPlaylistOutputSettings;
     FCastWorker: TPlaylistCastWorker;
@@ -287,6 +288,7 @@ begin
 
   if Assigned(FCast) then
     begin
+
       FCast.OnError := nil;
       FCast.OnLog := nil;
       FCast.OnMediaStatus := nil;
@@ -406,21 +408,19 @@ begin
 
   if State = 'PLAYING' then
     Text := 'Playing'
+  else if (State = 'PAUSED') then
+    Text := 'Paused'
+  else if (State = 'BUFFERING') or (State = 'LOADING') then
+    Text := 'Buffering'
+  else if (State = 'IDLE') then
+    begin
+
+      Text := 'Idle';
+      if (AStatus.IdleReason <> '') then
+        Text := Text + ' (' + AStatus.IdleReason + ')';
+    end
   else
-    if (State = 'PAUSED') then
-      Text := 'Paused'
-    else
-      if (State = 'BUFFERING') or (State = 'LOADING') then
-        Text := 'Buffering'
-      else
-        if (State = 'IDLE') then
-          begin
-            Text := 'Idle';
-            if (AStatus.IdleReason <> '') then
-              Text := Text + ' (' + AStatus.IdleReason + ')';
-          end
-        else
-          Text := State;
+    Text := State;
 
   FErrorLock.Acquire();
 
@@ -447,6 +447,7 @@ begin
 
   if ANewState in [csConnecting, csStopped] then
     begin
+
       FErrorLock.Acquire();
 
       try
@@ -703,6 +704,7 @@ var
 
     if (RetryCount >= 2) then
       begin
+
         Complete(Request.Serial,
                  Hr);
         Exit;
@@ -722,6 +724,7 @@ var
     Status: HRESULT;
 
   begin
+
     HavePrevious := False;
     ConnectedHost := '';
     ConnectedPort := 0;
@@ -755,6 +758,7 @@ begin
   try
     while not Terminated do
       begin
+
         FWake.WaitFor(250);
 
         if not Current(Request) then
@@ -762,6 +766,7 @@ begin
 
         if (Request.Serial <> RetrySerial) then
           begin
+
             RetrySerial := Request.Serial;
             RetryCount := 0;
             RetryAt := 0;
@@ -769,8 +774,10 @@ begin
 
         if Assigned(FSession) then
           begin
+
             for I := 1 to 128 do
               begin
+
                 Error := FSession.TakeWarning();
 
                 if (Error = '') then
@@ -782,6 +789,7 @@ begin
 
             if (Error <> '') and Request.Active then
               begin
+
                 Message(Error);
                 HavePrevious := False;
                 ConnectedHost := '';
@@ -807,6 +815,7 @@ begin
         try
           if not Request.Active then
             begin
+
               StopAndForgetSession();
               Continue;
             end;
@@ -816,6 +825,7 @@ begin
                                             ConnectCancelled);
           if HavePrevious and not FSession.HasMediaSession() then
             begin
+
               HavePrevious := False;
               ConnectedHost := '';
               ConnectedPort := 0;
@@ -823,10 +833,12 @@ begin
 
           if (ConnectedHost <> Request.Settings.CastHost) or (ConnectedPort <> Request.Settings.CastPort) then
             begin
+
               Message('Cast: connecting to ' + Request.Settings.CastHost);
               Hr := FSession.Connect(Request.Settings);
               if Failed(Hr) then
                 begin
+
                   if (Hr <> E_ABORT) or not ConnectCancelled() then
                     Message(Format('Cast connection failed ($%.8x).',
                                    [DWORD(Hr)]));
@@ -846,6 +858,7 @@ begin
 
           if (Latest.Serial <> Request.Serial) then
             begin
+
               FWake.SetEvent();
               Continue;
             end;
@@ -857,23 +870,23 @@ begin
 
           if (Request.State = plsReady) or not HavePrevious or (Previous.Track <> Request.Track) or (Previous.Source <> Request.Source) then
             begin
+
               Hr := FSession.Load(Request.Source,
                                   Request.Artwork,
                                   Position);
               if Succeeded(Hr) and (Request.State = plsPaused) then
                 Hr := FSession.Pause();
             end
+          else if (Previous.SeekSerial <> Request.SeekSerial) then
+            Hr := FSession.Seek(Position)
+          else if (Request.State = plsPaused) then
+            Hr := FSession.Pause()
           else
-            if (Previous.SeekSerial <> Request.SeekSerial) then
-              Hr := FSession.Seek(Position)
-            else
-              if (Request.State = plsPaused) then
-                Hr := FSession.Pause()
-            else
-              Hr := FSession.Play();
+            Hr := FSession.Play();
 
           if Failed(Hr) then
             begin
+
               Message(Format('Cast playback failed ($%.8x).',
                              [DWORD(Hr)]));
               StopAndForgetSession();
@@ -883,10 +896,12 @@ begin
 
           if not Current(Latest) or not Latest.Active then
             begin
+
               StopAndForgetSession();
             end
           else
             begin
+
               Complete(Request.Serial,
                        S_OK);
               Previous := Request;
@@ -1005,13 +1020,13 @@ begin
   case FSettings.Kind of
     pokNone: FStatus := 'Local playback';
     pokCast: if Trim(FSettings.CastHost) = '' then
-               FStatus := 'Configure a Cast receiver'
-             else
-               FStatus := 'Cast ready; local playback stays active';
+        FStatus := 'Configure a Cast receiver'
+      else
+        FStatus := 'Cast ready; local playback stays active';
     pokHeos: if (Trim(FSettings.HeosHost) = '') or (FSettings.HeosPlayerId = 0) then
-               FStatus := 'Configure a HEOS player'
-             else
-               FStatus := 'HEOS ready; local playback stays active';
+        FStatus := 'Configure a HEOS player'
+      else
+        FStatus := 'HEOS ready; local playback stays active';
   end;
 end;
 
@@ -1045,6 +1060,7 @@ begin
     QueueMessage('HEOS: ' + FHeosOutput.ErrorText())
   else
     begin
+
       FHeosStartPending := True;
       QueueMessage('HEOS: preparing audio stream');
     end;
@@ -1061,6 +1077,7 @@ begin
 
   if not AMessage.Success then
     begin
+
       if AMessage.LocalError <> '' then
         QueueMessage('HEOS: ' + AMessage.LocalError)
       else
@@ -1069,9 +1086,8 @@ begin
       if AMessage.Command = 'browse/play_stream' then
         StopHeos(False);
     end
-  else
-    if AMessage.Command = 'browse/play_stream' then
-      QueueMessage('HEOS: streaming playlist audio');
+  else if AMessage.Command = 'browse/play_stream' then
+    QueueMessage('HEOS: streaming playlist audio');
 end;
 
 
@@ -1173,6 +1189,7 @@ begin
 
   if Seeked then
     begin
+
       FPendingSeek := False;
       Inc(FSeekSerial);
     end;
@@ -1184,6 +1201,7 @@ begin
 
   if FSettings.Kind = pokCast then
     begin
+
       Inc(FSerial);
       Request.Serial := FSerial;
       Request.Settings := FSettings;
@@ -1197,35 +1215,30 @@ begin
       Request.SeekSerial := FSeekSerial;
       FCastWorker.Submit(Request);
     end
-  else
-    if FSettings.Kind = pokHeos then
-      begin
+  else if FSettings.Kind = pokHeos then
+    begin
 
-        if AState in [plsReady, plsPlaying] then
-          begin
+      if AState in [plsReady, plsPlaying] then
+        begin
 
-            FHeosDrainAt := 0;
-            if Seeked then
-              StopHeos(True);
+          FHeosDrainAt := 0;
+          if Seeked then
+            StopHeos(True);
 
-            if not FHeosOutput.Active() then
-              StartHeos()
-            else
-              if FHeosIssued and (FLastState = plsPaused) then
-                FHeosClient.Enqueue(THeosCommands.SetPlayState(FSettings.HeosPlayerId,
-                                                               hpsPlay));
-          end
-        else
-          if (AState = plsPaused) and FHeosIssued then
+          if not FHeosOutput.Active() then
+            StartHeos()
+          else if FHeosIssued and (FLastState = plsPaused) then
             FHeosClient.Enqueue(THeosCommands.SetPlayState(FSettings.HeosPlayerId,
-                                                           hpsPause))
-          else
-            if (AState = plsEnded) and FHeosOutput.Active() then
-              FHeosDrainAt := GetTickCount64() + 2000
-            else
-              if AState in [plsEmpty, plsStopped, plsError] then
-                StopHeos(True);
-      end;
+                                                           hpsPlay));
+        end
+      else if (AState = plsPaused) and FHeosIssued then
+        FHeosClient.Enqueue(THeosCommands.SetPlayState(FSettings.HeosPlayerId,
+                                                       hpsPause))
+      else if (AState = plsEnded) and FHeosOutput.Active() then
+        FHeosDrainAt := GetTickCount64() + 2000
+      else if AState in [plsEmpty, plsStopped, plsError] then
+        StopHeos(True);
+    end;
 
   FLastState := AState;
   FLastTrack := ATrack;
@@ -1254,14 +1267,17 @@ begin
 
     if (FSettings.Kind = pokHeos) and FHeosOutput.Active() then
       begin
+
         Error := FHeosOutput.ErrorText();
         if Error <> '' then
           begin
+
             QueueMessage('HEOS: ' + Error);
             StopHeos(True);
           end
         else if FHeosStartPending and FHeosOutput.Ready() then
           begin
+
             FHeosStartPending := False;
             FHeosIssued := True;
             FHeosClient.Enqueue(THeosCommands.PlayUrl(FSettings.HeosPlayerId,

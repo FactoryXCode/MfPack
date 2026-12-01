@@ -1307,7 +1307,7 @@ begin
         begin
 
           Log(cllInfo,
-              Format('Receiver is unreachable; sending Wake-on-LAN to %s (%s) via %s.',
+              Format('Cast connection failed; sending Wake-on-LAN as a recovery attempt to %s (%s) via %s.',
                      [WakeTarget.Address, WakeTarget.MacAddress, WakeTarget.LocalAddress]));
 
           WakeResult := MfCastSendWakeOnLan(WakeTarget);
@@ -1353,11 +1353,11 @@ begin
 
       if RecoveryWindow then
         Log(cllWarning,
-            Format('Receiver is not ready (HRESULT $%.8x); waiting %d ms before retry %d (%d ms elapsed in the %d ms recovery window).',
+            Format('Cast connection attempt failed (HRESULT $%.8x); waiting %d ms before retry %d (%d ms elapsed in the %d ms recovery window).',
                    [DWORD(Result), DelayMs, RetryIndex, Int64(ElapsedMs), MFCAST_CONNECT_RECOVERY_WINDOW_MS]))
       else
         Log(cllWarning,
-            Format('Receiver is not ready (HRESULT $%.8x); waiting %d ms before connection retry %d of %d.',
+            Format('Cast connection attempt failed (HRESULT $%.8x); waiting %d ms before connection retry %d of %d.',
                    [DWORD(Result), DelayMs, RetryIndex, RetryCount]));
 
       Sleep(DelayMs);
@@ -1380,7 +1380,7 @@ begin
 
   if RecoveryWindow and MfCastIsConnectRetryable(Result) then
     Log(cllWarning,
-        Format('The Cast control service did not become ready within the recovery window (%d ms; HRESULT $%.8x).',
+        Format('The Cast control connection could not be established within the recovery window (%d ms; HRESULT $%.8x).',
                [Int64(GetTickCount64() - RecoveryTick), DWORD(Result)]));
 
   if (Result = S_OK) and (RetryIndex > 0) then
@@ -1401,7 +1401,7 @@ begin
         end;
       Result := FailCastAttempt(Result,
                                 'Connect',
-                                'The Chromecast device could not be reached.');
+                                'The Chromecast control connection could not be established.');
       Exit;
     end;
 
