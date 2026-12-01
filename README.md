@@ -204,7 +204,9 @@ There are 4 samples in 4 project degrees.
 ![RL](MfPack/Pic/RL.svg)   
   
   
-## MfPlaylist Sample  
+## MfPlaylist Samples  
+
+**MfPlayList**  
   
 This is a VCL implementation of Microsoft's [How to Create a Playlist](https://learn.microsoft.com/en-us/windows/win32/medfound/how-to-create-a-playlist).  
 
@@ -222,6 +224,19 @@ This is a VCL implementation of Microsoft's [How to Create a Playlist](https://l
 | 8. Shut down | `ClosePlaylist`: shut down the sequencer's media source, close and await the session's close notification, then shut down the session |
 
 ![](MfPack/Pic/MfPlaylist_s.png)
+  
+**MfPlayList**  
+
+This is the extended MfPlayList sample, that supports:
+- Drag & Drop.
+- Chromecast.
+- HEOS.
+- Save and load playlist files (.m3u8).
+- Playlists in playlist files.
+- Artwork for audio.
+- Dedicated volume control for local, Cast or HEOS.
+  
+![](MfPack/Pic/MfPlaylist2_s.png)  
   
 ![RL](MfPack/Pic/RL.svg)   
     
