@@ -21,7 +21,7 @@
   
 - MfPack Cast V2.2 API.
 - MfPack FxServe V1.1 API.
-- MfPack HEOS-CLI API.
+- MfPack [HEOS-CLI API](https://github.com/FactoryXCode/MfPack-HEOS-CLI).
 - Media Foundation, WASAPI, XAudio2 and streaming samples.
   
   
