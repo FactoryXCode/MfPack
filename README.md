@@ -225,7 +225,7 @@ This is a VCL implementation of Microsoft's [How to Create a Playlist](https://l
 
 ![](MfPack/Pic/MfPlaylist_s.png)
   
-**MfPlayList**  
+**MfPlayList 2**  
 
 This is the extended MfPlayList sample, that supports:
 - Drag & Drop.
