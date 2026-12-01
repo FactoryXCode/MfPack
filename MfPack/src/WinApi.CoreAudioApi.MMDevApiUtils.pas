@@ -713,16 +713,21 @@ var
   DeviceIndex: UINT;
   DeviceCount: UINT;
   Status: MMRESULT;
+
 begin
+
   pWaveOutId := High(UINT);
   EndpointId := nil;
-  Buffer := nil;
+
   Result := GetDefaultEndPointAudioDevice(Device,role,eRender);
+
   if FAILED(Result) then
     Exit;
   Result := Device.GetId(EndpointId);
+
   if FAILED(Result) then
     Exit;
+
   try
     DeviceCount := waveOutGetNumDevs;
     if DeviceCount = 0 then
@@ -732,27 +737,33 @@ begin
       Bytes := 0;
       Status := waveOutMessage(HWAVEOUT(NativeUInt(DeviceIndex)),DRV_QUERYFUNCTIONINSTANCEIDSIZE,
                                DWORD_PTR(@Bytes),0);
+
       if (Status <> MMSYSERR_NOERROR) or (Bytes < SizeOf(WideChar)) or
          (Bytes > 65536) or ((Bytes mod SizeOf(WideChar)) <> 0) then
         Continue;
       Buffer := CoTaskMemAlloc(Bytes);
+
       if Buffer = nil then
         Exit(E_OUTOFMEMORY);
+
       try
         FillChar(Buffer^,Bytes,0);
         Status := waveOutMessage(HWAVEOUT(NativeUInt(DeviceIndex)),DRV_QUERYFUNCTIONINSTANCEID,
                                  DWORD_PTR(Buffer),Bytes);
         if Status <> MMSYSERR_NOERROR then
           Continue;
+
         Buffer[(Bytes div SizeOf(WideChar))-1] := #0;
+
         if lstrcmpiW(Buffer,EndpointId) = 0 then
         begin
           pWaveOutId := DeviceIndex;
           Exit(S_OK);
         end;
+
       finally
         CoTaskMemFree(Buffer);
-        Buffer := nil;
+
       end;
     end;
     Result := E_UNEXPECTED;

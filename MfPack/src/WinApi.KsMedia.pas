@@ -4987,6 +4987,10 @@ type
     Value        : longint;     // Value to set or get
     Flags        : ULONG;       // KSPROPERTY_VIDEOPROCAMP_FLAGS_*
     Capabilities : ULONG;       // KSPROPERTY_VIDEOPROCAMP_FLAGS_*
+    {$IFDEF WIN32}
+    // Native KS camera payloads retain their 8-byte tail alignment.
+    _NativePadding: ULONG;
+    {$ENDIF}
   end;
   {$EXTERNALSYM KSPROPERTY_VIDEOPROCAMP_S}
 
@@ -5479,6 +5483,10 @@ type
     Value        : LONG;       // value to get or set
     Flags        : ULONG;      // KSPROPERTY_CAMERACONTROL_FLAGS_*
     Capabilities : ULONG;      // KSPROPERTY_CAMERACONTROL_FLAGS_*
+    {$IFDEF WIN32}
+    // Native KS camera payloads retain their 8-byte tail alignment.
+    _NativePadding: ULONG;
+    {$ENDIF}
   end;
   {$EXTERNALSYM KSPROPERTY_CAMERACONTROL_S}
 

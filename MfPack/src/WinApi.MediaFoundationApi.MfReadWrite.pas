@@ -1,6 +1,6 @@
-// FactoryX
+﻿// FactoryX
 //
-// Copyright: � FactoryX. All rights reserved.
+// Copyright: © FactoryX. All rights reserved.
 //
 // Project: MfPack - MediaFoundation
 // Project location: https://sourceforge.net/projects/MFPack
@@ -124,6 +124,8 @@ const
   {$EXTERNALSYM MF_SOURCE_READER_ENABLE_TRANSCODE_ONLY_TRANSFORMS}
   MF_SOURCE_READER_D3D11_BIND_FLAGS                     : TGUID = '{33f3197b-f73a-4e14-8d85-0e4c4368788d}';
   {$EXTERNALSYM MF_SOURCE_READER_D3D11_BIND_FLAGS}
+  MF_SOURCE_READER_PASSTHROUGH_MODE                    : TGUID = '{043ff126-fe2c-4708-a09b-da2ab435ced9}';
+  {$EXTERNALSYM MF_SOURCE_READER_PASSTHROUGH_MODE}
 
 
 {$Z4}    // Interface IMFSourceReader
@@ -154,6 +156,13 @@ const
   {$EXTERNALSYM MF_SINK_WRITER_ASYNC_CALLBACK}
   MF_SINK_WRITER_DISABLE_THROTTLING                     : TGUID = '{08b845d8-2b74-4afe-9d53-be16d2d5ae4f}';
   {$EXTERNALSYM MF_SINK_WRITER_DISABLE_THROTTLING}
+
+//#if (WINVER >= _WIN32_WINNT_WIN8)
+  MF_SINK_WRITER_D3D_MANAGER                           : TGUID = '{ec822da2-e1e9-4b29-a0d8-563c719f5269}';
+  {$EXTERNALSYM MF_SINK_WRITER_D3D_MANAGER}
+  MF_SINK_WRITER_ENCODER_CONFIG                        : TGUID = '{ad91cd04-a7cc-4ac7-99b6-a57b9a4a7c70}';
+  {$EXTERNALSYM MF_SINK_WRITER_ENCODER_CONFIG}
+//#endif // (WINVER >= _WIN32_WINNT_WIN8)
 
   MF_SINK_WRITER_INVALID_STREAM_INDEX  = MAXDW; // 0xffffffff
   {$EXTERNALSYM MF_SINK_WRITER_INVALID_STREAM_INDEX}
@@ -616,11 +625,11 @@ type
   ['{17C3779E-3CDE-4EDE-8C60-3899F5F53AD6}']
 
     function SetTargetMediaType(dwStreamIndex: DWORD;
-                                var pTargetMediaType: IMFMediaType;
-                                var pEncodingParameters: IMFAttributes): HResult; stdcall;
+                                pTargetMediaType: IMFMediaType;
+                                pEncodingParameters: IMFAttributes): HResult; stdcall;
 
     function PlaceEncodingParameters(dwStreamIndex: DWORD;
-                                     var pEncodingParameters: IMFAttributes): HResult; stdcall;
+                                     pEncodingParameters: IMFAttributes): HResult; stdcall;
 
   end;
   IID_IMFSinkWriterEncoderConfig = IMFSinkWriterEncoderConfig;

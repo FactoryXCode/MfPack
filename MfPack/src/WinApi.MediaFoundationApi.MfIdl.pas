@@ -6353,7 +6353,7 @@ type
     // If called when Monitor is in Start or Shutdown state, method will return error MF_E_INVALIDREQUEST
     // If controlSet is not MF_CAMERACONTROL_PROPSET_CUSTOM, PROPSETID_VIDCAP_VIDEOPROCAMP, PROPSETID_VIDCAP_CAMERACONTROL or
     // KSPROPERTYSETID_ExtendedCameraControl then method will return with error E_INVALIDARG.
-    function AddControlSubscription(const controlSet: TGUID;
+    function AddControlSubscription(controlSet: TGUID;
                                     const id: UINT32): HResult; stdcall;
 
 
@@ -6361,13 +6361,13 @@ type
     // If the provided controlSet is MF_CAMERACONTROL_PROPSET_CUSTOM, then the subscription for "Any Control" change will be removed
     // If called when Monitor is in Start or Shutdown state, method will return with error MF_E_INVALIDREQUEST
     // If provided control description does not match a current subscription, method will return with error MF_E_NOT_FOUND.
-    function RemoveControlSubscription(const controlSet: TGUID;
+    function RemoveControlSubscription(controlSet: TGUID;
                                        const id: UINT32): HResult; stdcall;
 
     // This function will cleanup and shutdown the monitor.
     // It is acceptable to call Shutdown even if monitor is not in stop state
     // After Shutdown, a client cannot call on the Monitor to Add/Remove Control Subscriptions or Start/Stop notifications
-    procedure Shutdown();
+    procedure Shutdown(); stdcall;
 
   end;
   {$EXTERNALSYM IMFCameraControlMonitor}
