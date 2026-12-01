@@ -1,6 +1,6 @@
-// FactoryX
+﻿// FactoryX
 //
-// Copyright: � FactoryX. All rights reserved.
+// Copyright: (c) FactoryX. All rights reserved.
 //
 // Project: MFPack - WIC
 // Project location: https://sourceforge.net/projects/MFPack
@@ -363,11 +363,13 @@ const
 // Enums =======================================================================
 
 type
-  PULARGE_INTEGER = ^ULARGE_INTEGER;
+
+  PULARGE_INTEGER             = ^ULARGE_INTEGER;
   PWICMetadataCreationOptions = ^WICMetadataCreationOptions;
-  WICMetadataCreationOptions = DWord;
+  WICMetadataCreationOptions  = DWord;
   {$EXTERNALSYM WICMetadataCreationOptions}
 const
+
   WICMetadataCreationDefault      = WICMetadataCreationOptions(0);
   {$EXTERNALSYM WICMetadataCreationDefault}
   WICMetadataCreationAllowUnknown = WICMetadataCreationDefault;
@@ -378,10 +380,12 @@ const
   {$EXTERNALSYM WICMetadataCreationMask}
 
 type
+
   PWICPersistOptions = ^WICPersistOptions;
-  WICPersistOptions = DWord;
+  WICPersistOptions  = DWord;
   {$EXTERNALSYM WICPersistOptions}
 const
+
   WICPersistOptionDefault       = WICPersistOptions(0);
   {$EXTERNALSYM WICPersistOptionDefault}
   WICPersistOptionLittleEndian  = WICPersistOptions(0);
@@ -403,14 +407,13 @@ type
   //* Forward Declarations *//
 
   PIWICMetadataReader = ^IWICMetadataReader;
-  IWICMetadataReader = interface;
+  IWICMetadataReader  = interface;
 
   PIWICMetadataWriter = ^IWICMetadataWriter;
-  IWICMetadataWriter = interface;
+  IWICMetadataWriter  = interface;
 
   PIWICMetadataHandlerInfo = ^IWICMetadataHandlerInfo;
-  IWICMetadataHandlerInfo = interface;
-
+  IWICMetadataHandlerInfo  = interface;
 
 
   // Interface IWICMetadataBlockReader
@@ -418,14 +421,15 @@ type
   //
   {$HPPEMIT 'DECLARE_DINTERFACE_TYPE(IWICMetadataBlockReader);'}
   {$EXTERNALSYM IWICMetadataBlockReader}
-  IWICMetadataBlockReader = interface (IUnknown)
+  IWICMetadataBlockReader = interface(IUnknown)
   ['{FEAA2A8D-B3F3-43E4-B25C-D1DE990A1AE1}']
     // SDK native virtual methods; optional buffers and arrays use pointer parameters.
     function GetContainerFormat(pguidContainerFormat: PGUID): HRESULT; stdcall;
 
     function GetCount(pcCount: PUINT): HRESULT; stdcall;
 
-    function GetReaderByIndex(nIndex: UINT; out ppIMetadataReader: IWICMetadataReader): HRESULT; stdcall;
+    function GetReaderByIndex(nIndex: UINT;
+                              out ppIMetadataReader: IWICMetadataReader): HRESULT; stdcall;
 
     function GetEnumerator(out ppIEnumMetadata: IEnumUnknown): HRESULT; stdcall;
   end;
@@ -443,11 +447,13 @@ type
     // SDK native virtual methods; optional buffers and arrays use pointer parameters.
     function InitializeFromBlockReader(pIMDBlockReader: IWICMetadataBlockReader): HRESULT; stdcall;
 
-    function GetWriterByIndex(nIndex: UINT; out ppIMetadataWriter: IWICMetadataWriter): HRESULT; stdcall;
+    function GetWriterByIndex(nIndex: UINT;
+                              out ppIMetadataWriter: IWICMetadataWriter): HRESULT; stdcall;
 
     function AddWriter(pIMetadataWriter: IWICMetadataWriter): HRESULT; stdcall;
 
-    function SetWriterByIndex(nIndex: UINT; pIMetadataWriter: IWICMetadataWriter): HRESULT; stdcall;
+    function SetWriterByIndex(nIndex: UINT;
+                              pIMetadataWriter: IWICMetadataWriter): HRESULT; stdcall;
 
     function RemoveWriterByIndex(nIndex: UINT): HRESULT; stdcall;
   end;
@@ -460,7 +466,7 @@ type
   //
   {$HPPEMIT 'DECLARE_DINTERFACE_TYPE(IWICMetadataReader);'}
   {$EXTERNALSYM IWICMetadataReader}
-  IWICMetadataReader = interface (IUnknown)
+  IWICMetadataReader = interface(IUnknown)
   ['{9204FE99-D8FC-4FD5-A001-9536B067A899}']
     // SDK native virtual methods; optional buffers and arrays use pointer parameters.
     function GetMetadataFormat(pguidMetadataFormat: PGUID): HRESULT; stdcall;
@@ -469,9 +475,14 @@ type
 
     function GetCount(pcCount: PUINT): HRESULT; stdcall;
 
-    function GetValueByIndex(nIndex: UINT; pvarSchema: PPROPVARIANT; pvarId: PPROPVARIANT; pvarValue: PPROPVARIANT): HRESULT; stdcall;
+    function GetValueByIndex(nIndex: UINT;
+                             pvarSchema: PPROPVARIANT;
+                             pvarId: PPROPVARIANT;
+                             pvarValue: PPROPVARIANT): HRESULT; stdcall;
 
-    function GetValue(pvarSchema: PPROPVARIANT; pvarId: PPROPVARIANT; pvarValue: PPROPVARIANT): HRESULT; stdcall;
+    function GetValue(pvarSchema: PPROPVARIANT;
+                      pvarId: PPROPVARIANT;
+                      pvarValue: PPROPVARIANT): HRESULT; stdcall;
 
     function GetEnumerator(out ppIEnumMetadata: IWICEnumMetadataItem): HRESULT; stdcall;
   end;
@@ -479,20 +490,25 @@ type
   {$EXTERNALSYM IID_IWICMetadataReader}
 
 
-
   // Interface IWICMetadataWriter
   // ============================
   //
   {$HPPEMIT 'DECLARE_DINTERFACE_TYPE(IWICMetadataWriter);'}
   {$EXTERNALSYM IWICMetadataWriter}
-  IWICMetadataWriter = interface (IWICMetadataReader)
+  IWICMetadataWriter = interface(IWICMetadataReader)
   ['{F7836E16-3BE0-470B-86BB-160D0AECD7DE}']
     // SDK native virtual methods; optional buffers and arrays use pointer parameters.
-    function SetValue(pvarSchema: PPROPVARIANT; pvarId: PPROPVARIANT; pvarValue: PPROPVARIANT): HRESULT; stdcall;
+    function SetValue(pvarSchema: PPROPVARIANT;
+                      pvarId: PPROPVARIANT;
+                      pvarValue: PPROPVARIANT): HRESULT; stdcall;
 
-    function SetValueByIndex(nIndex: UINT; pvarSchema: PPROPVARIANT; pvarId: PPROPVARIANT; pvarValue: PPROPVARIANT): HRESULT; stdcall;
+    function SetValueByIndex(nIndex: UINT;
+                             pvarSchema: PPROPVARIANT;
+                             pvarId: PPROPVARIANT;
+                             pvarValue: PPROPVARIANT): HRESULT; stdcall;
 
-    function RemoveValue(pvarSchema: PPROPVARIANT; pvarId: PPROPVARIANT): HRESULT; stdcall;
+    function RemoveValue(pvarSchema: PPROPVARIANT;
+                         pvarId: PPROPVARIANT): HRESULT; stdcall;
 
     function RemoveValueByIndex(nIndex: UINT): HRESULT; stdcall;
   end;
@@ -500,13 +516,12 @@ type
   {$EXTERNALSYM IID_IWICMetadataWriter}
 
 
-
   // Interface IWICStreamProvider
   // ============================
   //
   {$HPPEMIT 'DECLARE_DINTERFACE_TYPE(IWICStreamProvider);'}
   {$EXTERNALSYM IWICStreamProvider}
-  IWICStreamProvider = interface (IUnknown)
+  IWICStreamProvider = interface(IUnknown)
   ['{449494BC-B468-4927-96D7-BA90D31AB505}']
     // SDK native virtual methods; optional buffers and arrays use pointer parameters.
     function GetStream(out ppIStream: IStream): HRESULT; stdcall;
@@ -521,7 +536,6 @@ type
   {$EXTERNALSYM IID_IWICStreamProvider}
 
 
-
   // Interface IWICPersistStream
   // ===========================
   //
@@ -530,9 +544,13 @@ type
   IWICPersistStream = interface(IPersistStream)
   ['{00675040-6908-45F8-86A3-49C7DFD6D9AD}']
     // SDK native virtual methods; optional buffers and arrays use pointer parameters.
-    function LoadEx(pIStream: IStream; pguidPreferredVendor: PGUID; dwPersistOptions: DWORD): HRESULT; stdcall;
+    function LoadEx(pIStream: IStream;
+                    pguidPreferredVendor: PGUID;
+                    dwPersistOptions: DWORD): HRESULT; stdcall;
 
-    function SaveEx(pIStream: IStream; dwPersistOptions: DWORD; fClearDirty: BOOL): HRESULT; stdcall;
+    function SaveEx(pIStream: IStream;
+                    dwPersistOptions: DWORD;
+                    fClearDirty: BOOL): HRESULT; stdcall;
   end;
   IID_IWICPersistStream = IWICPersistStream;
   {$EXTERNALSYM IID_IWICPersistStream}
@@ -548,11 +566,17 @@ type
     // SDK native virtual methods; optional buffers and arrays use pointer parameters.
     function GetMetadataFormat(pguidMetadataFormat: PGUID): HRESULT; stdcall;
 
-    function GetContainerFormats(cContainerFormats: UINT; pguidContainerFormats: PGUID; pcchActual: PUINT): HRESULT; stdcall;
+    function GetContainerFormats(cContainerFormats: UINT;
+                                 pguidContainerFormats: PGUID;
+                                 pcchActual: PUINT): HRESULT; stdcall;
 
-    function GetDeviceManufacturer(cchDeviceManufacturer: UINT; wzDeviceManufacturer: PWideChar; pcchActual: PUINT): HRESULT; stdcall;
+    function GetDeviceManufacturer(cchDeviceManufacturer: UINT;
+                                   wzDeviceManufacturer: PWideChar;
+                                   pcchActual: PUINT): HRESULT; stdcall;
 
-    function GetDeviceModels(cchDeviceModels: UINT; wzDeviceModels: PWideChar; pcchActual: PUINT): HRESULT; stdcall;
+    function GetDeviceModels(cchDeviceModels: UINT;
+                             wzDeviceModels: PWideChar;
+                             pcchActual: PUINT): HRESULT; stdcall;
 
     function DoesRequireFullStream(pfRequiresFullStream: PBOOL): HRESULT; stdcall;
 
@@ -565,7 +589,7 @@ type
 
 
   PWICMetadataPattern = ^WICMetadataPattern;
-  WICMetadataPattern = record
+  WICMetadataPattern  = record
     Position: ULARGE_INTEGER;
     Length: ULONG;
     Pattern: PByte;
@@ -583,9 +607,15 @@ type
   IWICMetadataReaderInfo = interface(IWICMetadataHandlerInfo)
   ['{EEBF1F5B-07C1-4447-A3AB-22ACAF78A804}']
     // SDK native virtual methods; optional buffers and arrays use pointer parameters.
-    function GetPatterns(const guidContainerFormat: TGUID; cbSize: UINT; pPattern: PWICMetadataPattern; pcCount: PUINT; pcbActual: PUINT): HRESULT; stdcall;
+    function GetPatterns(const guidContainerFormat: TGUID;
+                         cbSize: UINT;
+                         pPattern: PWICMetadataPattern;
+                         pcCount: PUINT;
+                         pcbActual: PUINT): HRESULT; stdcall;
 
-    function MatchesPattern(const guidContainerFormat: TGUID; pIStream: IStream; pfMatches: PBOOL): HRESULT; stdcall;
+    function MatchesPattern(const guidContainerFormat: TGUID;
+                            pIStream: IStream;
+                            pfMatches: PBOOL): HRESULT; stdcall;
 
     function CreateInstance(out ppIReader: IWICMetadataReader): HRESULT; stdcall;
   end;
@@ -593,9 +623,8 @@ type
   {$EXTERNALSYM IID_IWICMetadataReaderInfo}
 
 
-
   PWICMetadataHeader = ^WICMetadataHeader;
-  WICMetadataHeader = record
+  WICMetadataHeader  = record
     Position: ULARGE_INTEGER;
     Length: ULONG;
     Header: PByte;
@@ -612,7 +641,10 @@ type
   IWICMetadataWriterInfo = interface(IWICMetadataHandlerInfo)
   ['{B22E3FBA-3925-4323-B5C1-9EBFC430F236}']
     // SDK native virtual methods; optional buffers and arrays use pointer parameters.
-    function GetHeader(const guidContainerFormat: TGUID; cbSize: UINT; pHeader: PWICMetadataHeader; pcbActual: PUINT): HRESULT; stdcall;
+    function GetHeader(const guidContainerFormat: TGUID;
+                       cbSize: UINT;
+                       pHeader: PWICMetadataHeader;
+                       pcbActual: PUINT): HRESULT; stdcall;
 
     function CreateInstance(out ppIWriter: IWICMetadataWriter): HRESULT; stdcall;
   end;
@@ -628,32 +660,56 @@ type
   IWICComponentFactory = interface(IWICImagingFactory)
   ['{412D0C3A-9650-44FA-AF5B-DD2A06C8E8FB}']
     // SDK native virtual methods; optional buffers and arrays use pointer parameters.
-    function CreateMetadataReader(const guidMetadataFormat: TGUID; pguidVendor: PGUID; dwOptions: DWORD; pIStream: IStream; out ppIReader: IWICMetadataReader): HRESULT; stdcall;
+    function CreateMetadataReader(const guidMetadataFormat: TGUID;
+                                  pguidVendor: PGUID;
+                                  dwOptions: DWORD;
+                                  pIStream: IStream;
+                                  out ppIReader: IWICMetadataReader): HRESULT; stdcall;
 
-    function CreateMetadataReaderFromContainer(const guidContainerFormat: TGUID; pguidVendor: PGUID; dwOptions: DWORD; pIStream: IStream; out ppIReader: IWICMetadataReader): HRESULT; stdcall;
+    function CreateMetadataReaderFromContainer(const guidContainerFormat: TGUID;
+                                               pguidVendor: PGUID;
+                                               dwOptions: DWORD;
+                                               pIStream: IStream;
+                                               out ppIReader: IWICMetadataReader): HRESULT; stdcall;
 
-    function CreateMetadataWriter(const guidMetadataFormat: TGUID; pguidVendor: PGUID; dwMetadataOptions: DWORD; out ppIWriter: IWICMetadataWriter): HRESULT; stdcall;
+    function CreateMetadataWriter(const guidMetadataFormat: TGUID;
+                                  pguidVendor: PGUID;
+                                  dwMetadataOptions: DWORD;
+                                  out ppIWriter: IWICMetadataWriter): HRESULT; stdcall;
 
-    function CreateMetadataWriterFromReader(pIReader: IWICMetadataReader; pguidVendor: PGUID; out ppIWriter: IWICMetadataWriter): HRESULT; stdcall;
+    function CreateMetadataWriterFromReader(pIReader: IWICMetadataReader;
+                                            pguidVendor: PGUID;
+                                            out ppIWriter: IWICMetadataWriter): HRESULT; stdcall;
 
-    function CreateQueryReaderFromBlockReader(pIBlockReader: IWICMetadataBlockReader; out ppIQueryReader: IWICMetadataQueryReader): HRESULT; stdcall;
+    function CreateQueryReaderFromBlockReader(pIBlockReader: IWICMetadataBlockReader;
+                                              out ppIQueryReader: IWICMetadataQueryReader): HRESULT; stdcall;
 
-    function CreateQueryWriterFromBlockWriter(pIBlockWriter: IWICMetadataBlockWriter; out ppIQueryWriter: IWICMetadataQueryWriter): HRESULT; stdcall;
+    function CreateQueryWriterFromBlockWriter(pIBlockWriter: IWICMetadataBlockWriter;
+                                              out ppIQueryWriter: IWICMetadataQueryWriter): HRESULT; stdcall;
 
-    function CreateEncoderPropertyBag(ppropOptions: PPROPBAG2; cCount: UINT; out ppIPropertyBag: IPropertyBag2): HRESULT; stdcall;
+    function CreateEncoderPropertyBag(ppropOptions: PPROPBAG2;
+                                      cCount: UINT;
+                                      out ppIPropertyBag: IPropertyBag2): HRESULT; stdcall;
   end;
   IID_IWICComponentFactory = IWICComponentFactory;
   {$EXTERNALSYM IID_IWICComponentFactory}
 
 
-
-  function WICMatchMetadataContent(const guidContainerFormat: TGUID; pguidVendor: PGUID; pIStream: IStream; pguidMetadataFormat: PGUID): HRESULT; stdcall;
+  function WICMatchMetadataContent(const guidContainerFormat: TGUID;
+                                   pguidVendor: PGUID;
+                                   pIStream: IStream;
+                                   pguidMetadataFormat: PGUID): HRESULT; stdcall;
   {$EXTERNALSYM WICMatchMetadataContent}
 
-  function WICSerializeMetadataContent(const guidContainerFormat: TGUID; pIWriter: IWICMetadataWriter; dwPersistOptions: DWORD; pIStream: IStream): HRESULT; stdcall;
+  function WICSerializeMetadataContent(const guidContainerFormat: TGUID;
+                                       pIWriter: IWICMetadataWriter;
+                                       dwPersistOptions: DWORD;
+                                       pIStream: IStream): HRESULT; stdcall;
   {$EXTERNALSYM WICSerializeMetadataContent}
 
-  function WICGetMetadataContentSize(const guidContainerFormat: TGUID; pIWriter: IWICMetadataWriter; pcbSize: PULARGE_INTEGER): HRESULT; stdcall;
+  function WICGetMetadataContentSize(const guidContainerFormat: TGUID;
+                                     pIWriter: IWICMetadataWriter;
+                                     pcbSize: PULARGE_INTEGER): HRESULT; stdcall;
   {$EXTERNALSYM WICGetMetadataContentSize}
 
 
@@ -666,13 +722,14 @@ type
 implementation
 
 const
+
   WinCodecLib = 'Windowscodecs.dll';
 
 {$WARN SYMBOL_PLATFORM OFF}
 
-function WICMatchMetadataContent;      external WinCodecLib name 'WICMatchMetadataContent' delayed;
-function WICSerializeMetadataContent;  external WinCodecLib name 'WICSerializeMetadataContent' delayed;
-function WICGetMetadataContentSize;    external WinCodecLib name 'WICGetMetadataContentSize' delayed;
+function WICMatchMetadataContent;     external WinCodecLib name 'WICMatchMetadataContent' delayed;
+function WICSerializeMetadataContent; external WinCodecLib name 'WICSerializeMetadataContent' delayed;
+function WICGetMetadataContentSize;   external WinCodecLib name 'WICGetMetadataContentSize' delayed;
 
 {$WARN SYMBOL_PLATFORM ON}
 

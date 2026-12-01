@@ -1,6 +1,6 @@
-// FactoryX
+﻿// FactoryX
 //
-// Copyright: � FactoryX. All rights reserved.
+// Copyright: (C) FactoryX. All rights reserved.
 //
 // Project: MFPack - DirectComposition
 // Project location: https://sourceforge.net/projects/MFPack
@@ -105,10 +105,10 @@ uses
 
 const
 
-  WINCODEC_SDK_VERSION1               = $0236;
+  WINCODEC_SDK_VERSION1 = $0236;
   {$EXTERNALSYM WINCODEC_SDK_VERSION1}
 
-  WINCODEC_SDK_VERSION2               = $0237;
+  WINCODEC_SDK_VERSION2 = $0237;
   {$EXTERNALSYM WINCODEC_SDK_VERSION2}
 
   CLSID_WICImagingFactory1     : TGUID = '{cacaf262-9370-4615-a13b-9f5539da4c0a}';
@@ -117,14 +117,13 @@ const
   {$EXTERNALSYM CLSID_WICImagingFactory2}
 
 //#if(_WIN32_WINNT >= _WIN32_WINNT_WIN8) or defined(_WIN7_PLATFORM_UPDATE)
-  WINCODEC_SDK_VERSION         = WINCODEC_SDK_VERSION2;
+  WINCODEC_SDK_VERSION = WINCODEC_SDK_VERSION2;
 
 var  CLSID_WICImagingFactory      : TGUID absolute CLSID_WICImagingFactory2;
   {$EXTERNALSYM CLSID_WICImagingFactory}
 //#else
 // const WINCODEC_SDK_VERSION                = WINCODEC_SDK_VERSION1;
 //#endif
-
 
 
 const
@@ -269,30 +268,30 @@ const
   {$EXTERNALSYM CLSID_WICPlanarFormatConverter}
 
 
-  WIC_JPEG_MAX_COMPONENT_COUNT        = 4;
+  WIC_JPEG_MAX_COMPONENT_COUNT = 4;
   {$EXTERNALSYM WIC_JPEG_MAX_COMPONENT_COUNT}
-  WIC_JPEG_MAX_TABLE_INDEX            = 3;
+  WIC_JPEG_MAX_TABLE_INDEX     = 3;
   {$EXTERNALSYM WIC_JPEG_MAX_TABLE_INDEX}
 
-  WIC_JPEG_SAMPLE_FACTORS_ONE         = $11;
+  WIC_JPEG_SAMPLE_FACTORS_ONE       = $11;
   {$EXTERNALSYM WIC_JPEG_SAMPLE_FACTORS_ONE}
-  WIC_JPEG_SAMPLE_FACTORS_THREE_420   = $111122;
+  WIC_JPEG_SAMPLE_FACTORS_THREE_420 = $111122;
   {$EXTERNALSYM WIC_JPEG_SAMPLE_FACTORS_THREE_420}
-  WIC_JPEG_SAMPLE_FACTORS_THREE_422   = $111121;
+  WIC_JPEG_SAMPLE_FACTORS_THREE_422 = $111121;
   {$EXTERNALSYM WIC_JPEG_SAMPLE_FACTORS_THREE_422}
-  WIC_JPEG_SAMPLE_FACTORS_THREE_440   = $111112;
+  WIC_JPEG_SAMPLE_FACTORS_THREE_440 = $111112;
   {$EXTERNALSYM WIC_JPEG_SAMPLE_FACTORS_THREE_440}
-  WIC_JPEG_SAMPLE_FACTORS_THREE_444   = $111111;
+  WIC_JPEG_SAMPLE_FACTORS_THREE_444 = $111111;
   {$EXTERNALSYM WIC_JPEG_SAMPLE_FACTORS_THREE_444}
 
-  WIC_JPEG_QUANTIZATION_BASELINE_ONE  = 0;
+  WIC_JPEG_QUANTIZATION_BASELINE_ONE   = 0;
   {$EXTERNALSYM WIC_JPEG_QUANTIZATION_BASELINE_ONE}
-  WIC_JPEG_QUANTIZATION_BASELINE_THREE= $10100;
+  WIC_JPEG_QUANTIZATION_BASELINE_THREE = $10100;
   {$EXTERNALSYM WIC_JPEG_QUANTIZATION_BASELINE_THREE}
 
-  WIC_JPEG_HUFFMAN_BASELINE_ONE       = 0;
+  WIC_JPEG_HUFFMAN_BASELINE_ONE   = 0;
   {$EXTERNALSYM WIC_JPEG_HUFFMAN_BASELINE_ONE}
-  WIC_JPEG_HUFFMAN_BASELINE_THREE     = $111100;
+  WIC_JPEG_HUFFMAN_BASELINE_THREE = $111100;
   {$EXTERNALSYM WIC_JPEG_HUFFMAN_BASELINE_THREE}
 
   // Undefined formats
@@ -558,36 +557,38 @@ const
   // INTSAFE_E_ARITHMETIC_OVERFLOW       = HResult($80070216);  // $216 = 534 = ERROR_ARITHMETIC_OVERFLOW
   // end
 
-  WINCODEC_ERR_GENERIC_ERROR          = E_FAIL;
+  WINCODEC_ERR_GENERIC_ERROR    = E_FAIL;
   {$EXTERNALSYM WINCODEC_ERR_GENERIC_ERROR}
-  WINCODEC_ERR_INVALIDPARAMETER       = E_INVALIDARG;
+  WINCODEC_ERR_INVALIDPARAMETER = E_INVALIDARG;
   {$EXTERNALSYM WINCODEC_ERR_INVALIDPARAMETER}
-  WINCODEC_ERR_OUTOFMEMORY            = E_OUTOFMEMORY;
+  WINCODEC_ERR_OUTOFMEMORY      = E_OUTOFMEMORY;
   {$EXTERNALSYM WINCODEC_ERR_OUTOFMEMORY}
-  WINCODEC_ERR_NOTIMPLEMENTED         = E_NOTIMPL;
+  WINCODEC_ERR_NOTIMPLEMENTED   = E_NOTIMPL;
   {$EXTERNALSYM WINCODEC_ERR_NOTIMPLEMENTED}
-  WINCODEC_ERR_ABORTED                = E_ABORT;
+  WINCODEC_ERR_ABORTED          = E_ABORT;
   {$EXTERNALSYM WINCODEC_ERR_ABORTED}
-  WINCODEC_ERR_ACCESSDENIED           = E_ACCESSDENIED;
+  WINCODEC_ERR_ACCESSDENIED     = E_ACCESSDENIED;
   {$EXTERNALSYM WINCODEC_ERR_ACCESSDENIED}
-  WINCODEC_ERR_VALUEOVERFLOW          = HResult($80070216); //INTSAFE_E_ARITHMETIC_OVERFLOW;
+  WINCODEC_ERR_VALUEOVERFLOW    = HResult($80070216); //INTSAFE_E_ARITHMETIC_OVERFLOW;
   {$EXTERNALSYM WINCODEC_ERR_VALUEOVERFLOW}
 
 const
 
-  FACILITY_WINCODEC_ERR               = $898;
+  FACILITY_WINCODEC_ERR = $898;
   {$EXTERNALSYM FACILITY_WINCODEC_ERR}
-  WINCODEC_ERR_BASE                   = $2000;
+  WINCODEC_ERR_BASE     = $2000;
   {$EXTERNALSYM WINCODEC_ERR_BASE}
 
 
 // Enums =======================================================================
 
 type
+
   PWICColorContextType = ^WICColorContextType;
-  WICColorContextType = DWord;
+  WICColorContextType  = DWord;
   {$EXTERNALSYM WICColorContextType}
 const
+
   WICColorContextUninitialized  = WICColorContextType(0);
   {$EXTERNALSYM WICColorContextUninitialized}
   WICColorContextProfile        = WICColorContextType($1);
@@ -597,80 +598,92 @@ const
 
 
 type
+
   PWICBitmapCreateCacheOption = ^WICBitmapCreateCacheOption;
-  WICBitmapCreateCacheOption = DWord;
+  WICBitmapCreateCacheOption  = DWord;
   {$EXTERNALSYM WICBitmapCreateCacheOption}
 const
-  WICBitmapNoCache                       = WICBitmapCreateCacheOption(0);
+
+  WICBitmapNoCache       = WICBitmapCreateCacheOption(0);
   {$EXTERNALSYM WICBitmapNoCache}
-  WICBitmapCacheOnDemand                 = WICBitmapCreateCacheOption($1);
+  WICBitmapCacheOnDemand = WICBitmapCreateCacheOption($1);
   {$EXTERNALSYM WICBitmapCacheOnDemand}
-  WICBitmapCacheOnLoad                   = WICBitmapCreateCacheOption($2);
+  WICBitmapCacheOnLoad   = WICBitmapCreateCacheOption($2);
   {$EXTERNALSYM WICBitmapCacheOnLoad}
 
 type
+
   PWICDecodeOptions = ^WICDecodeOptions;
-  WICDecodeOptions = DWord;
+  WICDecodeOptions  = DWord;
   {$EXTERNALSYM WICDecodeOptions}
 const
-  WICDecodeMetadataCacheOnDemand     = WICDecodeOptions(0);
+
+  WICDecodeMetadataCacheOnDemand = WICDecodeOptions(0);
   {$EXTERNALSYM WICDecodeMetadataCacheOnDemand}
-  WICDecodeMetadataCacheOnLoad       = WICDecodeOptions($1);
+  WICDecodeMetadataCacheOnLoad   = WICDecodeOptions($1);
   {$EXTERNALSYM WICDecodeMetadataCacheOnLoad}
 
 type
+
   PWICBitmapEncoderCacheOption = ^WICBitmapEncoderCacheOption;
-  WICBitmapEncoderCacheOption = DWord;
+  WICBitmapEncoderCacheOption  = DWord;
   {$EXTERNALSYM WICBitmapEncoderCacheOption}
 const
-  WICBitmapEncoderCacheInMemory           = WICBitmapEncoderCacheOption(0);
+
+  WICBitmapEncoderCacheInMemory = WICBitmapEncoderCacheOption(0);
   {$EXTERNALSYM WICBitmapEncoderCacheInMemory}
-  WICBitmapEncoderCacheTempFile           = WICBitmapEncoderCacheOption($1);
+  WICBitmapEncoderCacheTempFile = WICBitmapEncoderCacheOption($1);
   {$EXTERNALSYM WICBitmapEncoderCacheTempFile}
-  WICBitmapEncoderNoCache                 = WICBitmapEncoderCacheOption($2);
+  WICBitmapEncoderNoCache       = WICBitmapEncoderCacheOption($2);
   {$EXTERNALSYM WICBitmapEncoderNoCache}
 
 type
+
   PWICComponentType = ^WICComponentType;
-  WICComponentType = DWord;
+  WICComponentType  = DWord;
   {$EXTERNALSYM WICComponentType}
 const
-  WICDecoder                   = WICComponentType($1);
+
+  WICDecoder              = WICComponentType($1);
   {$EXTERNALSYM WICDecoder}
-  WICEncoder                   = WICComponentType($2);
+  WICEncoder              = WICComponentType($2);
   {$EXTERNALSYM WICEncoder}
-  WICPixelFormatConverter      = WICComponentType($4);
+  WICPixelFormatConverter = WICComponentType($4);
   {$EXTERNALSYM WICPixelFormatConverter}
-  WICMetadataReader            = WICComponentType($8);
+  WICMetadataReader       = WICComponentType($8);
   {$EXTERNALSYM WICMetadataReader}
-  WICMetadataWriter            = WICComponentType($10);
+  WICMetadataWriter       = WICComponentType($10);
   {$EXTERNALSYM WICMetadataWriter}
-  WICPixelFormat               = WICComponentType($20);
+  WICPixelFormat          = WICComponentType($20);
   {$EXTERNALSYM WICPixelFormat}
-  WICAllComponents             = WICComponentType($3F);
+  WICAllComponents        = WICComponentType($3F);
   {$EXTERNALSYM WICAllComponents}
 
 type
+
   PWICComponentEnumerateOptions = ^WICComponentEnumerateOptions;
-  WICComponentEnumerateOptions = DWord;
+  WICComponentEnumerateOptions  = DWord;
   {$EXTERNALSYM WICComponentEnumerateOptions}
 const
-  WICComponentEnumerateDefault         = WICComponentEnumerateOptions(0);
+
+  WICComponentEnumerateDefault     = WICComponentEnumerateOptions(0);
   {$EXTERNALSYM WICComponentEnumerateDefault}
-  WICComponentEnumerateRefresh         = WICComponentEnumerateOptions($1);
+  WICComponentEnumerateRefresh     = WICComponentEnumerateOptions($1);
   {$EXTERNALSYM WICComponentEnumerateRefresh}
-  WICComponentEnumerateDisabled        = WICComponentEnumerateOptions($80000000);
+  WICComponentEnumerateDisabled    = WICComponentEnumerateOptions($80000000);
   {$EXTERNALSYM WICComponentEnumerateDisabled}
-  WICComponentEnumerateUnsigned        = WICComponentEnumerateOptions($40000000);
+  WICComponentEnumerateUnsigned    = WICComponentEnumerateOptions($40000000);
   {$EXTERNALSYM WICComponentEnumerateUnsigned}
-  WICComponentEnumerateBuiltInOnly     = WICComponentEnumerateOptions($20000000);
+  WICComponentEnumerateBuiltInOnly = WICComponentEnumerateOptions($20000000);
   {$EXTERNALSYM WICComponentEnumerateBuiltInOnly}
 
 type
+
   PWICBitmapInterpolationMode = ^WICBitmapInterpolationMode;
-  WICBitmapInterpolationMode = DWord;
+  WICBitmapInterpolationMode  = DWord;
   {$EXTERNALSYM WICBitmapInterpolationMode}
 const
+
   WICBitmapInterpolationModeNearestNeighbor  = WICBitmapInterpolationMode(0);
   {$EXTERNALSYM WICBitmapInterpolationModeNearestNeighbor}
   WICBitmapInterpolationModeLinear           = WICBitmapInterpolationMode($1);
@@ -683,10 +696,12 @@ const
   {$EXTERNALSYM WICBitmapInterpolationModeHighQualityCubic}
 
 type
+
   PWICBitmapPaletteType = ^WICBitmapPaletteType;
-  WICBitmapPaletteType = DWord;
+  WICBitmapPaletteType  = DWord;
   {$EXTERNALSYM WICBitmapPaletteType}
 const
+
   WICBitmapPaletteTypeCustom           = WICBitmapPaletteType(0);
   {$EXTERNALSYM WICBitmapPaletteTypeCustom}
   WICBitmapPaletteTypeMedianCut        = WICBitmapPaletteType($1);
@@ -718,10 +733,12 @@ const
 
 
 type
+
   PWICBitmapDitherType = ^WICBitmapDitherType;
-  WICBitmapDitherType = DWord;
+  WICBitmapDitherType  = DWord;
   {$EXTERNALSYM WICBitmapDitherType}
 const
+
   WICBitmapDitherTypeNone           = WICBitmapDitherType(0);
   {$EXTERNALSYM WICBitmapDitherTypeNone}
   WICBitmapDitherTypeSolid          = WICBitmapDitherType(0);
@@ -745,10 +762,12 @@ const
 
 
 type
+
   PWICBitmapAlphaChannelOption = ^WICBitmapAlphaChannelOption;
-  WICBitmapAlphaChannelOption = DWord;
+  WICBitmapAlphaChannelOption  = DWord;
   {$EXTERNALSYM WICBitmapAlphaChannelOption}
 const
+
   WICBitmapUseAlpha              = WICBitmapAlphaChannelOption(0);
   {$EXTERNALSYM WICBitmapUseAlpha}
   WICBitmapUsePremultipliedAlpha = WICBitmapAlphaChannelOption($1);
@@ -758,40 +777,46 @@ const
 
 
 type
+
   PWICBitmapTransformOptions = ^WICBitmapTransformOptions;
-  WICBitmapTransformOptions = DWord;
+  WICBitmapTransformOptions  = DWord;
   {$EXTERNALSYM WICBitmapTransformOptions}
 const
-  WICBitmapTransformRotate0         = WICBitmapTransformOptions(0);
+
+  WICBitmapTransformRotate0        = WICBitmapTransformOptions(0);
   {$EXTERNALSYM WICBitmapTransformRotate0}
-  WICBitmapTransformRotate90        = WICBitmapTransformOptions($1);
+  WICBitmapTransformRotate90       = WICBitmapTransformOptions($1);
   {$EXTERNALSYM WICBitmapTransformRotate90}
-  WICBitmapTransformRotate180       = WICBitmapTransformOptions($2);
+  WICBitmapTransformRotate180      = WICBitmapTransformOptions($2);
   {$EXTERNALSYM WICBitmapTransformRotate180}
-  WICBitmapTransformRotate270       = WICBitmapTransformOptions($3);
+  WICBitmapTransformRotate270      = WICBitmapTransformOptions($3);
   {$EXTERNALSYM WICBitmapTransformRotate270}
-  WICBitmapTransformFlipHorizontal  = WICBitmapTransformOptions($8);
+  WICBitmapTransformFlipHorizontal = WICBitmapTransformOptions($8);
   {$EXTERNALSYM WICBitmapTransformFlipHorizontal}
-  WICBitmapTransformFlipVertical    = WICBitmapTransformOptions($10);
+  WICBitmapTransformFlipVertical   = WICBitmapTransformOptions($10);
   {$EXTERNALSYM WICBitmapTransformFlipVertical}
 
 
 type
+
   PWICBitmapLockFlags = ^WICBitmapLockFlags;
-  WICBitmapLockFlags = DWord;
+  WICBitmapLockFlags  = DWord;
   {$EXTERNALSYM WICBitmapLockFlags}
 const
-  WICBitmapLockRead        = WICBitmapLockFlags($1);
+
+  WICBitmapLockRead  = WICBitmapLockFlags($1);
   {$EXTERNALSYM WICBitmapLockRead}
-  WICBitmapLockWrite       = WICBitmapLockFlags($2);
+  WICBitmapLockWrite = WICBitmapLockFlags($2);
   {$EXTERNALSYM WICBitmapLockWrite}
 
 
 type
+
   PWICBitmapDecoderCapabilities = ^WICBitmapDecoderCapabilities;
-  WICBitmapDecoderCapabilities = DWord;
+  WICBitmapDecoderCapabilities  = DWord;
   {$EXTERNALSYM WICBitmapDecoderCapabilities}
 const
+
   WICBitmapDecoderCapabilitySameEncoder          = WICBitmapDecoderCapabilities($1);
   {$EXTERNALSYM WICBitmapDecoderCapabilitySameEncoder}
   WICBitmapDecoderCapabilityCanDecodeAllImages   = WICBitmapDecoderCapabilities($2);
@@ -805,23 +830,27 @@ const
 
 
 type
+
   PWICProgressOperation = ^WICProgressOperation;
-  WICProgressOperation = DWord;
+  WICProgressOperation  = DWord;
   {$EXTERNALSYM WICProgressOperation}
 const
-  WICProgressOperationCopyPixels   = WICProgressOperation($1);
+
+  WICProgressOperationCopyPixels  = WICProgressOperation($1);
   {$EXTERNALSYM WICProgressOperationCopyPixels}
-  WICProgressOperationWritePixels  = WICProgressOperation($2);
+  WICProgressOperationWritePixels = WICProgressOperation($2);
   {$EXTERNALSYM WICProgressOperationWritePixels}
-  WICProgressOperationAll          = WICProgressOperation($FFFF);
+  WICProgressOperationAll         = WICProgressOperation($FFFF);
   {$EXTERNALSYM WICProgressOperationAll}
 
 
 type
+
   PWICProgressNotification = ^WICProgressNotification;
-  WICProgressNotification = DWord;
+  WICProgressNotification  = DWord;
   {$EXTERNALSYM WICProgressNotification}
 const
+
   WICProgressNotificationBegin    = WICProgressNotification($10000);
   {$EXTERNALSYM WICProgressNotificationBegin}
   WICProgressNotificationEnd      = WICProgressNotification($20000);
@@ -833,17 +862,19 @@ const
 
 
 type
+
   PWICComponentSigning = ^WICComponentSigning;
-  WICComponentSigning = DWord;
+  WICComponentSigning  = DWord;
   {$EXTERNALSYM WICComponentSigning}
 const
-  WICComponentSigned        = WICComponentSigning($1);
+
+  WICComponentSigned   = WICComponentSigning($1);
   {$EXTERNALSYM WICComponentSigned}
-  WICComponentUnsigned      = WICComponentSigning($2);
+  WICComponentUnsigned = WICComponentSigning($2);
   {$EXTERNALSYM WICComponentUnsigned}
-  WICComponentSafe          = WICComponentSigning($4);
+  WICComponentSafe     = WICComponentSigning($4);
   {$EXTERNALSYM WICComponentSafe}
-  WICComponentDisabled      = WICComponentSigning($80000000);
+  WICComponentDisabled = WICComponentSigning($80000000);
   {$EXTERNALSYM WICComponentDisabled}
 
 
@@ -851,10 +882,12 @@ const
   //  WICBitmapToneMappingModes
   //=========================================================================*/
 type
+
   PWICBitmapToneMappingMode = ^WICBitmapToneMappingMode;
-  WICBitmapToneMappingMode = DWord;
+  WICBitmapToneMappingMode  = DWord;
   {$EXTERNALSYM WICBitmapToneMappingMode}
 const
+
     WICBitmapToneMappingMode_None           = WICBitmapToneMappingMode(0);
     {$EXTERNALSYM WICBitmapToneMappingMode_None}
     WICBitmapToneMappingMode_Default        = WICBitmapToneMappingMode($1);
@@ -869,10 +902,12 @@ const
   //  WICBitmapChainType
   //=========================================================================*/
 type
+
   PWICBitmapChainType = ^WICBitmapChainType;
-  WICBitmapChainType = DWord;
+  WICBitmapChainType  = DWord;
   {$EXTERNALSYM WICBitmapChainType}
 const
+
     WICBitmapChainType_Alternate            = WICBitmapChainType($1);
     {$EXTERNALSYM WICBitmapChainType_Alternate}
     WICBitmapChainType_Layer                = WICBitmapChainType($2);
@@ -893,10 +928,12 @@ const
   //  WICGifLogicalScreenDescriptorProperties
   //=========================================================================*/
 type
+
   PWICGifLogicalScreenDescriptorProperties = ^WICGifLogicalScreenDescriptorProperties;
-  WICGifLogicalScreenDescriptorProperties = DWord;
+  WICGifLogicalScreenDescriptorProperties  = DWord;
   {$EXTERNALSYM WICGifLogicalScreenDescriptorProperties}
 const
+
   WICGifLogicalScreenSignature                      = WICGifLogicalScreenDescriptorProperties($1);
   {$EXTERNALSYM WICGifLogicalScreenSignature}
   WICGifLogicalScreenDescriptorWidth                = WICGifLogicalScreenDescriptorProperties($2);
@@ -921,25 +958,27 @@ const
   //  WICGifImageDescriptorProperties
   //=========================================================================*/
 type
+
   PWICGifImageDescriptorProperties = ^WICGifImageDescriptorProperties;
-  WICGifImageDescriptorProperties = DWord;
+  WICGifImageDescriptorProperties  = DWord;
   {$EXTERNALSYM WICGifImageDescriptorProperties}
 const
-  WICGifImageDescriptorLeft                 = WICGifImageDescriptorProperties($1);
+
+  WICGifImageDescriptorLeft                = WICGifImageDescriptorProperties($1);
   {$EXTERNALSYM WICGifImageDescriptorLeft}
-  WICGifImageDescriptorTop                  = WICGifImageDescriptorProperties($2);
+  WICGifImageDescriptorTop                 = WICGifImageDescriptorProperties($2);
   {$EXTERNALSYM WICGifImageDescriptorTop}
-  WICGifImageDescriptorWidth                = WICGifImageDescriptorProperties($3);
+  WICGifImageDescriptorWidth               = WICGifImageDescriptorProperties($3);
   {$EXTERNALSYM WICGifImageDescriptorWidth}
-  WICGifImageDescriptorHeight               = WICGifImageDescriptorProperties($4);
+  WICGifImageDescriptorHeight              = WICGifImageDescriptorProperties($4);
   {$EXTERNALSYM WICGifImageDescriptorHeight}
-  WICGifImageDescriptorLocalColorTableFlag  = WICGifImageDescriptorProperties($5);
+  WICGifImageDescriptorLocalColorTableFlag = WICGifImageDescriptorProperties($5);
   {$EXTERNALSYM WICGifImageDescriptorLocalColorTableFlag}
-  WICGifImageDescriptorInterlaceFlag        = WICGifImageDescriptorProperties($6);
+  WICGifImageDescriptorInterlaceFlag       = WICGifImageDescriptorProperties($6);
   {$EXTERNALSYM WICGifImageDescriptorInterlaceFlag}
-  WICGifImageDescriptorSortFlag             = WICGifImageDescriptorProperties($7);
+  WICGifImageDescriptorSortFlag            = WICGifImageDescriptorProperties($7);
   {$EXTERNALSYM WICGifImageDescriptorSortFlag}
-  WICGifImageDescriptorLocalColorTableSize  = WICGifImageDescriptorProperties($8);
+  WICGifImageDescriptorLocalColorTableSize = WICGifImageDescriptorProperties($8);
   {$EXTERNALSYM WICGifImageDescriptorLocalColorTableSize}
 
 
@@ -947,19 +986,21 @@ const
   //  WICGifGraphicControlExtensionProperties
   //=========================================================================*/
 type
+
   PWICGifGraphicControlExtensionProperties = ^WICGifGraphicControlExtensionProperties;
-  WICGifGraphicControlExtensionProperties = DWord;
+  WICGifGraphicControlExtensionProperties  = DWord;
   {$EXTERNALSYM WICGifGraphicControlExtensionProperties}
 const
-  WICGifGraphicControlExtensionDisposal               = WICGifGraphicControlExtensionProperties($1);
+
+  WICGifGraphicControlExtensionDisposal              = WICGifGraphicControlExtensionProperties($1);
   {$EXTERNALSYM WICGifGraphicControlExtensionDisposal}
-  WICGifGraphicControlExtensionUserInputFlag          = WICGifGraphicControlExtensionProperties($2);
+  WICGifGraphicControlExtensionUserInputFlag         = WICGifGraphicControlExtensionProperties($2);
   {$EXTERNALSYM WICGifGraphicControlExtensionUserInputFlag}
-  WICGifGraphicControlExtensionTransparencyFlag       = WICGifGraphicControlExtensionProperties($3);
+  WICGifGraphicControlExtensionTransparencyFlag      = WICGifGraphicControlExtensionProperties($3);
   {$EXTERNALSYM WICGifGraphicControlExtensionTransparencyFlag}
-  WICGifGraphicControlExtensionDelay                  = WICGifGraphicControlExtensionProperties($4);
+  WICGifGraphicControlExtensionDelay                 = WICGifGraphicControlExtensionProperties($4);
   {$EXTERNALSYM WICGifGraphicControlExtensionDelay}
-  WICGifGraphicControlExtensionTransparentColorIndex  = WICGifGraphicControlExtensionProperties($5);
+  WICGifGraphicControlExtensionTransparentColorIndex = WICGifGraphicControlExtensionProperties($5);
   {$EXTERNALSYM WICGifGraphicControlExtensionTransparentColorIndex}
 
 
@@ -967,26 +1008,29 @@ const
   //  WICGifApplicationExtensionProperties
   //=========================================================================*/
 type
+
   PWICGifApplicationExtensionProperties = ^WICGifApplicationExtensionProperties;
-  WICGifApplicationExtensionProperties = DWord;
+  WICGifApplicationExtensionProperties  = DWord;
   {$EXTERNALSYM WICGifApplicationExtensionProperties}
 const
-  WICGifApplicationExtensionApplication      = WICGifApplicationExtensionProperties($1);
-  {$EXTERNALSYM WICGifApplicationExtensionApplication}
-  WICGifApplicationExtensionData             = WICGifApplicationExtensionProperties($2);
-  {$EXTERNALSYM WICGifApplicationExtensionData}
 
+  WICGifApplicationExtensionApplication = WICGifApplicationExtensionProperties($1);
+  {$EXTERNALSYM WICGifApplicationExtensionApplication}
+  WICGifApplicationExtensionData        = WICGifApplicationExtensionProperties($2);
+  {$EXTERNALSYM WICGifApplicationExtensionData}
 
 
   //=========================================================================*\
   //  WICGifCommentExtensionProperties
   //=========================================================================*/
 type
+
   PWICGifCommentExtensionProperties = ^WICGifCommentExtensionProperties;
-  WICGifCommentExtensionProperties = DWord;
+  WICGifCommentExtensionProperties  = DWord;
   {$EXTERNALSYM WICGifCommentExtensionProperties}
 const
-  WICGifCommentExtensionText           = WICGifCommentExtensionProperties($1);
+
+  WICGifCommentExtensionText = WICGifCommentExtensionProperties($1);
   {$EXTERNALSYM WICGifCommentExtensionText}
   //WICGifCommentExtensionProperties_FORCE_DWORD = FORCEDWORD;
 
@@ -995,11 +1039,13 @@ const
   //  WICJpegCommentProperties
   //=========================================================================*/
 type
+
   PWICJpegCommentProperties = ^WICJpegCommentProperties;
-  WICJpegCommentProperties = DWord;
+  WICJpegCommentProperties  = DWord;
   {$EXTERNALSYM WICJpegCommentProperties}
 const
-  WICJpegCommentText           = WICJpegCommentProperties($1);
+
+  WICJpegCommentText = WICJpegCommentProperties($1);
   {$EXTERNALSYM WICJpegCommentText}
 
 
@@ -1007,10 +1053,12 @@ const
   //  WICJpegLuminanceProperties
   //=========================================================================*/
 type
+
   PWICJpegLuminanceProperties = ^WICJpegLuminanceProperties;
-  WICJpegLuminanceProperties = DWord;
+  WICJpegLuminanceProperties  = DWord;
   {$EXTERNALSYM WICJpegLuminanceProperties}
 const
+
   WICJpegLuminanceTable = WICJpegLuminanceProperties($1);
   {$EXTERNALSYM WICJpegLuminanceTable}
 
@@ -1019,10 +1067,12 @@ const
   //  WICJpegChrominanceProperties
   //=========================================================================*/
 type
+
   PWICJpegChrominanceProperties = ^WICJpegChrominanceProperties;
-  WICJpegChrominanceProperties = DWord;
+  WICJpegChrominanceProperties  = DWord;
   {$EXTERNALSYM WICJpegChrominanceProperties}
 const
+
   WICJpegChrominanceTable = WICJpegChrominanceProperties($1);
   {$EXTERNALSYM WICJpegChrominanceTable}
 
@@ -1031,13 +1081,15 @@ const
   //  WIC8BIMIptcProperties
   //=========================================================================*/
 type
+
   PWIC8BIMIptcProperties = ^WIC8BIMIptcProperties;
-  WIC8BIMIptcProperties = DWord;
+  WIC8BIMIptcProperties  = DWord;
   {$EXTERNALSYM WIC8BIMIptcProperties}
 const
-  WIC8BIMIptcPString            = WIC8BIMIptcProperties(0);
+
+  WIC8BIMIptcPString      = WIC8BIMIptcProperties(0);
   {$EXTERNALSYM WIC8BIMIptcPString}
-  WIC8BIMIptcEmbeddedIPTC       = WIC8BIMIptcProperties($1);
+  WIC8BIMIptcEmbeddedIPTC = WIC8BIMIptcProperties($1);
   {$EXTERNALSYM WIC8BIMIptcEmbeddedIPTC}
 
 
@@ -1045,23 +1097,25 @@ const
   //  WIC8BIMResolutionInfoProperties
   //=========================================================================*/
 type
+
   PWIC8BIMResolutionInfoProperties = ^WIC8BIMResolutionInfoProperties;
-  WIC8BIMResolutionInfoProperties = DWord;
+  WIC8BIMResolutionInfoProperties  = DWord;
   {$EXTERNALSYM WIC8BIMResolutionInfoProperties}
 const
-  WIC8BIMResolutionInfoPString          = WIC8BIMResolutionInfoProperties($1);
+
+  WIC8BIMResolutionInfoPString         = WIC8BIMResolutionInfoProperties($1);
   {$EXTERNALSYM WIC8BIMResolutionInfoPString}
-  WIC8BIMResolutionInfoHResolution      = WIC8BIMResolutionInfoProperties($2);
+  WIC8BIMResolutionInfoHResolution     = WIC8BIMResolutionInfoProperties($2);
   {$EXTERNALSYM WIC8BIMResolutionInfoHResolution}
-  WIC8BIMResolutionInfoHResolutionUnit  = WIC8BIMResolutionInfoProperties($3);
+  WIC8BIMResolutionInfoHResolutionUnit = WIC8BIMResolutionInfoProperties($3);
   {$EXTERNALSYM WIC8BIMResolutionInfoHResolutionUnit}
-  WIC8BIMResolutionInfoWidthUnit        = WIC8BIMResolutionInfoProperties($4);
+  WIC8BIMResolutionInfoWidthUnit       = WIC8BIMResolutionInfoProperties($4);
   {$EXTERNALSYM WIC8BIMResolutionInfoWidthUnit}
-  WIC8BIMResolutionInfoVResolution      = WIC8BIMResolutionInfoProperties($5);
+  WIC8BIMResolutionInfoVResolution     = WIC8BIMResolutionInfoProperties($5);
   {$EXTERNALSYM WIC8BIMResolutionInfoVResolution}
-  WIC8BIMResolutionInfoVResolutionUnit  = WIC8BIMResolutionInfoProperties($6);
+  WIC8BIMResolutionInfoVResolutionUnit = WIC8BIMResolutionInfoProperties($6);
   {$EXTERNALSYM WIC8BIMResolutionInfoVResolutionUnit}
-  WIC8BIMResolutionInfoHeightUnit       = WIC8BIMResolutionInfoProperties($7);
+  WIC8BIMResolutionInfoHeightUnit      = WIC8BIMResolutionInfoProperties($7);
   {$EXTERNALSYM WIC8BIMResolutionInfoHeightUnit}
 
 
@@ -1069,13 +1123,15 @@ const
   //  WIC8BIMIptcDigestProperties
   //=========================================================================*/
 type
+
   PWIC8BIMIptcDigestProperties = ^WIC8BIMIptcDigestProperties;
-  WIC8BIMIptcDigestProperties = DWord;
+  WIC8BIMIptcDigestProperties  = DWord;
   {$EXTERNALSYM WIC8BIMIptcDigestProperties}
 const
-  WIC8BIMIptcDigestPString          = WIC8BIMIptcDigestProperties($1);
+
+  WIC8BIMIptcDigestPString    = WIC8BIMIptcDigestProperties($1);
   {$EXTERNALSYM WIC8BIMIptcDigestPString}
-  WIC8BIMIptcDigestIptcDigest       = WIC8BIMIptcDigestProperties($2);
+  WIC8BIMIptcDigestIptcDigest = WIC8BIMIptcDigestProperties($2);
   {$EXTERNALSYM WIC8BIMIptcDigestIptcDigest}
 
 
@@ -1083,11 +1139,13 @@ const
   //  WICPngGamaProperties
   //=========================================================================*/
 type
+
   PWICPngGamaProperties = ^WICPngGamaProperties;
-  WICPngGamaProperties = DWord;
+  WICPngGamaProperties  = DWord;
   {$EXTERNALSYM WICPngGamaProperties}
 const
-  WICPngGamaGamma          = WICPngGamaProperties($1);
+
+  WICPngGamaGamma = WICPngGamaProperties($1);
   {$EXTERNALSYM WICPngGamaGamma}
 
 
@@ -1095,11 +1153,13 @@ const
   //  WICPngBkgdProperties
   //=========================================================================*/
 type
+
   PWICPngBkgdProperties = ^WICPngBkgdProperties;
-  WICPngBkgdProperties = DWord;
+  WICPngBkgdProperties  = DWord;
   {$EXTERNALSYM WICPngBkgdProperties}
 const
-  WICPngBkgdBackgroundColor    = WICPngBkgdProperties($1);
+
+  WICPngBkgdBackgroundColor = WICPngBkgdProperties($1);
   {$EXTERNALSYM WICPngBkgdBackgroundColor}
 
 
@@ -1107,10 +1167,12 @@ const
   //  WICPngItxtProperties
   //=========================================================================*/
 type
+
   PWICPngItxtProperties = ^WICPngItxtProperties;
-  WICPngItxtProperties = DWord;
+  WICPngItxtProperties  = DWord;
   {$EXTERNALSYM WICPngItxtProperties}
 const
+
   WICPngItxtKeyword           = WICPngItxtProperties($1);
   {$EXTERNALSYM WICPngItxtKeyword}
   WICPngItxtCompressionFlag   = WICPngItxtProperties($2);
@@ -1127,25 +1189,27 @@ const
   //  WICPngChrmProperties
   //=========================================================================*/
 type
+
   PWICPngChrmProperties = ^WICPngChrmProperties;
-  WICPngChrmProperties         = DWord;
+  WICPngChrmProperties  = DWord;
   {$EXTERNALSYM WICPngChrmProperties}
 const
-  WICPngChrmWhitePointX    = WICPngChrmProperties($1);
+
+  WICPngChrmWhitePointX = WICPngChrmProperties($1);
   {$EXTERNALSYM WICPngChrmWhitePointX}
-  WICPngChrmWhitePointY    = WICPngChrmProperties($2);
+  WICPngChrmWhitePointY = WICPngChrmProperties($2);
   {$EXTERNALSYM WICPngChrmWhitePointY}
-  WICPngChrmRedX           = WICPngChrmProperties($3);
+  WICPngChrmRedX        = WICPngChrmProperties($3);
   {$EXTERNALSYM WICPngChrmRedX}
-  WICPngChrmRedY           = WICPngChrmProperties($4);
+  WICPngChrmRedY        = WICPngChrmProperties($4);
   {$EXTERNALSYM WICPngChrmRedY}
-  WICPngChrmGreenX         = WICPngChrmProperties($5);
+  WICPngChrmGreenX      = WICPngChrmProperties($5);
   {$EXTERNALSYM WICPngChrmGreenX}
-  WICPngChrmGreenY         = WICPngChrmProperties($6);
+  WICPngChrmGreenY      = WICPngChrmProperties($6);
   {$EXTERNALSYM WICPngChrmGreenY}
-  WICPngChrmBlueX          = WICPngChrmProperties($7);
+  WICPngChrmBlueX       = WICPngChrmProperties($7);
   {$EXTERNALSYM WICPngChrmBlueX}
-  WICPngChrmBlueY          = WICPngChrmProperties($8);
+  WICPngChrmBlueY       = WICPngChrmProperties($8);
   {$EXTERNALSYM WICPngChrmBlueY}
 
 
@@ -1153,11 +1217,13 @@ const
   //  WICPngHistProperties
   //=========================================================================*/
 type
+
   PWICPngHistProperties = ^WICPngHistProperties;
-  WICPngHistProperties = DWord;
+  WICPngHistProperties  = DWord;
   {$EXTERNALSYM WICPngHistProperties}
 const
-  WICPngHistFrequencies      = WICPngHistProperties($1);
+
+  WICPngHistFrequencies = WICPngHistProperties($1);
   {$EXTERNALSYM WICPngHistFrequencies}
 
 
@@ -1165,13 +1231,15 @@ const
   //  WICPngIccpProperties
   //=========================================================================*/
 type
+
   PWICPngIccpProperties = ^WICPngIccpProperties;
-  WICPngIccpProperties = DWord;
+  WICPngIccpProperties  = DWord;
   {$EXTERNALSYM WICPngIccpProperties}
 const
-  WICPngIccpProfileName      = WICPngIccpProperties($1);
+
+  WICPngIccpProfileName = WICPngIccpProperties($1);
   {$EXTERNALSYM WICPngIccpProfileName}
-  WICPngIccpProfileData      = WICPngIccpProperties($2);
+  WICPngIccpProfileData = WICPngIccpProperties($2);
   {$EXTERNALSYM WICPngIccpProfileData}
 
 
@@ -1179,11 +1247,13 @@ const
   //  WICPngSrgbProperties
   //=========================================================================*/
 type
+
   PWICPngSrgbProperties = ^WICPngSrgbProperties;
-  WICPngSrgbProperties = DWord;
+  WICPngSrgbProperties  = DWord;
   {$EXTERNALSYM WICPngSrgbProperties}
 const
-  WICPngSrgbRenderingIntent    = WICPngSrgbProperties($1);
+
+  WICPngSrgbRenderingIntent = WICPngSrgbProperties($1);
   {$EXTERNALSYM WICPngSrgbRenderingIntent}
 
 
@@ -1191,21 +1261,23 @@ const
   //  WICPngTimeProperties
   //=========================================================================*/
 type
+
   PWICPngTimeProperties = ^WICPngTimeProperties;
-  WICPngTimeProperties = DWord;
+  WICPngTimeProperties  = DWord;
   {$EXTERNALSYM WICPngTimeProperties}
 const
-  WICPngTimeYear           = WICPngTimeProperties($1);
+
+  WICPngTimeYear   = WICPngTimeProperties($1);
   {$EXTERNALSYM WICPngTimeYear}
-  WICPngTimeMonth          = WICPngTimeProperties($2);
+  WICPngTimeMonth  = WICPngTimeProperties($2);
   {$EXTERNALSYM WICPngTimeMonth}
-  WICPngTimeDay            = WICPngTimeProperties($3);
+  WICPngTimeDay    = WICPngTimeProperties($3);
   {$EXTERNALSYM WICPngTimeDay}
-  WICPngTimeHour           = WICPngTimeProperties($4);
+  WICPngTimeHour   = WICPngTimeProperties($4);
   {$EXTERNALSYM WICPngTimeHour}
-  WICPngTimeMinute         = WICPngTimeProperties($5);
+  WICPngTimeMinute = WICPngTimeProperties($5);
   {$EXTERNALSYM WICPngTimeMinute}
-  WICPngTimeSecond         = WICPngTimeProperties($6);
+  WICPngTimeSecond = WICPngTimeProperties($6);
   {$EXTERNALSYM WICPngTimeSecond}
 
 
@@ -1213,15 +1285,17 @@ const
   //  WICHeifProperties
   //=========================================================================*/
 type
+
   PWICHeifProperties = ^WICHeifProperties;
-  WICHeifProperties = DWord;
+  WICHeifProperties  = DWord;
   {$EXTERNALSYM WICHeifProperties}
 const
-  WICHeifOrientation                = WICHeifProperties($1);
+
+  WICHeifOrientation = WICHeifProperties($1);
   {$EXTERNALSYM WICHeifOrientation}
   // WICColor (VT_UI4).
   // The image is an layered image if this property is present and not VT_EMPTY.
-  WICHeifLayeredImageCanvasColor    = WICHeifProperties($2);
+  WICHeifLayeredImageCanvasColor = WICHeifProperties($2);
 
   // Array of POINT structures, specifying the coordinates of each layer image
   // in the canvas (VT_VECTOR | VT_UI8)
@@ -1232,10 +1306,12 @@ const
   //  WICHeifHdrProperties
   //=========================================================================*/
 type
+
   PWICHeifHdrProperties = ^WICHeifHdrProperties;
-  WICHeifHdrProperties = DWord;
+  WICHeifHdrProperties  = DWord;
   {$EXTERNALSYM WICHeifHdrProperties}
 const
+
   WICHeifHdrMaximumLuminanceLevel                 = WICHeifHdrProperties($1);
   {$EXTERNALSYM WICHeifHdrMaximumLuminanceLevel}
   WICHeifHdrMaximumFrameAverageLuminanceLevel     = WICHeifHdrProperties($2);
@@ -1252,11 +1328,13 @@ const
   //  WICWebpAnimProperties
   //=========================================================================*/
 type
+
   PWICWebpAnimProperties = ^WICWebpAnimProperties;
-  WICWebpAnimProperties = DWord;
+  WICWebpAnimProperties  = DWord;
   {$EXTERNALSYM WICWebpAnimProperties}
 const
-  WICWebpAnimLoopCount        = WICWebpAnimProperties($1);
+
+  WICWebpAnimLoopCount = WICWebpAnimProperties($1);
   {$EXTERNALSYM WICWebpAnimLoopCount}
 
 
@@ -1264,11 +1342,13 @@ const
   //  WICWebpAnmfProperties
   //=========================================================================*/
 type
+
   PWICWebpAnmfProperties = ^WICWebpAnmfProperties;
-  WICWebpAnmfProperties = DWord;
+  WICWebpAnmfProperties  = DWord;
   {$EXTERNALSYM WICWebpAnmfProperties}
 const
-  WICWebpAnmfFrameDuration      = WICWebpAnmfProperties($1);
+
+  WICWebpAnmfFrameDuration = WICWebpAnmfProperties($1);
   {$EXTERNALSYM WICWebpAnmfFrameDuration}
 
 
@@ -1276,28 +1356,32 @@ const
   //  WICWebpAnmfProperties
   //=========================================================================*/
 type
+
   PWICJpegXLAnimProperties = ^WICJpegXLAnimProperties;
   {$EXTERNALSYM WICJpegXLAnimProperties}
-  WICJpegXLAnimProperties = DWord;
+  WICJpegXLAnimProperties  = DWord;
 const
+
   {$EXTERNALSYM WICJpegXLAnimLoopCount}
-  WICJpegXLAnimLoopCount                       = WICJpegXLAnimProperties($1);
+  WICJpegXLAnimLoopCount                      = WICJpegXLAnimProperties($1);
   {$EXTERNALSYM WICJpegXLAnimFrameTicksPerSecondNumerator}
-  WICJpegXLAnimFrameTicksPerSecondNumerator    = WICJpegXLAnimProperties($2);
+  WICJpegXLAnimFrameTicksPerSecondNumerator   = WICJpegXLAnimProperties($2);
   {$EXTERNALSYM WICJpegXLAnimFrameTicksPerSecondDenominator}
-  WICJpegXLAnimFrameTicksPerSecondDenominator  = WICJpegXLAnimProperties($3);
+  WICJpegXLAnimFrameTicksPerSecondDenominator = WICJpegXLAnimProperties($3);
 
 
   //=========================================================================*\
   //  WICJpegXLAnimFrameProperties
   //=========================================================================*/
 type
+
   WICJpegXLAnimFrameProperties = DWord;
   {$EXTERNALSYM WICJpegXLAnimFrameProperties}
 const
-  WICJpegXLAnimFrameDurationInTicks            = WICJpegXLAnimFrameProperties($1);
+
+  WICJpegXLAnimFrameDurationInTicks = WICJpegXLAnimFrameProperties($1);
   {$EXTERNALSYM WICJpegXLAnimFrameDurationInTicks}
-  WICJpegXLAnimFrameName                       = WICJpegXLAnimFrameProperties($2);
+  WICJpegXLAnimFrameName            = WICJpegXLAnimFrameProperties($2);
   {$EXTERNALSYM WICJpegXLAnimFrameName}
 
 
@@ -1305,9 +1389,11 @@ const
   //  WICGainMapProperties
   //=========================================================================*/
 type
+
   WICGainMapProperties = DWord;
   {$EXTERNALSYM WICGainMapProperties}
 const
+
   WICGainMapMetadata = WICGainMapProperties($1);  // In ISO 21496-1 format
   {$EXTERNALSYM WICGainMapMetadata}
 
@@ -1316,13 +1402,15 @@ const
   //  WICSectionAccessLevel
   //=========================================================================*/
 type
+
   PWICSectionAccessLevel = ^WICSectionAccessLevel;
-  WICSectionAccessLevel         = DWord;
+  WICSectionAccessLevel  = DWord;
   {$EXTERNALSYM WICSectionAccessLevel}
 const
-  WICSectionAccessLevelRead       = WICSectionAccessLevel($1);
+
+  WICSectionAccessLevelRead      = WICSectionAccessLevel($1);
   {$EXTERNALSYM WICSectionAccessLevelRead}
-  WICSectionAccessLevelReadWrite  = WICSectionAccessLevel($3);
+  WICSectionAccessLevelReadWrite = WICSectionAccessLevel($3);
   {$EXTERNALSYM WICSectionAccessLevelReadWrite}
 
 
@@ -1330,10 +1418,12 @@ const
   //  WICPixelFormatNumericRepresentation
   //=========================================================================*/
 type
+
   PWICPixelFormatNumericRepresentation = ^WICPixelFormatNumericRepresentation;
-  WICPixelFormatNumericRepresentation = DWord;
+  WICPixelFormatNumericRepresentation  = DWord;
   {$EXTERNALSYM WICPixelFormatNumericRepresentation}
 const
+
   WICPixelFormatNumericRepresentationUnspecified     = WICPixelFormatNumericRepresentation(0);
   {$EXTERNALSYM WICPixelFormatNumericRepresentationUnspecified}
   WICPixelFormatNumericRepresentationIndexed         = WICPixelFormatNumericRepresentation($1);
@@ -1352,10 +1442,12 @@ const
   //  WICPlanarOptions
   //=========================================================================*/
 type
+
   PWICPlanarOptions = ^WICPlanarOptions;
-  WICPlanarOptions = DWord;
+  WICPlanarOptions  = DWord;
   {$EXTERNALSYM WICPlanarOptions}
 const
+
   WICPlanarOptionsDefault             = WICPlanarOptions(0);
   {$EXTERNALSYM WICPlanarOptionsDefault}
   WICPlanarOptionsPreserveSubsampling = WICPlanarOptions($1);
@@ -1366,10 +1458,12 @@ const
   //  WICJpegIndexingOptions
   //=========================================================================*/
 type
+
   PWICJpegIndexingOptions = ^WICJpegIndexingOptions;
-  WICJpegIndexingOptions = DWord;
+  WICJpegIndexingOptions  = DWord;
   {$EXTERNALSYM WICJpegIndexingOptions}
 const
+
   WICJpegIndexingOptionsGenerateOnDemand = WICJpegIndexingOptions(0);
   {$EXTERNALSYM WICJpegIndexingOptionsGenerateOnDemand}
   WICJpegIndexingOptionsGenerateOnLoad   = WICJpegIndexingOptions($1);
@@ -1380,10 +1474,12 @@ const
   //  WICJpegTransferMatrix
   //=========================================================================*/
 type
+
   PWICJpegTransferMatrix = ^WICJpegTransferMatrix;
-  WICJpegTransferMatrix = DWord;
+  WICJpegTransferMatrix  = DWord;
   {$EXTERNALSYM WICJpegTransferMatrix}
 const
+
   WICJpegTransferMatrixIdentity = WICJpegTransferMatrix(0);
   {$EXTERNALSYM WICJpegTransferMatrixIdentity}
   WICJpegTransferMatrixBT601    = WICJpegTransferMatrix($1);
@@ -1394,10 +1490,12 @@ const
   //  WICJpegScanType
   //=========================================================================*/
 type
+
   PWICJpegScanType = ^WICJpegScanType;
-  WICJpegScanType = DWord;
+  WICJpegScanType  = DWord;
   {$EXTERNALSYM WICJpegScanType}
 const
+
   WICJpegScanTypeInterleaved      = WICJpegScanType(0);
   {$EXTERNALSYM WICJpegScanTypeInterleaved}
   WICJpegScanTypePlanarComponents = WICJpegScanType($1);
@@ -1410,10 +1508,12 @@ const
   //  WICTiffCompressionOption
   //=========================================================================*/
 type
+
   PWICTiffCompressionOption = ^WICTiffCompressionOption;
-  WICTiffCompressionOption = DWord;
+  WICTiffCompressionOption  = DWord;
   {$EXTERNALSYM WICTiffCompressionOption}
 const
+
   WICTiffCompressionDontCare         = WICTiffCompressionOption(0);
   {$EXTERNALSYM WICTiffCompressionDontCare}
   WICTiffCompressionNone             = WICTiffCompressionOption($1);
@@ -1436,19 +1536,21 @@ const
   //  WICJpegYCrCbSubsamplingOption
   //=========================================================================*/
 type
+
   PWICJpegYCrCbSubsamplingOption = ^WICJpegYCrCbSubsamplingOption;
-  WICJpegYCrCbSubsamplingOption = DWord;
+  WICJpegYCrCbSubsamplingOption  = DWord;
   {$EXTERNALSYM WICJpegYCrCbSubsamplingOption}
 const
-  WICJpegYCrCbSubsamplingDefault  = WICJpegYCrCbSubsamplingOption(0);
+
+  WICJpegYCrCbSubsamplingDefault = WICJpegYCrCbSubsamplingOption(0);
   {$EXTERNALSYM WICJpegYCrCbSubsamplingDefault}
-  WICJpegYCrCbSubsampling420      = WICJpegYCrCbSubsamplingOption($1);
+  WICJpegYCrCbSubsampling420     = WICJpegYCrCbSubsamplingOption($1);
   {$EXTERNALSYM WICJpegYCrCbSubsampling420}
-  WICJpegYCrCbSubsampling422      = WICJpegYCrCbSubsamplingOption($2);
+  WICJpegYCrCbSubsampling422     = WICJpegYCrCbSubsamplingOption($2);
   {$EXTERNALSYM WICJpegYCrCbSubsampling422}
-  WICJpegYCrCbSubsampling444      = WICJpegYCrCbSubsamplingOption($3);
+  WICJpegYCrCbSubsampling444     = WICJpegYCrCbSubsamplingOption($3);
   {$EXTERNALSYM WICJpegYCrCbSubsampling444}
-  WICJpegYCrCbSubsampling440      = WICJpegYCrCbSubsamplingOption($4);
+  WICJpegYCrCbSubsampling440     = WICJpegYCrCbSubsamplingOption($4);
   {$EXTERNALSYM WICJpegYCrCbSubsampling440}
 
 
@@ -1456,23 +1558,25 @@ const
   //  WICPngFilterOption
   //=========================================================================*/
 type
+
   PWICPngFilterOption = ^WICPngFilterOption;
-  WICPngFilterOption = DWord;
+  WICPngFilterOption  = DWord;
   {$EXTERNALSYM WICPngFilterOption}
 const
-  WICPngFilterUnspecified    = WICPngFilterOption(0);
+
+  WICPngFilterUnspecified = WICPngFilterOption(0);
   {$EXTERNALSYM WICPngFilterUnspecified}
-  WICPngFilterNone           = WICPngFilterOption($1);
+  WICPngFilterNone        = WICPngFilterOption($1);
   {$EXTERNALSYM WICPngFilterNone}
-  WICPngFilterSub            = WICPngFilterOption($2);
+  WICPngFilterSub         = WICPngFilterOption($2);
   {$EXTERNALSYM WICPngFilterSub}
-  WICPngFilterUp             = WICPngFilterOption($3);
+  WICPngFilterUp          = WICPngFilterOption($3);
   {$EXTERNALSYM WICPngFilterUp}
-  WICPngFilterAverage        = WICPngFilterOption($4);
+  WICPngFilterAverage     = WICPngFilterOption($4);
   {$EXTERNALSYM WICPngFilterAverage}
-  WICPngFilterPaeth          = WICPngFilterOption($5);
+  WICPngFilterPaeth       = WICPngFilterOption($5);
   {$EXTERNALSYM WICPngFilterPaeth}
-  WICPngFilterAdaptive       = WICPngFilterOption($6);
+  WICPngFilterAdaptive    = WICPngFilterOption($6);
   {$EXTERNALSYM WICPngFilterAdaptive}
 
 
@@ -1480,8 +1584,9 @@ const
   //  WICHeifCompressionOption
   //=========================================================================*/
 type
+
   PWICHeifCompressionOption = ^WICHeifCompressionOption;
-  WICHeifCompressionOption = DWord;
+  WICHeifCompressionOption  = DWord;
   {$EXTERNALSYM WICHeifCompressionOption}
 const
 
@@ -1505,31 +1610,33 @@ const
   //  WICNamedWhitePoint
   //=========================================================================*/
 type
+
   PWICNamedWhitePoint = ^WICNamedWhitePoint;
-  WICNamedWhitePoint = DWord;
+  WICNamedWhitePoint  = DWord;
   {$EXTERNALSYM WICNamedWhitePoint}
 const
-  WICWhitePointDefault           = WICNamedWhitePoint($1);
+
+  WICWhitePointDefault          = WICNamedWhitePoint($1);
   {$EXTERNALSYM WICWhitePointDefault}
-  WICWhitePointDaylight          = WICNamedWhitePoint($2);
+  WICWhitePointDaylight         = WICNamedWhitePoint($2);
   {$EXTERNALSYM WICWhitePointDaylight}
-  WICWhitePointCloudy            = WICNamedWhitePoint($4);
+  WICWhitePointCloudy           = WICNamedWhitePoint($4);
   {$EXTERNALSYM WICWhitePointCloudy}
-  WICWhitePointShade             = WICNamedWhitePoint($8);
+  WICWhitePointShade            = WICNamedWhitePoint($8);
   {$EXTERNALSYM WICWhitePointShade}
-  WICWhitePointTungsten          = WICNamedWhitePoint($10);
+  WICWhitePointTungsten         = WICNamedWhitePoint($10);
   {$EXTERNALSYM WICWhitePointTungsten}
-  WICWhitePointFluorescent       = WICNamedWhitePoint($20);
+  WICWhitePointFluorescent      = WICNamedWhitePoint($20);
   {$EXTERNALSYM WICWhitePointFluorescent}
-  WICWhitePointFlash             = WICNamedWhitePoint($40);
+  WICWhitePointFlash            = WICNamedWhitePoint($40);
   {$EXTERNALSYM WICWhitePointFlash}
-  WICWhitePointUnderwater        = WICNamedWhitePoint($80);
+  WICWhitePointUnderwater       = WICNamedWhitePoint($80);
   {$EXTERNALSYM WICWhitePointUnderwater}
-  WICWhitePointCustom            = WICNamedWhitePoint($100);  // when using a picture (grey-card) as white-balance
+  WICWhitePointCustom           = WICNamedWhitePoint($100);  // when using a picture (grey-card) as white-balance
   {$EXTERNALSYM WICWhitePointCustom}
-  WICWhitePointAutoWhiteBalance  = WICNamedWhitePoint($200);
+  WICWhitePointAutoWhiteBalance = WICNamedWhitePoint($200);
   {$EXTERNALSYM WICWhitePointAutoWhiteBalance}
-  WICWhitePointAsShot            = WICWhitePointDefault;
+  WICWhitePointAsShot           = WICWhitePointDefault;
   {$EXTERNALSYM WICWhitePointAsShot}
 
 
@@ -1537,10 +1644,12 @@ const
   //  WICRawCapabilities
   //=========================================================================*/
 type
+
   PWICRawCapabilities = ^WICRawCapabilities;
-  WICRawCapabilities = DWord;
+  WICRawCapabilities  = DWord;
   {$EXTERNALSYM WICRawCapabilities}
 const
+
   WICRawCapabilityNotSupported   = WICRawCapabilities(0);
   {$EXTERNALSYM WICRawCapabilityNotSupported}
   WICRawCapabilityGetSupported   = WICRawCapabilities($1);
@@ -1553,10 +1662,12 @@ const
   //  WICRawRotationCapabilities
   //=========================================================================*/
 type
+
   PWICRawRotationCapabilities = ^WICRawRotationCapabilities;
-  WICRawRotationCapabilities = DWord;
+  WICRawRotationCapabilities  = DWord;
   {$EXTERNALSYM WICRawRotationCapabilities}
 const
+
   WICRawRotationCapabilityNotSupported           = WICRawRotationCapabilities(0);
   {$EXTERNALSYM WICRawRotationCapabilityNotSupported}
   WICRawRotationCapabilityGetSupported           = WICRawRotationCapabilities($1);
@@ -1571,8 +1682,9 @@ const
   //  WICRawCapabilitesInfo
   //=========================================================================*/
 type
+
   PWICRawCapabilitiesInfo = ^WICRawCapabilitiesInfo;
-  WICRawCapabilitiesInfo = record
+  WICRawCapabilitiesInfo  = record
     cbSize: UINT;
     CodecMajorVersion: UINT;
     CodecMinorVersion: UINT;
@@ -1599,15 +1711,17 @@ type
   //  WICRawParameterSet
   //=========================================================================*/
 type
+
   PWICRawParameterSet = ^WICRawParameterSet;
-  WICRawParameterSet = DWord;
+  WICRawParameterSet  = DWord;
   {$EXTERNALSYM WICRawParameterSet}
 const
-  WICAsShotParameterSet          = WICRawParameterSet($1);
+
+  WICAsShotParameterSet       = WICRawParameterSet($1);
   {$EXTERNALSYM WICAsShotParameterSet}
-  WICUserAdjustedParameterSet    = WICRawParameterSet($2);
+  WICUserAdjustedParameterSet = WICRawParameterSet($2);
   {$EXTERNALSYM WICUserAdjustedParameterSet}
-  WICAutoAdjustedParameterSet    = WICRawParameterSet($3);
+  WICAutoAdjustedParameterSet = WICRawParameterSet($3);
   {$EXTERNALSYM WICAutoAdjustedParameterSet}
 
 
@@ -1615,15 +1729,17 @@ const
   //  WICRawRenderMode
   //=========================================================================*/
 type
+
   PWICRawRenderMode = ^WICRawRenderMode;
-  WICRawRenderMode = DWord;
+  WICRawRenderMode  = DWord;
   {$EXTERNALSYM WICRawRenderMode}
 const
-  WICRawRenderModeDraft        = WICRawRenderMode($1);
+
+  WICRawRenderModeDraft       = WICRawRenderMode($1);
   {$EXTERNALSYM WICRawRenderModeDraft}
-  WICRawRenderModeNormal       = WICRawRenderMode($2);
+  WICRawRenderModeNormal      = WICRawRenderMode($2);
   {$EXTERNALSYM WICRawRenderModeNormal}
-  WICRawRenderModeBestQuality  = WICRawRenderMode($3);
+  WICRawRenderModeBestQuality = WICRawRenderMode($3);
   {$EXTERNALSYM WICRawRenderModeBestQuality}
 
 
@@ -1631,8 +1747,9 @@ const
   //  WICRawToneCurvePoint
   //=========================================================================*/
 type
+
   PWICRawToneCurvePoint = ^WICRawToneCurvePoint;
-  WICRawToneCurvePoint = record
+  WICRawToneCurvePoint  = record
     Input: Double;
     Output: Double;
   end;
@@ -1643,7 +1760,7 @@ type
   //  WICRawToneCurve
   //=========================================================================*/
   PWICRawToneCurve = ^WICRawToneCurve;
-  WICRawToneCurve = record
+  WICRawToneCurve  = record
     cPoints: UINT;
     aPoints: array[0..0] of WICRawToneCurvePoint;
   end;
@@ -1654,6 +1771,7 @@ type
   //  IWICDevelopRawNotificationCallback
   //=========================================================================*/
 const
+
   WICRawChangeNotification_ExposureCompensation    = $00000001;
   {$EXTERNALSYM WICRawChangeNotification_ExposureCompensation}
   WICRawChangeNotification_NamedWhitePoint         = $00000002;
@@ -1688,17 +1806,19 @@ const
   //  WICDdsDimension
   //=========================================================================*/
 type
+
   PWICDdsDimension = ^WICDdsDimension;
-  WICDdsDimension = DWord;
+  WICDdsDimension  = DWord;
   {$EXTERNALSYM WICDdsDimension}
 const
-  WICDdsTexture1D           = WICDdsDimension(0);
+
+  WICDdsTexture1D   = WICDdsDimension(0);
   {$EXTERNALSYM WICDdsTexture1D}
-  WICDdsTexture2D           = WICDdsDimension($1);
+  WICDdsTexture2D   = WICDdsDimension($1);
   {$EXTERNALSYM WICDdsTexture2D}
-  WICDdsTexture3D           = WICDdsDimension($2);
+  WICDdsTexture3D   = WICDdsDimension($2);
   {$EXTERNALSYM WICDdsTexture3D}
-  WICDdsTextureCube         = WICDdsDimension($3);
+  WICDdsTextureCube = WICDdsDimension($3);
   {$EXTERNALSYM WICDdsTextureCube}
 
 
@@ -1706,10 +1826,12 @@ const
   //  WICDdsAlphaMode
   //=========================================================================*/
 type
+
   PWICDdsAlphaMode = ^WICDdsAlphaMode;
-  WICDdsAlphaMode = DWord;
+  WICDdsAlphaMode  = DWord;
   {$EXTERNALSYM WICDdsAlphaMode}
 const
+
   WICDdsAlphaModeUnknown       = WICDdsAlphaMode(0);
   {$EXTERNALSYM WICDdsAlphaModeUnknown}
   WICDdsAlphaModeStraight      = WICDdsAlphaMode($1);
@@ -1728,152 +1850,152 @@ const
 type
 
   PREFWICPixelFormatGUID = ^REFWICPixelFormatGUID;
-  REFWICPixelFormatGUID = TGUID;
+  REFWICPixelFormatGUID  = TGUID;
   {$EXTERNALSYM REFWICPixelFormatGUID}
 
   PWICPixelFormatGUID = ^WICPixelFormatGUID;
-  WICPixelFormatGUID = TGUID;
+  WICPixelFormatGUID  = TGUID;
   {$EXTERNALSYM WICPixelFormatGUID}
 
 
   //* Forward Interface Declarations *//
 
   PIWICPalette = ^IWICPalette;
-  IWICPalette = interface;
+  IWICPalette  = interface;
 
   PIWICBitmapSource = ^IWICBitmapSource;
-  IWICBitmapSource = interface;
+  IWICBitmapSource  = interface;
 
   PIWICFormatConverter = ^IWICFormatConverter;
-  IWICFormatConverter = interface;
+  IWICFormatConverter  = interface;
 
   PIWICPlanarFormatConverter = ^IWICPlanarFormatConverter;
-  IWICPlanarFormatConverter = interface;
+  IWICPlanarFormatConverter  = interface;
 
   PIWICBitmapScaler = ^IWICBitmapScaler;
-  IWICBitmapScaler = interface;
+  IWICBitmapScaler  = interface;
 
   PIWICBitmapClipper = ^IWICBitmapClipper;
-  IWICBitmapClipper = interface;
+  IWICBitmapClipper  = interface;
 
   PIWICBitmapFlipRotator = ^IWICBitmapFlipRotator;
-  IWICBitmapFlipRotator = interface;
+  IWICBitmapFlipRotator  = interface;
 
 { 10.0.28000.0  }
   PIWICBitmapToneMapper = ^IWICBitmapToneMapper;
-  IWICBitmapToneMapper = interface;
+  IWICBitmapToneMapper  = interface;
 
   PIWICBitmapLock = ^IWICBitmapLock;
-  IWICBitmapLock = interface;
+  IWICBitmapLock  = interface;
 
   PIWICBitmap = ^IWICBitmap;
-  IWICBitmap = interface;
+  IWICBitmap  = interface;
 
   PIWICColorContext = ^IWICColorContext;
-  IWICColorContext = interface;
+  IWICColorContext  = interface;
 
   PIWICColorTransform = ^IWICColorTransform;
-  IWICColorTransform = interface;
+  IWICColorTransform  = interface;
 
   PIWICFastMetadataEncoder = ^IWICFastMetadataEncoder;
-  IWICFastMetadataEncoder = interface;
+  IWICFastMetadataEncoder  = interface;
 
   PIWICStream = ^IWICStream;
-  IWICStream = interface;
+  IWICStream  = interface;
 
   PIWICEnumMetadataItem = ^IWICEnumMetadataItem;
-  IWICEnumMetadataItem = interface;
+  IWICEnumMetadataItem  = interface;
 
   PIWICMetadataQueryReader = ^IWICMetadataQueryReader;
-  IWICMetadataQueryReader = interface;
+  IWICMetadataQueryReader  = interface;
 
   PIWICMetadataQueryWriter = ^IWICMetadataQueryWriter;
-  IWICMetadataQueryWriter = interface;
+  IWICMetadataQueryWriter  = interface;
 
   PIWICBitmapEncoder = ^IWICBitmapEncoder;
-  IWICBitmapEncoder = interface;
+  IWICBitmapEncoder  = interface;
 
   PIWICBitmapFrameEncode = ^IWICBitmapFrameEncode;
-  IWICBitmapFrameEncode = interface;
+  IWICBitmapFrameEncode  = interface;
 
   PIWICPlanarBitmapFrameEncode = ^IWICPlanarBitmapFrameEncode;
-  IWICPlanarBitmapFrameEncode = interface;
+  IWICPlanarBitmapFrameEncode  = interface;
 
   PIWICImageEncoder = ^IWICImageEncoder;
-  IWICImageEncoder = interface;
+  IWICImageEncoder  = interface;
 
   PIWICBitmapDecoder = ^IWICBitmapDecoder;
-  IWICBitmapDecoder = interface;
+  IWICBitmapDecoder  = interface;
 
   PIWICBitmapSourceTransform = ^IWICBitmapSourceTransform;
-  IWICBitmapSourceTransform = interface;
+  IWICBitmapSourceTransform  = interface;
 
   PIWICPlanarBitmapSourceTransform = ^IWICPlanarBitmapSourceTransform;
-  IWICPlanarBitmapSourceTransform = interface;
+  IWICPlanarBitmapSourceTransform  = interface;
 
   PIWICBitmapFrameDecode = ^IWICBitmapFrameDecode;
-  IWICBitmapFrameDecode = interface;
+  IWICBitmapFrameDecode  = interface;
 
   PIWICProgressiveLevelControl = ^IWICProgressiveLevelControl;
-  IWICProgressiveLevelControl = interface;
+  IWICProgressiveLevelControl  = interface;
 
   PIWICDisplayAdaptationControl = ^IWICDisplayAdaptationControl;
-  IWICDisplayAdaptationControl = interface;
+  IWICDisplayAdaptationControl  = interface;
 
   PIWICDisplayAdaptationControl2 = ^IWICDisplayAdaptationControl2;
-  IWICDisplayAdaptationControl2 = interface;
+  IWICDisplayAdaptationControl2  = interface;
 
 { 10.0.28000.0  }
   PIWICD3DTextureSource = ^IWICD3DTextureSource;
-  IWICD3DTextureSource = interface;
+  IWICD3DTextureSource  = interface;
 
   PIWICProgressCallback = ^IWICProgressCallback;
-  IWICProgressCallback = interface;
+  IWICProgressCallback  = interface;
 
   PIWICBitmapCodecProgressNotification = ^IWICBitmapCodecProgressNotification;
-  IWICBitmapCodecProgressNotification = interface;
+  IWICBitmapCodecProgressNotification  = interface;
 
   PIWICComponentInfo = ^IWICComponentInfo;
-  IWICComponentInfo = interface;
+  IWICComponentInfo  = interface;
 
   PIWICFormatConverterInfo = ^IWICFormatConverterInfo;
-  IWICFormatConverterInfo = interface;
+  IWICFormatConverterInfo  = interface;
 
   PIWICBitmapCodecInfo = ^IWICBitmapCodecInfo;
-  IWICBitmapCodecInfo = interface;
+  IWICBitmapCodecInfo  = interface;
 
   PIWICBitmapEncoderInfo = ^IWICBitmapEncoderInfo;
-  IWICBitmapEncoderInfo = interface;
+  IWICBitmapEncoderInfo  = interface;
 
   PIWICBitmapDecoderInfo = ^IWICBitmapDecoderInfo;
-  IWICBitmapDecoderInfo = interface;
+  IWICBitmapDecoderInfo  = interface;
 
   PIWICPixelFormatInfo = ^IWICPixelFormatInfo;
-  IWICPixelFormatInfo = interface;
+  IWICPixelFormatInfo  = interface;
 
   PIWICPixelFormatInfo2 = ^IWICPixelFormatInfo2;
-  IWICPixelFormatInfo2 = interface;
+  IWICPixelFormatInfo2  = interface;
 
   PIWICImagingFactory = ^IWICImagingFactory;
-  IWICImagingFactory = interface;
+  IWICImagingFactory  = interface;
 
   PIWICImagingFactory2 = ^IWICImagingFactory2;
-  IWICImagingFactory2 = interface;
+  IWICImagingFactory2  = interface;
 
 { 10.0.28000.0  }
   PIWICImagingFactory3 = ^IWICImagingFactory3;
-  IWICImagingFactory3 = interface;
+  IWICImagingFactory3  = interface;
 
 
   D2D1_PIXEL_FORMAT = WinApi.DirectX.DCommon.D2D1_PIXEL_FORMAT;
   {$EXTERNALSYM D2D1_PIXEL_FORMAT}
 
   PWICColor = ^WICColor;
-  WICColor = UINT32;
+  WICColor  = UINT32;
   {$EXTERNALSYM WICColor}
 
   PWICRect = ^WICRect;
-  WICRect = record
+  WICRect  = record
     X: Integer;
     Y: Integer;
     Width: Integer;
@@ -1882,14 +2004,14 @@ type
   {$EXTERNALSYM WICRect}
 
 
-  WICInProcPointer = PByte;
+  WICInProcPointer  = PByte;
   {$EXTERNALSYM WICInProcPointer}
   PWICInProcPointer = ^WICInProcPointer;
   {$EXTERNALSYM PWICInProcPointer}
 
 
   PWICBitmapPattern = ^WICBitmapPattern;
-  WICBitmapPattern = record
+  WICBitmapPattern  = record
     Position: ULARGE_INTEGER;
     Length: ULONG;
     Pattern: PByte;
@@ -1904,7 +2026,7 @@ type
 //#if (_WIN32_WINNT >= _WIN32_WINNT_WIN8) or defined(_WIN7_PLATFORM_UPDATE)
 
   PWICImageParameters = ^WICImageParameters;
-  WICImageParameters = record
+  WICImageParameters  = record
     PixelFormat: D2D1_PIXEL_FORMAT;
     DpiX: Single;
     DpiY: Single;
@@ -1918,7 +2040,7 @@ type
 //#endif
 
   PWICBitmapPlaneDescription = ^WICBitmapPlaneDescription;
-  WICBitmapPlaneDescription = record
+  WICBitmapPlaneDescription  = record
     Format: WICPixelFormatGUID;
     Width: UINT;
     Height: UINT;
@@ -1926,7 +2048,7 @@ type
   {$EXTERNALSYM WICBitmapPlaneDescription}
 
   PWICBitmapPlane = ^WICBitmapPlane;
-  WICBitmapPlane = record
+  WICBitmapPlane  = record
     Format: WICPixelFormatGUID;
     pbBuffer: PByte;
     { [size_is] }
@@ -1936,7 +2058,7 @@ type
   {$EXTERNALSYM WICBitmapPlane}
 
   PWICJpegFrameHeader = ^WICJpegFrameHeader;
-  WICJpegFrameHeader = record
+  WICJpegFrameHeader  = record
     Width: UINT;
     Height: UINT;
     TransferMatrix: WICJpegTransferMatrix;
@@ -1950,7 +2072,7 @@ type
   {$EXTERNALSYM WICJpegFrameHeader}
 
   PWICJpegScanHeader = ^WICJpegScanHeader;
-  WICJpegScanHeader = record
+  WICJpegScanHeader  = record
     cComponents: UINT;
     { [range] }
     RestartInterval: UINT;
@@ -1964,7 +2086,6 @@ type
   {$EXTERNALSYM WICJpegScanHeader}
 
 
-
   // Interface IWICPalette
   // =====================
   //
@@ -1973,11 +2094,15 @@ type
   IWICPalette = interface(IUnknown)
   ['{00000040-a8f2-4877-ba0a-fd2b6645fb94}']
     // SDK native virtual methods; optional buffers and arrays use pointer parameters.
-    function InitializePredefined(ePaletteType: WICBitmapPaletteType; fAddTransparentColor: BOOL): HRESULT; stdcall;
+    function InitializePredefined(ePaletteType: WICBitmapPaletteType;
+                                  fAddTransparentColor: BOOL): HRESULT; stdcall;
 
-    function InitializeCustom(pColors: PWICColor; cCount: UINT): HRESULT; stdcall;
+    function InitializeCustom(pColors: PWICColor;
+                              cCount: UINT): HRESULT; stdcall;
 
-    function InitializeFromBitmap(pISurface: IWICBitmapSource; cCount: UINT; fAddTransparentColor: BOOL): HRESULT; stdcall;
+    function InitializeFromBitmap(pISurface: IWICBitmapSource;
+                                  cCount: UINT;
+                                  fAddTransparentColor: BOOL): HRESULT; stdcall;
 
     function InitializeFromPalette(pIPalette: IWICPalette): HRESULT; stdcall;
 
@@ -1985,7 +2110,9 @@ type
 
     function GetColorCount(pcCount: PUINT): HRESULT; stdcall;
 
-    function GetColors(cCount: UINT; pColors: PWICColor; pcActualColors: PUINT): HRESULT; stdcall;
+    function GetColors(cCount: UINT;
+                       pColors: PWICColor;
+                       pcActualColors: PUINT): HRESULT; stdcall;
 
     function IsBlackWhite(pfIsBlackWhite: PBOOL): HRESULT; stdcall;
 
@@ -1997,7 +2124,6 @@ type
   {$EXTERNALSYM IID_IWICPalette}
 
 
-
   // Interface IWICBitmapSource
   // ==========================
   //
@@ -2006,19 +2132,23 @@ type
   IWICBitmapSource = interface(IUnknown)
   ['{00000120-a8f2-4877-ba0a-fd2b6645fb94}']
     // SDK native virtual methods; optional buffers and arrays use pointer parameters.
-    function GetSize(puiWidth: PUINT; puiHeight: PUINT): HRESULT; stdcall;
+    function GetSize(puiWidth: PUINT;
+                     puiHeight: PUINT): HRESULT; stdcall;
 
     function GetPixelFormat(pPixelFormat: PWICPixelFormatGUID): HRESULT; stdcall;
 
-    function GetResolution(pDpiX: PDouble; pDpiY: PDouble): HRESULT; stdcall;
+    function GetResolution(pDpiX: PDouble;
+                           pDpiY: PDouble): HRESULT; stdcall;
 
     function CopyPalette(pIPalette: IWICPalette): HRESULT; stdcall;
 
-    function CopyPixels(prc: PWICRect; cbStride: UINT; cbBufferSize: UINT; pbBuffer: PByte): HRESULT; stdcall;
+    function CopyPixels(prc: PWICRect;
+                        cbStride: UINT;
+                        cbBufferSize: UINT;
+                        pbBuffer: PByte): HRESULT; stdcall;
   end;
   IID_IWICBitmapSource = IWICBitmapSource;
   {$EXTERNALSYM IID_IWICBitmapSource}
-
 
 
   // Interface IWICFormatConverter
@@ -2029,13 +2159,19 @@ type
   IWICFormatConverter = interface(IWICBitmapSource)
   ['{00000301-a8f2-4877-ba0a-fd2b6645fb94}']
     // SDK native virtual methods; optional buffers and arrays use pointer parameters.
-    function Initialize(pISource: IWICBitmapSource; const dstFormat: WICPixelFormatGUID; dither: WICBitmapDitherType; pIPalette: IWICPalette; alphaThresholdPercent: Double; paletteTranslate: WICBitmapPaletteType): HRESULT; stdcall;
+    function Initialize(pISource: IWICBitmapSource;
+                        const dstFormat: WICPixelFormatGUID;
+                        dither: WICBitmapDitherType;
+                        pIPalette: IWICPalette;
+                        alphaThresholdPercent: Double;
+                        paletteTranslate: WICBitmapPaletteType): HRESULT; stdcall;
 
-    function CanConvert(const srcPixelFormat: WICPixelFormatGUID; const dstPixelFormat: WICPixelFormatGUID; pfCanConvert: PBOOL): HRESULT; stdcall;
+    function CanConvert(const srcPixelFormat: WICPixelFormatGUID;
+                        const dstPixelFormat: WICPixelFormatGUID;
+                        pfCanConvert: PBOOL): HRESULT; stdcall;
   end;
   IID_IWICFormatConverter = IWICFormatConverter;
   {$EXTERNALSYM IID_IWICFormatConverter}
-
 
 
   // Interface IWICPlanarFormatConverter
@@ -2046,13 +2182,21 @@ type
   IWICPlanarFormatConverter = interface(IWICBitmapSource)
   ['{BEBEE9CB-83B0-4DCC-8132-B0AAA55EAC96}']
     // SDK native virtual methods; optional buffers and arrays use pointer parameters.
-    function Initialize(ppPlanes: PIWICBitmapSource; cPlanes: UINT; const dstFormat: WICPixelFormatGUID; dither: WICBitmapDitherType; pIPalette: IWICPalette; alphaThresholdPercent: Double; paletteTranslate: WICBitmapPaletteType): HRESULT; stdcall;
+    function Initialize(ppPlanes: PIWICBitmapSource;
+                        cPlanes: UINT;
+                        const dstFormat: WICPixelFormatGUID;
+                        dither: WICBitmapDitherType;
+                        pIPalette: IWICPalette;
+                        alphaThresholdPercent: Double;
+                        paletteTranslate: WICBitmapPaletteType): HRESULT; stdcall;
 
-    function CanConvert(pSrcPixelFormats: PWICPixelFormatGUID; cSrcPlanes: UINT; const dstPixelFormat: WICPixelFormatGUID; pfCanConvert: PBOOL): HRESULT; stdcall;
+    function CanConvert(pSrcPixelFormats: PWICPixelFormatGUID;
+                        cSrcPlanes: UINT;
+                        const dstPixelFormat: WICPixelFormatGUID;
+                        pfCanConvert: PBOOL): HRESULT; stdcall;
   end;
   IID_IWICPlanarFormatConverter = IWICPlanarFormatConverter;
   {$EXTERNALSYM IID_IWICPlanarFormatConverter}
-
 
 
   // Interface IWICBitmapScaler
@@ -2063,11 +2207,13 @@ type
   IWICBitmapScaler = interface(IWICBitmapSource)
   ['{00000302-a8f2-4877-ba0a-fd2b6645fb94}']
     // SDK native virtual methods; optional buffers and arrays use pointer parameters.
-    function Initialize(pISource: IWICBitmapSource; uiWidth: UINT; uiHeight: UINT; mode: WICBitmapInterpolationMode): HRESULT; stdcall;
+    function Initialize(pISource: IWICBitmapSource;
+                        uiWidth: UINT;
+                        uiHeight: UINT;
+                        mode: WICBitmapInterpolationMode): HRESULT; stdcall;
   end;
   IID_IWICBitmapScaler = IWICBitmapScaler;
   {$EXTERNALSYM IID_IWICBitmapScaler}
-
 
 
   // Interface IWICBitmapClipper
@@ -2078,11 +2224,11 @@ type
   IWICBitmapClipper = interface(IWICBitmapSource)
   ['{E4FBCF03-223D-4e81-9333-D635556DD1B5}']
     // SDK native virtual methods; optional buffers and arrays use pointer parameters.
-    function Initialize(pISource: IWICBitmapSource; prc: PWICRect): HRESULT; stdcall;
+    function Initialize(pISource: IWICBitmapSource;
+                        prc: PWICRect): HRESULT; stdcall;
   end;
   IID_IWICBitmapClipper = IWICBitmapClipper;
   {$EXTERNALSYM IID_IWICBitmapClipper}
-
 
 
   // Interface IWICBitmapFlipRotator
@@ -2093,7 +2239,8 @@ type
   IWICBitmapFlipRotator = interface(IWICBitmapSource)
   ['{5009834F-2D6A-41ce-9E1B-17C5AFF7A782}']
     // SDK native virtual methods; optional buffers and arrays use pointer parameters.
-    function Initialize(pISource: IWICBitmapSource; options: WICBitmapTransformOptions): HRESULT; stdcall;
+    function Initialize(pISource: IWICBitmapSource;
+                        options: WICBitmapTransformOptions): HRESULT; stdcall;
   end;
   IID_IWICBitmapFlipRotator = IWICBitmapFlipRotator;
   {$EXTERNALSYM IID_IWICBitmapFlipRotator}
@@ -2106,13 +2253,18 @@ type
   IWICBitmapToneMapper = interface(IWICBitmapSource)
   ['{44728ded-1edf-4fe9-b50b-c89a264c9439}']
     // SDK native virtual methods; optional buffers and arrays use pointer parameters.
-    function InitializeForHdrTarget(pISource: IWICBitmapSource; const guidDstFormat: WICPixelFormatGUID; fLuminanceInNits: Single; fWhiteLevelInNits: Single; mode: WICBitmapToneMappingMode): HRESULT; stdcall;
+    function InitializeForHdrTarget(pISource: IWICBitmapSource;
+                                    const guidDstFormat: WICPixelFormatGUID;
+                                    fLuminanceInNits: Single;
+                                    fWhiteLevelInNits: Single;
+                                    mode: WICBitmapToneMappingMode): HRESULT; stdcall;
 
-    function InitializeForSdrTarget(pISource: IWICBitmapSource; const guidDstFormat: WICPixelFormatGUID; mode: WICBitmapToneMappingMode): HRESULT; stdcall;
+    function InitializeForSdrTarget(pISource: IWICBitmapSource;
+                                    const guidDstFormat: WICPixelFormatGUID;
+                                    mode: WICBitmapToneMappingMode): HRESULT; stdcall;
   end;
   IID_IWICBitmapToneMapper = IWICBitmapToneMapper;
   {$EXTERNALSYM IID_IWICBitmapToneMapper}
-
 
 
   // Interface IWICBitmapLock
@@ -2123,17 +2275,18 @@ type
   IWICBitmapLock = interface(IUnknown)
   ['{00000123-a8f2-4877-ba0a-fd2b6645fb94}']
     // SDK native virtual methods; optional buffers and arrays use pointer parameters.
-    function GetSize(puiWidth: PUINT; puiHeight: PUINT): HRESULT; stdcall;
+    function GetSize(puiWidth: PUINT;
+                     puiHeight: PUINT): HRESULT; stdcall;
 
     function GetStride(pcbStride: PUINT): HRESULT; stdcall;
 
-    function GetDataPointer(pcbBufferSize: PUINT; ppbData: PWICInProcPointer): HRESULT; stdcall;
+    function GetDataPointer(pcbBufferSize: PUINT;
+                            ppbData: PWICInProcPointer): HRESULT; stdcall;
 
     function GetPixelFormat(pPixelFormat: PWICPixelFormatGUID): HRESULT; stdcall;
   end;
   IID_IWICBitmapLock = IWICBitmapLock;
   {$EXTERNALSYM IID_IWICBitmapLock}
-
 
 
   // Interface IWICBitmap
@@ -2144,15 +2297,17 @@ type
   IWICBitmap = interface(IWICBitmapSource)
   ['{00000121-a8f2-4877-ba0a-fd2b6645fb94}']
     // SDK native virtual methods; optional buffers and arrays use pointer parameters.
-    function Lock(prcLock: PWICRect; flags: DWORD; out ppILock: IWICBitmapLock): HRESULT; stdcall;
+    function Lock(prcLock: PWICRect;
+                  flags: DWORD;
+                  out ppILock: IWICBitmapLock): HRESULT; stdcall;
 
     function SetPalette(pIPalette: IWICPalette): HRESULT; stdcall;
 
-    function SetResolution(dpiX: Double; dpiY: Double): HRESULT; stdcall;
+    function SetResolution(dpiX: Double;
+                           dpiY: Double): HRESULT; stdcall;
   end;
   IID_IWICBitmap = IWICBitmap;
   {$EXTERNALSYM IID_IWICBitmap}
-
 
 
   // Interface IWICColorContext
@@ -2165,19 +2320,21 @@ type
     // SDK native virtual methods; optional buffers and arrays use pointer parameters.
     function InitializeFromFilename(wzFilename: PWideChar): HRESULT; stdcall;
 
-    function InitializeFromMemory(pbBuffer: PByte; cbBufferSize: UINT): HRESULT; stdcall;
+    function InitializeFromMemory(pbBuffer: PByte;
+                                  cbBufferSize: UINT): HRESULT; stdcall;
 
     function InitializeFromExifColorSpace(value: UINT): HRESULT; stdcall;
 
     function GetType(pType: PWICColorContextType): HRESULT; stdcall;
 
-    function GetProfileBytes(cbBuffer: UINT; pbBuffer: PByte; pcbActual: PUINT): HRESULT; stdcall;
+    function GetProfileBytes(cbBuffer: UINT;
+                             pbBuffer: PByte;
+                             pcbActual: PUINT): HRESULT; stdcall;
 
     function GetExifColorSpace(pValue: PUINT): HRESULT; stdcall;
   end;
   IID_IWICColorContext = IWICColorContext;
   {$EXTERNALSYM IID_IWICColorContext}
-
 
 
   // Interface IWICColorTransform
@@ -2188,11 +2345,13 @@ type
   IWICColorTransform = interface(IWICBitmapSource)
   ['{B66F034F-D0E2-40ab-B436-6DE39E321A94}']
     // SDK native virtual methods; optional buffers and arrays use pointer parameters.
-    function Initialize(pIBitmapSource: IWICBitmapSource; pIContextSource: IWICColorContext; pIContextDest: IWICColorContext; const pixelFmtDest: WICPixelFormatGUID): HRESULT; stdcall;
+    function Initialize(pIBitmapSource: IWICBitmapSource;
+                        pIContextSource: IWICColorContext;
+                        pIContextDest: IWICColorContext;
+                        const pixelFmtDest: WICPixelFormatGUID): HRESULT; stdcall;
   end;
   IID_IWICColorTransform = IWICColorTransform;
   {$EXTERNALSYM IID_IWICColorTransform}
-
 
 
   // Interface IWICFastMetadataEncoder
@@ -2211,7 +2370,6 @@ type
   {$EXTERNALSYM IID_IWICFastMetadataEncoder}
 
 
-
   // Interface IWICStream
   // ====================
   //
@@ -2222,15 +2380,18 @@ type
     // SDK native virtual methods; optional buffers and arrays use pointer parameters.
     function InitializeFromIStream(pIStream: IStream): HRESULT; stdcall;
 
-    function InitializeFromFilename(wzFileName: PWideChar; dwDesiredAccess: DWORD): HRESULT; stdcall;
+    function InitializeFromFilename(wzFileName: PWideChar;
+                                    dwDesiredAccess: DWORD): HRESULT; stdcall;
 
-    function InitializeFromMemory(pbBuffer: WICInProcPointer; cbBufferSize: DWORD): HRESULT; stdcall;
+    function InitializeFromMemory(pbBuffer: WICInProcPointer;
+                                  cbBufferSize: DWORD): HRESULT; stdcall;
 
-    function InitializeFromIStreamRegion(pIStream: IStream; ulOffset: ULARGE_INTEGER; ulMaxSize: ULARGE_INTEGER): HRESULT; stdcall;
+    function InitializeFromIStreamRegion(pIStream: IStream;
+                                         ulOffset: ULARGE_INTEGER;
+                                         ulMaxSize: ULARGE_INTEGER): HRESULT; stdcall;
   end;
   IID_IWICStream = IWICStream;
   {$EXTERNALSYM IID_IWICStream}
-
 
 
   // Interface IWICEnumMetadataItem
@@ -2241,7 +2402,11 @@ type
   IWICEnumMetadataItem = interface(IUnknown)
   ['{DC2BB46D-3F07-481E-8625-220C4AEDBB33}']
     // SDK native virtual methods; optional buffers and arrays use pointer parameters.
-    function Next(celt: ULONG; rgeltSchema: PPROPVARIANT; rgeltId: PPROPVARIANT; rgeltValue: PPROPVARIANT; pceltFetched: PULONG): HRESULT; stdcall;
+    function Next(celt: ULONG;
+                  rgeltSchema: PPROPVARIANT;
+                  rgeltId: PPROPVARIANT;
+                  rgeltValue: PPROPVARIANT;
+                  pceltFetched: PULONG): HRESULT; stdcall;
 
     function Skip(celt: ULONG): HRESULT; stdcall;
 
@@ -2251,7 +2416,6 @@ type
   end;
   IID_IWICEnumMetadataItem = IWICEnumMetadataItem;
   {$EXTERNALSYM IID_IWICEnumMetadataItem}
-
 
 
   // Interface IWICMetadataQueryReader
@@ -2264,15 +2428,17 @@ type
     // SDK native virtual methods; optional buffers and arrays use pointer parameters.
     function GetContainerFormat(pguidContainerFormat: PGUID): HRESULT; stdcall;
 
-    function GetLocation(cchMaxLength: UINT; wzNamespace: PWideChar; pcchActualLength: PUINT): HRESULT; stdcall;
+    function GetLocation(cchMaxLength: UINT;
+                         wzNamespace: PWideChar;
+                         pcchActualLength: PUINT): HRESULT; stdcall;
 
-    function GetMetadataByName(wzName: PWideChar; pvarValue: PPROPVARIANT): HRESULT; stdcall;
+    function GetMetadataByName(wzName: PWideChar;
+                               pvarValue: PPROPVARIANT): HRESULT; stdcall;
 
     function GetEnumerator(out ppIEnumString: IEnumString): HRESULT; stdcall;
   end;
   IID_IWICMetadataQueryReader = IWICMetadataQueryReader;
   {$EXTERNALSYM IID_IWICMetadataQueryReader}
-
 
 
   // Interface IWICMetadataQueryWriter
@@ -2283,13 +2449,13 @@ type
   IWICMetadataQueryWriter = interface(IWICMetadataQueryReader)
   ['{A721791A-0DEF-4d06-BD91-2118BF1DB10B}']
     // SDK native virtual methods; optional buffers and arrays use pointer parameters.
-    function SetMetadataByName(wzName: PWideChar; pvarValue: PPROPVARIANT): HRESULT; stdcall;
+    function SetMetadataByName(wzName: PWideChar;
+                               pvarValue: PPROPVARIANT): HRESULT; stdcall;
 
     function RemoveMetadataByName(wzName: PWideChar): HRESULT; stdcall;
   end;
   IID_IWICMetadataQueryWriter = IWICMetadataQueryWriter;
   {$EXTERNALSYM IID_IWICMetadataQueryWriter}
-
 
 
   // Interface IWICBitmapEncoder
@@ -2300,13 +2466,15 @@ type
   IWICBitmapEncoder = interface(IUnknown)
   ['{00000103-a8f2-4877-ba0a-fd2b6645fb94}']
     // SDK native virtual methods; optional buffers and arrays use pointer parameters.
-    function Initialize(pIStream: IStream; cacheOption: WICBitmapEncoderCacheOption): HRESULT; stdcall;
+    function Initialize(pIStream: IStream;
+                        cacheOption: WICBitmapEncoderCacheOption): HRESULT; stdcall;
 
     function GetContainerFormat(pguidContainerFormat: PGUID): HRESULT; stdcall;
 
     function GetEncoderInfo(out ppIEncoderInfo: IWICBitmapEncoderInfo): HRESULT; stdcall;
 
-    function SetColorContexts(cCount: UINT; ppIColorContext: PIWICColorContext): HRESULT; stdcall;
+    function SetColorContexts(cCount: UINT;
+                              ppIColorContext: PIWICColorContext): HRESULT; stdcall;
 
     function SetPalette(pIPalette: IWICPalette): HRESULT; stdcall;
 
@@ -2314,7 +2482,8 @@ type
 
     function SetPreview(pIPreview: IWICBitmapSource): HRESULT; stdcall;
 
-    function CreateNewFrame(out ppIFrameEncode: IWICBitmapFrameEncode; out ppIEncoderOptions: IPropertyBag2): HRESULT; stdcall;
+    function CreateNewFrame(out ppIFrameEncode: IWICBitmapFrameEncode;
+                            out ppIEncoderOptions: IPropertyBag2): HRESULT; stdcall;
 
     function Commit(): HRESULT; stdcall;
 
@@ -2334,21 +2503,28 @@ type
     // SDK native virtual methods; optional buffers and arrays use pointer parameters.
     function Initialize(pIEncoderOptions: IPropertyBag2): HRESULT; stdcall;
 
-    function SetSize(uiWidth: UINT; uiHeight: UINT): HRESULT; stdcall;
+    function SetSize(uiWidth: UINT;
+                     uiHeight: UINT): HRESULT; stdcall;
 
-    function SetResolution(dpiX: Double; dpiY: Double): HRESULT; stdcall;
+    function SetResolution(dpiX: Double;
+                           dpiY: Double): HRESULT; stdcall;
 
     function SetPixelFormat(pPixelFormat: PWICPixelFormatGUID): HRESULT; stdcall;
 
-    function SetColorContexts(cCount: UINT; ppIColorContext: PIWICColorContext): HRESULT; stdcall;
+    function SetColorContexts(cCount: UINT;
+                              ppIColorContext: PIWICColorContext): HRESULT; stdcall;
 
     function SetPalette(pIPalette: IWICPalette): HRESULT; stdcall;
 
     function SetThumbnail(pIThumbnail: IWICBitmapSource): HRESULT; stdcall;
 
-    function WritePixels(lineCount: UINT; cbStride: UINT; cbBufferSize: UINT; pbPixels: PByte): HRESULT; stdcall;
+    function WritePixels(lineCount: UINT;
+                         cbStride: UINT;
+                         cbBufferSize: UINT;
+                         pbPixels: PByte): HRESULT; stdcall;
 
-    function WriteSource(pIBitmapSource: IWICBitmapSource; prc: PWICRect): HRESULT; stdcall;
+    function WriteSource(pIBitmapSource: IWICBitmapSource;
+                         prc: PWICRect): HRESULT; stdcall;
 
     function Commit(): HRESULT; stdcall;
 
@@ -2356,7 +2532,6 @@ type
   end;
   IID_IWICBitmapFrameEncode = IWICBitmapFrameEncode;
   {$EXTERNALSYM IID_IWICBitmapFrameEncode}
-
 
 
   // Interface IWICPlanarBitmapFrameEncode
@@ -2367,9 +2542,13 @@ type
   IWICPlanarBitmapFrameEncode = interface(IUnknown)
   ['{F928B7B8-2221-40C1-B72E-7E82F1974D1A}']
     // SDK native virtual methods; optional buffers and arrays use pointer parameters.
-    function WritePixels(lineCount: UINT; pPlanes: PWICBitmapPlane; cPlanes: UINT): HRESULT; stdcall;
+    function WritePixels(lineCount: UINT;
+                         pPlanes: PWICBitmapPlane;
+                         cPlanes: UINT): HRESULT; stdcall;
 
-    function WriteSource(ppPlanes: PIWICBitmapSource; cPlanes: UINT; prcSource: PWICRect): HRESULT; stdcall;
+    function WriteSource(ppPlanes: PIWICBitmapSource;
+                         cPlanes: UINT;
+                         prcSource: PWICRect): HRESULT; stdcall;
   end;
   IID_IWICPlanarBitmapFrameEncode = IWICPlanarBitmapFrameEncode;
   {$EXTERNALSYM IID_IWICPlanarBitmapFrameEncode}
@@ -2385,15 +2564,20 @@ type
   IWICImageEncoder = interface(IUnknown)
   ['{04C75BF8-3CE1-473B-ACC5-3CC4F5E94999}']
     // SDK native virtual methods; optional buffers and arrays use pointer parameters.
-    function WriteFrame(pImage: ID2D1Image; pFrameEncode: IWICBitmapFrameEncode; pImageParameters: PWICImageParameters): HRESULT; stdcall;
+    function WriteFrame(pImage: ID2D1Image;
+                        pFrameEncode: IWICBitmapFrameEncode;
+                        pImageParameters: PWICImageParameters): HRESULT; stdcall;
 
-    function WriteFrameThumbnail(pImage: ID2D1Image; pFrameEncode: IWICBitmapFrameEncode; pImageParameters: PWICImageParameters): HRESULT; stdcall;
+    function WriteFrameThumbnail(pImage: ID2D1Image;
+                                 pFrameEncode: IWICBitmapFrameEncode;
+                                 pImageParameters: PWICImageParameters): HRESULT; stdcall;
 
-    function WriteThumbnail(pImage: ID2D1Image; pEncoder: IWICBitmapEncoder; pImageParameters: PWICImageParameters): HRESULT; stdcall;
+    function WriteThumbnail(pImage: ID2D1Image;
+                            pEncoder: IWICBitmapEncoder;
+                            pImageParameters: PWICImageParameters): HRESULT; stdcall;
   end;
   IID_IWICImageEncoder = IWICImageEncoder;
   {$EXTERNALSYM IID_IWICImageEncoder}
-
 
 
   // Interface IWICBitmapDecoder
@@ -2404,9 +2588,11 @@ type
   IWICBitmapDecoder = interface(IUnknown)
   ['{9EDDE9E7-8DEE-47ea-99DF-E6FAF2ED44BF}']
     // SDK native virtual methods; optional buffers and arrays use pointer parameters.
-    function QueryCapability(pIStream: IStream; pdwCapability: PDWORD): HRESULT; stdcall;
+    function QueryCapability(pIStream: IStream;
+                             pdwCapability: PDWORD): HRESULT; stdcall;
 
-    function Initialize(pIStream: IStream; cacheOptions: WICDecodeOptions): HRESULT; stdcall;
+    function Initialize(pIStream: IStream;
+                        cacheOptions: WICDecodeOptions): HRESULT; stdcall;
 
     function GetContainerFormat(pguidContainerFormat: PGUID): HRESULT; stdcall;
 
@@ -2418,17 +2604,19 @@ type
 
     function GetPreview(out ppIBitmapSource: IWICBitmapSource): HRESULT; stdcall;
 
-    function GetColorContexts(cCount: UINT; ppIColorContexts: PIWICColorContext; pcActualCount: PUINT): HRESULT; stdcall;
+    function GetColorContexts(cCount: UINT;
+                              ppIColorContexts: PIWICColorContext;
+                              pcActualCount: PUINT): HRESULT; stdcall;
 
     function GetThumbnail(out ppIThumbnail: IWICBitmapSource): HRESULT; stdcall;
 
     function GetFrameCount(pCount: PUINT): HRESULT; stdcall;
 
-    function GetFrame(index: UINT; out ppIBitmapFrame: IWICBitmapFrameDecode): HRESULT; stdcall;
+    function GetFrame(index: UINT;
+                      out ppIBitmapFrame: IWICBitmapFrameDecode): HRESULT; stdcall;
   end;
   IID_IWICBitmapDecoder = IWICBitmapDecoder;
   {$EXTERNALSYM IID_IWICBitmapDecoder}
-
 
 
   // Interface IWICBitmapSourceTransform
@@ -2439,17 +2627,25 @@ type
   IWICBitmapSourceTransform = interface(IUnknown)
   ['{3B16811B-6A43-4ec9-B713-3D5A0C13B940}']
     // SDK native virtual methods; optional buffers and arrays use pointer parameters.
-    function CopyPixels(prc: PWICRect; uiWidth: UINT; uiHeight: UINT; pguidDstFormat: PWICPixelFormatGUID; dstTransform: WICBitmapTransformOptions; nStride: UINT; cbBufferSize: UINT; pbBuffer: PByte): HRESULT; stdcall;
+    function CopyPixels(prc: PWICRect;
+                        uiWidth: UINT;
+                        uiHeight: UINT;
+                        pguidDstFormat: PWICPixelFormatGUID;
+                        dstTransform: WICBitmapTransformOptions;
+                        nStride: UINT;
+                        cbBufferSize: UINT;
+                        pbBuffer: PByte): HRESULT; stdcall;
 
-    function GetClosestSize(puiWidth: PUINT; puiHeight: PUINT): HRESULT; stdcall;
+    function GetClosestSize(puiWidth: PUINT;
+                            puiHeight: PUINT): HRESULT; stdcall;
 
     function GetClosestPixelFormat(pguidDstFormat: PWICPixelFormatGUID): HRESULT; stdcall;
 
-    function DoesSupportTransform(dstTransform: WICBitmapTransformOptions; pfIsSupported: PBOOL): HRESULT; stdcall;
+    function DoesSupportTransform(dstTransform: WICBitmapTransformOptions;
+                                  pfIsSupported: PBOOL): HRESULT; stdcall;
   end;
   IID_IWICBitmapSourceTransform = IWICBitmapSourceTransform;
   {$EXTERNALSYM IID_IWICBitmapSourceTransform}
-
 
 
   // Interface IWICPlanarBitmapSourceTransform
@@ -2460,13 +2656,25 @@ type
   IWICPlanarBitmapSourceTransform = interface(IUnknown)
   ['{3AFF9CCE-BE95-4303-B927-E7D16FF4A613}']
     // SDK native virtual methods; optional buffers and arrays use pointer parameters.
-    function DoesSupportTransform(puiWidth: PUINT; puiHeight: PUINT; dstTransform: WICBitmapTransformOptions; dstPlanarOptions: WICPlanarOptions; pguidDstFormats: PWICPixelFormatGUID; pPlaneDescriptions: PWICBitmapPlaneDescription; cPlanes: UINT; pfIsSupported: PBOOL): HRESULT; stdcall;
+    function DoesSupportTransform(puiWidth: PUINT;
+                                  puiHeight: PUINT;
+                                  dstTransform: WICBitmapTransformOptions;
+                                  dstPlanarOptions: WICPlanarOptions;
+                                  pguidDstFormats: PWICPixelFormatGUID;
+                                  pPlaneDescriptions: PWICBitmapPlaneDescription;
+                                  cPlanes: UINT;
+                                  pfIsSupported: PBOOL): HRESULT; stdcall;
 
-    function CopyPixels(prcSource: PWICRect; uiWidth: UINT; uiHeight: UINT; dstTransform: WICBitmapTransformOptions; dstPlanarOptions: WICPlanarOptions; pDstPlanes: PWICBitmapPlane; cPlanes: UINT): HRESULT; stdcall;
+    function CopyPixels(prcSource: PWICRect;
+                        uiWidth: UINT;
+                        uiHeight: UINT;
+                        dstTransform: WICBitmapTransformOptions;
+                        dstPlanarOptions: WICPlanarOptions;
+                        pDstPlanes: PWICBitmapPlane;
+                        cPlanes: UINT): HRESULT; stdcall;
   end;
   IID_IWICPlanarBitmapSourceTransform = IWICPlanarBitmapSourceTransform;
   {$EXTERNALSYM IID_IWICPlanarBitmapSourceTransform}
-
 
 
   // Interface IWICBitmapFrameDecode
@@ -2479,7 +2687,9 @@ type
     // SDK native virtual methods; optional buffers and arrays use pointer parameters.
     function GetMetadataQueryReader(out ppIMetadataQueryReader: IWICMetadataQueryReader): HRESULT; stdcall;
 
-    function GetColorContexts(cCount: UINT; ppIColorContexts: PIWICColorContext; pcActualCount: PUINT): HRESULT; stdcall;
+    function GetColorContexts(cCount: UINT;
+                              ppIColorContexts: PIWICColorContext;
+                              pcActualCount: PUINT): HRESULT; stdcall;
 
     function GetThumbnail(out ppIThumbnail: IWICBitmapSource): HRESULT; stdcall;
   end;
@@ -2497,9 +2707,12 @@ type
   IWICBitmapFrameChainReader = interface(IUnknown)
   ['{0c599495-a120-4222-9130-a8c29410bd0b}']
     // SDK native virtual methods; optional buffers and arrays use pointer parameters.
-    function GetChainedFrameCount(chainType: WICBitmapChainType; pCount: PUINT): HRESULT; stdcall;
+    function GetChainedFrameCount(chainType: WICBitmapChainType;
+                                  pCount: PUINT): HRESULT; stdcall;
 
-    function GetChainedFrame(chainType: WICBitmapChainType; index: UINT; out ppIBitmapFrame: IWICBitmapFrameDecode): HRESULT; stdcall;
+    function GetChainedFrame(chainType: WICBitmapChainType;
+                             index: UINT;
+                             out ppIBitmapFrame: IWICBitmapFrameDecode): HRESULT; stdcall;
   end;
   IID_IWICBitmapFrameChainReader = IWICBitmapFrameChainReader;
   {$EXTERNALSYM IID_IWICBitmapFrameChainReader}
@@ -2514,9 +2727,12 @@ type
   IWICBitmapFrameChainWriter = interface(IUnknown)
   ['{40d9ea28-4768-47b3-8c12-558a48e98e38}']
     // SDK native virtual methods; optional buffers and arrays use pointer parameters.
-    function AppendFrameToChain(chainType: WICBitmapChainType; out ppIFrameEncode: IWICBitmapFrameEncode; out ppIEncoderOptions: IPropertyBag2): HRESULT; stdcall;
+    function AppendFrameToChain(chainType: WICBitmapChainType;
+                                out ppIFrameEncode: IWICBitmapFrameEncode;
+                                out ppIEncoderOptions: IPropertyBag2): HRESULT; stdcall;
 
-    function DoesSupportChainType(chainType: WICBitmapChainType; pfIsSupported: PBOOL): HRESULT; stdcall;
+    function DoesSupportChainType(chainType: WICBitmapChainType;
+                                  pfIsSupported: PBOOL): HRESULT; stdcall;
   end;
   IID_IWICBitmapFrameChainWriter = IWICBitmapFrameChainWriter;
   {$EXTERNALSYM IID_IWICBitmapFrameChainWriter}
@@ -2540,7 +2756,6 @@ type
   {$EXTERNALSYM IID_IWICProgressiveLevelControl}
 
 
-
   // Interface IWICDisplayAdaptationControl
   // ======================================
   // For adapting decoding to capabilities of the display.
@@ -2550,7 +2765,8 @@ type
   IWICDisplayAdaptationControl = interface(IUnknown)
   ['{de9d91d2-70b4-4f41-836c-25fcd39626d3}']
     // SDK native virtual methods; optional buffers and arrays use pointer parameters.
-    function DoesSupportChangingMaxLuminance(pguidDstFormat: PWICPixelFormatGUID; pfIsSupported: PBOOL): HRESULT; stdcall;
+    function DoesSupportChangingMaxLuminance(pguidDstFormat: PWICPixelFormatGUID;
+                                             pfIsSupported: PBOOL): HRESULT; stdcall;
 
     function SetDisplayMaxLuminance(fLuminanceInNits: Single): HRESULT; stdcall;
 
@@ -2578,7 +2794,8 @@ type
 
     function GetToneMappingMode(mode: PWICBitmapToneMappingMode): HRESULT; stdcall;
 
-    function DoesSupportToneMappingMode(mode: WICBitmapToneMappingMode; pfIsSupported: PBOOL): HRESULT; stdcall;
+    function DoesSupportToneMappingMode(mode: WICBitmapToneMappingMode;
+                                        pfIsSupported: PBOOL): HRESULT; stdcall;
   end;
   IID_IWICDisplayAdaptationControl2 = IWICDisplayAdaptationControl2;
   {$EXTERNALSYM IID_IWICDisplayAdaptationControl2}
@@ -2591,17 +2808,28 @@ type
   IWICD3DTextureSource = interface(IUnknown)
   ['{caf65cc4-8ebe-4718-a21f-8dbf40bb7e25}']
     // SDK native virtual methods; optional buffers and arrays use pointer parameters.
-    function GetTexture(pD3DDevice: IUnknown; pID3DTextureOptions: IPropertyBag2; const riid: TGUID; out ppTexture: Pointer): HRESULT; stdcall;
+    function GetTexture(pD3DDevice: IUnknown;
+                        pID3DTextureOptions: IPropertyBag2;
+                        const riid: TGUID;
+                        out ppTexture: Pointer): HRESULT; stdcall;
 
-    function GetTransformedTexture(prc: PWICRect; uiWidth: UINT; uiHeight: UINT; pguidDstFormat: PWICPixelFormatGUID; dstTransform: WICBitmapTransformOptions; pD3DDevice: IUnknown; pID3DTextureOptions: IPropertyBag2; const riid: TGUID; out ppTexture: Pointer): HRESULT; stdcall;
+    function GetTransformedTexture(prc: PWICRect;
+                                   uiWidth: UINT;
+                                   uiHeight: UINT;
+                                   pguidDstFormat: PWICPixelFormatGUID;
+                                   dstTransform: WICBitmapTransformOptions;
+                                   pD3DDevice: IUnknown;
+                                   pID3DTextureOptions: IPropertyBag2;
+                                   const riid: TGUID;
+                                   out ppTexture: Pointer): HRESULT; stdcall;
 
-    function DoesSupportD3DDeviceType(const riid: TGUID; pfIsSupported: PBOOL): HRESULT; stdcall;
+    function DoesSupportD3DDeviceType(const riid: TGUID;
+                                      pfIsSupported: PBOOL): HRESULT; stdcall;
 
     function GetD3DTextureOptions(out ppID3DTextureOptions: IPropertyBag2): HRESULT; stdcall;
   end;
   IID_IWICD3DTextureSource = IWICD3DTextureSource;
   {$EXTERNALSYM IID_IWICD3DTextureSource}
-
 
 
   // Interface IWICProgressCallback
@@ -2612,7 +2840,9 @@ type
   IWICProgressCallback = interface(IUnknown)
   ['{4776F9CD-9517-45FA-BF24-E89C5EC5C60C}']
     // SDK native virtual methods; optional buffers and arrays use pointer parameters.
-    function Notify(uFrameNum: ULONG; operation: WICProgressOperation; dblProgress: Double): HRESULT; stdcall;
+    function Notify(uFrameNum: ULONG;
+                    operation: WICProgressOperation;
+                    dblProgress: Double): HRESULT; stdcall;
   end;
   IID_IWICProgressCallback = IWICProgressCallback;
   {$EXTERNALSYM IID_IWICProgressCallback}
@@ -2635,11 +2865,12 @@ type
   IWICBitmapCodecProgressNotification = interface(IUnknown)
   ['{64C1024E-C3CF-4462-8078-88C2B11C46D9}']
     // SDK native virtual methods; optional buffers and arrays use pointer parameters.
-    function RegisterProgressNotification(pfnProgressNotification: FNProgressNotification; pvData: Pointer; dwProgressFlags: DWORD): HRESULT; stdcall;
+    function RegisterProgressNotification(pfnProgressNotification: FNProgressNotification;
+                                          pvData: Pointer;
+                                          dwProgressFlags: DWORD): HRESULT; stdcall;
   end;
   IID_IWICBitmapCodecProgressNotification = IWICBitmapCodecProgressNotification;
   {$EXTERNALSYM IID_IWICBitmapCodecProgressNotification}
-
 
 
   // Interface IWICComponentInfo
@@ -2656,19 +2887,26 @@ type
 
     function GetSigningStatus(pStatus: PDWORD): HRESULT; stdcall;
 
-    function GetAuthor(cchAuthor: UINT; wzAuthor: PWideChar; pcchActual: PUINT): HRESULT; stdcall;
+    function GetAuthor(cchAuthor: UINT;
+                       wzAuthor: PWideChar;
+                       pcchActual: PUINT): HRESULT; stdcall;
 
     function GetVendorGUID(pguidVendor: PGUID): HRESULT; stdcall;
 
-    function GetVersion(cchVersion: UINT; wzVersion: PWideChar; pcchActual: PUINT): HRESULT; stdcall;
+    function GetVersion(cchVersion: UINT;
+                        wzVersion: PWideChar;
+                        pcchActual: PUINT): HRESULT; stdcall;
 
-    function GetSpecVersion(cchSpecVersion: UINT; wzSpecVersion: PWideChar; pcchActual: PUINT): HRESULT; stdcall;
+    function GetSpecVersion(cchSpecVersion: UINT;
+                            wzSpecVersion: PWideChar;
+                            pcchActual: PUINT): HRESULT; stdcall;
 
-    function GetFriendlyName(cchFriendlyName: UINT; wzFriendlyName: PWideChar; pcchActual: PUINT): HRESULT; stdcall;
+    function GetFriendlyName(cchFriendlyName: UINT;
+                             wzFriendlyName: PWideChar;
+                             pcchActual: PUINT): HRESULT; stdcall;
   end;
   IID_IWICComponentInfo = IWICComponentInfo;
   {$EXTERNALSYM IID_IWICComponentInfo}
-
 
 
   // Interface IWICFormatConverterInfo
@@ -2679,13 +2917,14 @@ type
   IWICFormatConverterInfo = interface(IWICComponentInfo)
   ['{9F34FB65-13F4-4f15-BC57-3726B5E53D9F}']
     // SDK native virtual methods; optional buffers and arrays use pointer parameters.
-    function GetPixelFormats(cFormats: UINT; pPixelFormatGUIDs: PWICPixelFormatGUID; pcActual: PUINT): HRESULT; stdcall;
+    function GetPixelFormats(cFormats: UINT;
+                             pPixelFormatGUIDs: PWICPixelFormatGUID;
+                             pcActual: PUINT): HRESULT; stdcall;
 
     function CreateInstance(out ppIConverter: IWICFormatConverter): HRESULT; stdcall;
   end;
   IID_IWICFormatConverterInfo = IWICFormatConverterInfo;
   {$EXTERNALSYM IID_IWICFormatConverterInfo}
-
 
 
   // Interface IWICBitmapCodecInfo
@@ -2698,17 +2937,29 @@ type
     // SDK native virtual methods; optional buffers and arrays use pointer parameters.
     function GetContainerFormat(pguidContainerFormat: PGUID): HRESULT; stdcall;
 
-    function GetPixelFormats(cFormats: UINT; pguidPixelFormats: PGUID; pcActual: PUINT): HRESULT; stdcall;
+    function GetPixelFormats(cFormats: UINT;
+                             pguidPixelFormats: PGUID;
+                             pcActual: PUINT): HRESULT; stdcall;
 
-    function GetColorManagementVersion(cchColorManagementVersion: UINT; wzColorManagementVersion: PWideChar; pcchActual: PUINT): HRESULT; stdcall;
+    function GetColorManagementVersion(cchColorManagementVersion: UINT;
+                                       wzColorManagementVersion: PWideChar;
+                                       pcchActual: PUINT): HRESULT; stdcall;
 
-    function GetDeviceManufacturer(cchDeviceManufacturer: UINT; wzDeviceManufacturer: PWideChar; pcchActual: PUINT): HRESULT; stdcall;
+    function GetDeviceManufacturer(cchDeviceManufacturer: UINT;
+                                   wzDeviceManufacturer: PWideChar;
+                                   pcchActual: PUINT): HRESULT; stdcall;
 
-    function GetDeviceModels(cchDeviceModels: UINT; wzDeviceModels: PWideChar; pcchActual: PUINT): HRESULT; stdcall;
+    function GetDeviceModels(cchDeviceModels: UINT;
+                             wzDeviceModels: PWideChar;
+                             pcchActual: PUINT): HRESULT; stdcall;
 
-    function GetMimeTypes(cchMimeTypes: UINT; wzMimeTypes: PWideChar; pcchActual: PUINT): HRESULT; stdcall;
+    function GetMimeTypes(cchMimeTypes: UINT;
+                          wzMimeTypes: PWideChar;
+                          pcchActual: PUINT): HRESULT; stdcall;
 
-    function GetFileExtensions(cchFileExtensions: UINT; wzFileExtensions: PWideChar; pcchActual: PUINT): HRESULT; stdcall;
+    function GetFileExtensions(cchFileExtensions: UINT;
+                               wzFileExtensions: PWideChar;
+                               pcchActual: PUINT): HRESULT; stdcall;
 
     function DoesSupportAnimation(pfSupportAnimation: PBOOL): HRESULT; stdcall;
 
@@ -2718,11 +2969,11 @@ type
 
     function DoesSupportMultiframe(pfSupportMultiframe: PBOOL): HRESULT; stdcall;
 
-    function MatchesMimeType(wzMimeType: PWideChar; pfMatches: PBOOL): HRESULT; stdcall;
+    function MatchesMimeType(wzMimeType: PWideChar;
+                             pfMatches: PBOOL): HRESULT; stdcall;
   end;
   IID_IWICBitmapCodecInfo = IWICBitmapCodecInfo;
   {$EXTERNALSYM IID_IWICBitmapCodecInfo}
-
 
 
   // Interface IWICBitmapEncoderInfo
@@ -2747,9 +2998,13 @@ type
   IWICBitmapDecoderInfo = interface(IWICBitmapCodecInfo)
   ['{D8CD007F-D08F-4191-9BFC-236EA7F0E4B5}']
     // SDK native virtual methods; optional buffers and arrays use pointer parameters.
-    function GetPatterns(cbSizePatterns: UINT; pPatterns: PWICBitmapPattern; pcPatterns: PUINT; pcbPatternsActual: PUINT): HRESULT; stdcall;
+    function GetPatterns(cbSizePatterns: UINT;
+                         pPatterns: PWICBitmapPattern;
+                         pcPatterns: PUINT;
+                         pcbPatternsActual: PUINT): HRESULT; stdcall;
 
-    function MatchesPattern(pIStream: IStream; pfMatches: PBOOL): HRESULT; stdcall;
+    function MatchesPattern(pIStream: IStream;
+                            pfMatches: PBOOL): HRESULT; stdcall;
 
     function CreateInstance(out ppIBitmapDecoder: IWICBitmapDecoder): HRESULT; stdcall;
   end;
@@ -2773,7 +3028,10 @@ type
 
     function GetChannelCount(puiChannelCount: PUINT): HRESULT; stdcall;
 
-    function GetChannelMask(uiChannelIndex: UINT; cbMaskBuffer: UINT; pbMaskBuffer: PByte; pcbActual: PUINT): HRESULT; stdcall;
+    function GetChannelMask(uiChannelIndex: UINT;
+                            cbMaskBuffer: UINT;
+                            pbMaskBuffer: PByte;
+                            pcbActual: PUINT): HRESULT; stdcall;
   end;
   IID_IWICPixelFormatInfo = IWICPixelFormatInfo;
   {$EXTERNALSYM IID_IWICPixelFormatInfo}
@@ -2803,17 +3061,32 @@ type
   IWICImagingFactory = interface(IUnknown)
   ['{ec5ec8a9-c395-4314-9c77-54d7a935ff70}']
     // SDK native virtual methods; optional buffers and arrays use pointer parameters.
-    function CreateDecoderFromFilename(wzFilename: PWideChar; pguidVendor: PGUID; dwDesiredAccess: DWORD; metadataOptions: WICDecodeOptions; out ppIDecoder: IWICBitmapDecoder): HRESULT; stdcall;
+    function CreateDecoderFromFilename(wzFilename: PWideChar;
+                                       pguidVendor: PGUID;
+                                       dwDesiredAccess: DWORD;
+                                       metadataOptions: WICDecodeOptions;
+                                       out ppIDecoder: IWICBitmapDecoder): HRESULT; stdcall;
 
-    function CreateDecoderFromStream(pIStream: IStream; pguidVendor: PGUID; metadataOptions: WICDecodeOptions; out ppIDecoder: IWICBitmapDecoder): HRESULT; stdcall;
+    function CreateDecoderFromStream(pIStream: IStream;
+                                     pguidVendor: PGUID;
+                                     metadataOptions: WICDecodeOptions;
+                                     out ppIDecoder: IWICBitmapDecoder): HRESULT; stdcall;
 
-    function CreateDecoderFromFileHandle(hFile: ULONG_PTR; pguidVendor: PGUID; metadataOptions: WICDecodeOptions; out ppIDecoder: IWICBitmapDecoder): HRESULT; stdcall;
+    function CreateDecoderFromFileHandle(hFile: ULONG_PTR;
+                                         pguidVendor: PGUID;
+                                         metadataOptions: WICDecodeOptions;
+                                         out ppIDecoder: IWICBitmapDecoder): HRESULT; stdcall;
 
-    function CreateComponentInfo(const clsidComponent: TGUID; out ppIInfo: IWICComponentInfo): HRESULT; stdcall;
+    function CreateComponentInfo(const clsidComponent: TGUID;
+                                 out ppIInfo: IWICComponentInfo): HRESULT; stdcall;
 
-    function CreateDecoder(const guidContainerFormat: TGUID; pguidVendor: PGUID; out ppIDecoder: IWICBitmapDecoder): HRESULT; stdcall;
+    function CreateDecoder(const guidContainerFormat: TGUID;
+                           pguidVendor: PGUID;
+                           out ppIDecoder: IWICBitmapDecoder): HRESULT; stdcall;
 
-    function CreateEncoder(const guidContainerFormat: TGUID; pguidVendor: PGUID; out ppIEncoder: IWICBitmapEncoder): HRESULT; stdcall;
+    function CreateEncoder(const guidContainerFormat: TGUID;
+                           pguidVendor: PGUID;
+                           out ppIEncoder: IWICBitmapEncoder): HRESULT; stdcall;
 
     function CreatePalette(out ppIPalette: IWICPalette): HRESULT; stdcall;
 
@@ -2831,27 +3104,56 @@ type
 
     function CreateColorTransformer(out ppIWICColorTransform: IWICColorTransform): HRESULT; stdcall;
 
-    function CreateBitmap(uiWidth: UINT; uiHeight: UINT; const pixelFormat: WICPixelFormatGUID; option: WICBitmapCreateCacheOption; out ppIBitmap: IWICBitmap): HRESULT; stdcall;
+    function CreateBitmap(uiWidth: UINT;
+                          uiHeight: UINT;
+                          const pixelFormat: WICPixelFormatGUID;
+                          option: WICBitmapCreateCacheOption;
+                          out ppIBitmap: IWICBitmap): HRESULT; stdcall;
 
-    function CreateBitmapFromSource(pIBitmapSource: IWICBitmapSource; option: WICBitmapCreateCacheOption; out ppIBitmap: IWICBitmap): HRESULT; stdcall;
+    function CreateBitmapFromSource(pIBitmapSource: IWICBitmapSource;
+                                    option: WICBitmapCreateCacheOption;
+                                    out ppIBitmap: IWICBitmap): HRESULT; stdcall;
 
-    function CreateBitmapFromSourceRect(pIBitmapSource: IWICBitmapSource; x: UINT; y: UINT; width: UINT; height: UINT; out ppIBitmap: IWICBitmap): HRESULT; stdcall;
+    function CreateBitmapFromSourceRect(pIBitmapSource: IWICBitmapSource;
+                                        x: UINT;
+                                        y: UINT;
+                                        width: UINT;
+                                        height: UINT;
+                                        out ppIBitmap: IWICBitmap): HRESULT; stdcall;
 
-    function CreateBitmapFromMemory(uiWidth: UINT; uiHeight: UINT; const pixelFormat: WICPixelFormatGUID; cbStride: UINT; cbBufferSize: UINT; pbBuffer: PByte; out ppIBitmap: IWICBitmap): HRESULT; stdcall;
+    function CreateBitmapFromMemory(uiWidth: UINT;
+                                    uiHeight: UINT;
+                                    const pixelFormat: WICPixelFormatGUID;
+                                    cbStride: UINT;
+                                    cbBufferSize: UINT;
+                                    pbBuffer: PByte;
+                                    out ppIBitmap: IWICBitmap): HRESULT; stdcall;
 
-    function CreateBitmapFromHBITMAP(hBitmap: HBITMAP; hPalette: HPALETTE; options: WICBitmapAlphaChannelOption; out ppIBitmap: IWICBitmap): HRESULT; stdcall;
+    function CreateBitmapFromHBITMAP(hBitmap: HBITMAP;
+                                     hPalette: HPALETTE;
+                                     options: WICBitmapAlphaChannelOption;
+                                     out ppIBitmap: IWICBitmap): HRESULT; stdcall;
 
-    function CreateBitmapFromHICON(hIcon: HICON; out ppIBitmap: IWICBitmap): HRESULT; stdcall;
+    function CreateBitmapFromHICON(hIcon: HICON;
+                                   out ppIBitmap: IWICBitmap): HRESULT; stdcall;
 
-    function CreateComponentEnumerator(componentTypes: DWORD; options: DWORD; out ppIEnumUnknown: IEnumUnknown): HRESULT; stdcall;
+    function CreateComponentEnumerator(componentTypes: DWORD;
+                                       options: DWORD;
+                                       out ppIEnumUnknown: IEnumUnknown): HRESULT; stdcall;
 
-    function CreateFastMetadataEncoderFromDecoder(pIDecoder: IWICBitmapDecoder; out ppIFastEncoder: IWICFastMetadataEncoder): HRESULT; stdcall;
+    function CreateFastMetadataEncoderFromDecoder(pIDecoder: IWICBitmapDecoder;
+                                                  out ppIFastEncoder: IWICFastMetadataEncoder): HRESULT; stdcall;
 
-    function CreateFastMetadataEncoderFromFrameDecode(pIFrameDecoder: IWICBitmapFrameDecode; out ppIFastEncoder: IWICFastMetadataEncoder): HRESULT; stdcall;
+    function CreateFastMetadataEncoderFromFrameDecode(pIFrameDecoder: IWICBitmapFrameDecode;
+                                                      out ppIFastEncoder: IWICFastMetadataEncoder): HRESULT; stdcall;
 
-    function CreateQueryWriter(const guidMetadataFormat: TGUID; pguidVendor: PGUID; out ppIQueryWriter: IWICMetadataQueryWriter): HRESULT; stdcall;
+    function CreateQueryWriter(const guidMetadataFormat: TGUID;
+                               pguidVendor: PGUID;
+                               out ppIQueryWriter: IWICMetadataQueryWriter): HRESULT; stdcall;
 
-    function CreateQueryWriterFromReader(pIQueryReader: IWICMetadataQueryReader; pguidVendor: PGUID; out ppIQueryWriter: IWICMetadataQueryWriter): HRESULT; stdcall;
+    function CreateQueryWriterFromReader(pIQueryReader: IWICMetadataQueryReader;
+                                         pguidVendor: PGUID;
+                                         out ppIQueryWriter: IWICMetadataQueryWriter): HRESULT; stdcall;
   end;
   IID_IWICImagingFactory = IWICImagingFactory;
   {$EXTERNALSYM IID_IWICImagingFactory}
@@ -2867,7 +3169,8 @@ type
   IWICImagingFactory2 = interface(IWICImagingFactory)
   ['{7B816B45-1996-4476-B132-DE9E247C8AF0}']
     // SDK native virtual methods; optional buffers and arrays use pointer parameters.
-    function CreateImageEncoder(pD2DDevice: ID2D1Device; out ppWICImageEncoder: IWICImageEncoder): HRESULT; stdcall;
+    function CreateImageEncoder(pD2DDevice: ID2D1Device;
+                                out ppWICImageEncoder: IWICImageEncoder): HRESULT; stdcall;
   end;
   IID_IWICImagingFactory2 = IWICImagingFactory2;
   {$EXTERNALSYM IID_IWICImagingFactory2}
@@ -2886,53 +3189,74 @@ type
   {$EXTERNALSYM IID_IWICImagingFactory3}
 
 
-
-  function WICConvertBitmapSource(const dstFormat: WICPixelFormatGUID; pISrc: IWICBitmapSource; out ppIDst: IWICBitmapSource): HRESULT; stdcall;
+  function WICConvertBitmapSource(const dstFormat: WICPixelFormatGUID;
+                                  pISrc: IWICBitmapSource;
+                                  out ppIDst: IWICBitmapSource): HRESULT; stdcall;
   {$EXTERNALSYM WICConvertBitmapSource}
 
 
-  function WICCreateBitmapFromSection(width: UINT; height: UINT; const pixelFormat: WICPixelFormatGUID; hSection: THandle; stride: UINT; offset: UINT; out ppIBitmap: IWICBitmap): HRESULT; stdcall;
+  function WICCreateBitmapFromSection(width: UINT;
+                                      height: UINT;
+                                      const pixelFormat: WICPixelFormatGUID;
+                                      hSection: THandle;
+                                      stride: UINT;
+                                      offset: UINT;
+                                      out ppIBitmap: IWICBitmap): HRESULT; stdcall;
   {$EXTERNALSYM WICCreateBitmapFromSection}
 
 
-  function WICCreateBitmapFromSectionEx(width: UINT; height: UINT; const pixelFormat: WICPixelFormatGUID; hSection: THandle; stride: UINT; offset: UINT; desiredAccessLevel: WICSectionAccessLevel; out ppIBitmap: IWICBitmap): HRESULT; stdcall;
+  function WICCreateBitmapFromSectionEx(width: UINT;
+                                        height: UINT;
+                                        const pixelFormat: WICPixelFormatGUID;
+                                        hSection: THandle;
+                                        stride: UINT;
+                                        offset: UINT;
+                                        desiredAccessLevel: WICSectionAccessLevel;
+                                        out ppIBitmap: IWICBitmap): HRESULT; stdcall;
   {$EXTERNALSYM WICCreateBitmapFromSectionEx}
 
 
-  function WICMapGuidToShortName(const guid: TGUID; cchName: UINT; wzName: PWideChar; pcchActual: PUINT): HRESULT; stdcall;
+  function WICMapGuidToShortName(const guid: TGUID;
+                                 cchName: UINT;
+                                 wzName: PWideChar;
+                                 pcchActual: PUINT): HRESULT; stdcall;
   {$EXTERNALSYM WICMapGuidToShortName}
 
 
-  function WICMapShortNameToGuid(wzName: PWideChar; pguid: PGUID): HRESULT; stdcall;
+  function WICMapShortNameToGuid(wzName: PWideChar;
+                                 pguid: PGUID): HRESULT; stdcall;
   {$EXTERNALSYM WICMapShortNameToGuid}
 
 
-  function WICMapSchemaToName(const guidMetadataFormat: TGUID; pwzSchema: PWideChar; cchName: UINT; wzName: PWideChar; pcchActual: PUINT): HRESULT; stdcall;
+  function WICMapSchemaToName(const guidMetadataFormat: TGUID;
+                              pwzSchema: PWideChar;
+                              cchName: UINT;
+                              wzName: PWideChar;
+                              pcchActual: PUINT): HRESULT; stdcall;
   {$EXTERNALSYM WICMapSchemaToName}
 
 type
 
   PIWICDevelopRawNotificationCallback = ^IWICDevelopRawNotificationCallback;
-  IWICDevelopRawNotificationCallback = interface;
+  IWICDevelopRawNotificationCallback  = interface;
 
   PIWICDevelopRaw = ^IWICDevelopRaw;
-  IWICDevelopRaw = interface;
+  IWICDevelopRaw  = interface;
 
   PIWICDdsDecoder = ^IWICDdsDecoder;
-  IWICDdsDecoder = interface;
+  IWICDdsDecoder  = interface;
 
   PIWICDdsEncoder = ^IWICDdsEncoder;
-  IWICDdsEncoder = interface;
+  IWICDdsEncoder  = interface;
 
   PIWICDdsFrameDecode = ^IWICDdsFrameDecode;
-  IWICDdsFrameDecode = interface;
+  IWICDdsFrameDecode  = interface;
 
   PIWICJpegFrameDecode = ^IWICJpegFrameDecode;
-  IWICJpegFrameDecode = interface;
+  IWICJpegFrameDecode  = interface;
 
   PIWICJpegFrameEncode = ^IWICJpegFrameEncode;
-  IWICJpegFrameEncode = interface;
-
+  IWICJpegFrameEncode  = interface;
 
 
   // Interface IWICDevelopRawNotificationCallback
@@ -2967,9 +3291,13 @@ type
 
     function GetExposureCompensation(pEV: PDouble): HRESULT; stdcall;
 
-    function SetWhitePointRGB(Red: UINT; Green: UINT; Blue: UINT): HRESULT; stdcall;
+    function SetWhitePointRGB(Red: UINT;
+                              Green: UINT;
+                              Blue: UINT): HRESULT; stdcall;
 
-    function GetWhitePointRGB(pRed: PUINT; pGreen: PUINT; pBlue: PUINT): HRESULT; stdcall;
+    function GetWhitePointRGB(pRed: PUINT;
+                              pGreen: PUINT;
+                              pBlue: PUINT): HRESULT; stdcall;
 
     function SetNamedWhitePoint(WhitePoint: WICNamedWhitePoint): HRESULT; stdcall;
 
@@ -2979,7 +3307,9 @@ type
 
     function GetWhitePointKelvin(pWhitePointKelvin: PUINT): HRESULT; stdcall;
 
-    function GetKelvinRangeInfo(pMinKelvinTemp: PUINT; pMaxKelvinTemp: PUINT; pKelvinTempStepValue: PUINT): HRESULT; stdcall;
+    function GetKelvinRangeInfo(pMinKelvinTemp: PUINT;
+                                pMaxKelvinTemp: PUINT;
+                                pKelvinTempStepValue: PUINT): HRESULT; stdcall;
 
     function SetContrast(Contrast: Double): HRESULT; stdcall;
 
@@ -3007,9 +3337,12 @@ type
 
     function SetDestinationColorContext(pColorContext: IWICColorContext): HRESULT; stdcall;
 
-    function SetToneCurve(cbToneCurveSize: UINT; pToneCurve: PWICRawToneCurve): HRESULT; stdcall;
+    function SetToneCurve(cbToneCurveSize: UINT;
+                          pToneCurve: PWICRawToneCurve): HRESULT; stdcall;
 
-    function GetToneCurve(cbToneCurveBufferSize: UINT; pToneCurve: PWICRawToneCurve; pcbActualToneCurveBufferSize: PUINT): HRESULT; stdcall;
+    function GetToneCurve(cbToneCurveBufferSize: UINT;
+                          pToneCurve: PWICRawToneCurve;
+                          pcbActualToneCurveBufferSize: PUINT): HRESULT; stdcall;
 
     function SetRotation(Rotation: Double): HRESULT; stdcall;
 
@@ -3026,7 +3359,7 @@ type
 
 
   PWICDdsParameters = ^WICDdsParameters;
-  WICDdsParameters = record
+  WICDdsParameters  = record
     Width: UINT;
     Height: UINT;
     Depth: UINT;
@@ -3039,7 +3372,6 @@ type
   {$EXTERNALSYM WICDdsParameters}
 
 
-
   // Interface IWICDdsDecoder
   // ========================
   //
@@ -3050,11 +3382,13 @@ type
     // SDK native virtual methods; optional buffers and arrays use pointer parameters.
     function GetParameters(pParameters: PWICDdsParameters): HRESULT; stdcall;
 
-    function GetFrame(arrayIndex: UINT; mipLevel: UINT; sliceIndex: UINT; out ppIBitmapFrame: IWICBitmapFrameDecode): HRESULT; stdcall;
+    function GetFrame(arrayIndex: UINT;
+                      mipLevel: UINT;
+                      sliceIndex: UINT;
+                      out ppIBitmapFrame: IWICBitmapFrameDecode): HRESULT; stdcall;
   end;
   IID_IWICDdsDecoder = IWICDdsDecoder;
   {$EXTERNALSYM IID_IWICDdsDecoder}
-
 
 
   // Interface IWICDdsEncoder
@@ -3069,15 +3403,17 @@ type
 
     function GetParameters(pParameters: PWICDdsParameters): HRESULT; stdcall;
 
-    function CreateNewFrame(out ppIFrameEncode: IWICBitmapFrameEncode; pArrayIndex: PUINT; pMipLevel: PUINT; pSliceIndex: PUINT): HRESULT; stdcall;
+    function CreateNewFrame(out ppIFrameEncode: IWICBitmapFrameEncode;
+                            pArrayIndex: PUINT;
+                            pMipLevel: PUINT;
+                            pSliceIndex: PUINT): HRESULT; stdcall;
   end;
   IID_IWICDdsEncoder = IWICDdsEncoder;
   {$EXTERNALSYM IID_IWICDdsEncoder}
 
 
-
   PWICDdsFormatInfo = ^TWICDdsFormatInfo;
-  WICDdsFormatInfo = record
+  WICDdsFormatInfo  = record
     DxgiFormat: DXGI_FORMAT;
     BytesPerBlock: UINT;
     BlockWidth: UINT;
@@ -3095,11 +3431,15 @@ type
   IWICDdsFrameDecode = interface(IUnknown)
   ['{3d4c0c61-18a4-41e4-bd80-481a4fc9f464}']
     // SDK native virtual methods; optional buffers and arrays use pointer parameters.
-    function GetSizeInBlocks(pWidthInBlocks: PUINT; pHeightInBlocks: PUINT): HRESULT; stdcall;
+    function GetSizeInBlocks(pWidthInBlocks: PUINT;
+                             pHeightInBlocks: PUINT): HRESULT; stdcall;
 
     function GetFormatInfo(pFormatInfo: PWICDdsFormatInfo): HRESULT; stdcall;
 
-    function CopyBlocks(prcBoundsInBlocks: PWICRect; cbStride: UINT; cbBufferSize: UINT; pbBuffer: PByte): HRESULT; stdcall;
+    function CopyBlocks(prcBoundsInBlocks: PWICRect;
+                        cbStride: UINT;
+                        cbBufferSize: UINT;
+                        pbBuffer: PByte): HRESULT; stdcall;
   end;
   IID_IWICDdsFrameDecode = IWICDdsFrameDecode;
   {$EXTERNALSYM IID_IWICDdsFrameDecode}
@@ -3115,23 +3455,38 @@ type
     // SDK native virtual methods; optional buffers and arrays use pointer parameters.
     function DoesSupportIndexing(pfIndexingSupported: PBOOL): HRESULT; stdcall;
 
-    function SetIndexing(options: WICJpegIndexingOptions; horizontalIntervalSize: UINT): HRESULT; stdcall;
+    function SetIndexing(options: WICJpegIndexingOptions;
+                         horizontalIntervalSize: UINT): HRESULT; stdcall;
 
     function ClearIndexing(): HRESULT; stdcall;
 
-    function GetAcHuffmanTable(scanIndex: UINT; tableIndex: UINT; pAcHuffmanTable: PDXGI_JPEG_AC_HUFFMAN_TABLE): HRESULT; stdcall;
+    function GetAcHuffmanTable(scanIndex: UINT;
+                               tableIndex: UINT;
+                               pAcHuffmanTable: PDXGI_JPEG_AC_HUFFMAN_TABLE): HRESULT; stdcall;
 
-    function GetDcHuffmanTable(scanIndex: UINT; tableIndex: UINT; pDcHuffmanTable: PDXGI_JPEG_DC_HUFFMAN_TABLE): HRESULT; stdcall;
+    function GetDcHuffmanTable(scanIndex: UINT;
+                               tableIndex: UINT;
+                               pDcHuffmanTable: PDXGI_JPEG_DC_HUFFMAN_TABLE): HRESULT; stdcall;
 
-    function GetQuantizationTable(scanIndex: UINT; tableIndex: UINT; pQuantizationTable: PDXGI_JPEG_QUANTIZATION_TABLE): HRESULT; stdcall;
+    function GetQuantizationTable(scanIndex: UINT;
+                                  tableIndex: UINT;
+                                  pQuantizationTable: PDXGI_JPEG_QUANTIZATION_TABLE): HRESULT; stdcall;
 
     function GetFrameHeader(pFrameHeader: PWICJpegFrameHeader): HRESULT; stdcall;
 
-    function GetScanHeader(scanIndex: UINT; pScanHeader: PWICJpegScanHeader): HRESULT; stdcall;
+    function GetScanHeader(scanIndex: UINT;
+                           pScanHeader: PWICJpegScanHeader): HRESULT; stdcall;
 
-    function CopyScan(scanIndex: UINT; scanOffset: UINT; cbScanData: UINT; pbScanData: PByte; pcbScanDataActual: PUINT): HRESULT; stdcall;
+    function CopyScan(scanIndex: UINT;
+                      scanOffset: UINT;
+                      cbScanData: UINT;
+                      pbScanData: PByte;
+                      pcbScanDataActual: PUINT): HRESULT; stdcall;
 
-    function CopyMinimalStream(streamOffset: UINT; cbStreamData: UINT; pbStreamData: PByte; pcbStreamDataActual: PUINT): HRESULT; stdcall;
+    function CopyMinimalStream(streamOffset: UINT;
+                               cbStreamData: UINT;
+                               pbStreamData: PByte;
+                               pcbStreamDataActual: PUINT): HRESULT; stdcall;
   end;
   IID_IWICJpegFrameDecode = IWICJpegFrameDecode;
   {$EXTERNALSYM IID_IWICJpegFrameDecode}
@@ -3145,17 +3500,23 @@ type
   IWICJpegFrameEncode = interface(IUnknown)
   ['{2F0C601F-D2C6-468C-ABFA-49495D983ED1}']
     // SDK native virtual methods; optional buffers and arrays use pointer parameters.
-    function GetAcHuffmanTable(scanIndex: UINT; tableIndex: UINT; pAcHuffmanTable: PDXGI_JPEG_AC_HUFFMAN_TABLE): HRESULT; stdcall;
+    function GetAcHuffmanTable(scanIndex: UINT;
+                               tableIndex: UINT;
+                               pAcHuffmanTable: PDXGI_JPEG_AC_HUFFMAN_TABLE): HRESULT; stdcall;
 
-    function GetDcHuffmanTable(scanIndex: UINT; tableIndex: UINT; pDcHuffmanTable: PDXGI_JPEG_DC_HUFFMAN_TABLE): HRESULT; stdcall;
+    function GetDcHuffmanTable(scanIndex: UINT;
+                               tableIndex: UINT;
+                               pDcHuffmanTable: PDXGI_JPEG_DC_HUFFMAN_TABLE): HRESULT; stdcall;
 
-    function GetQuantizationTable(scanIndex: UINT; tableIndex: UINT; pQuantizationTable: PDXGI_JPEG_QUANTIZATION_TABLE): HRESULT; stdcall;
+    function GetQuantizationTable(scanIndex: UINT;
+                                  tableIndex: UINT;
+                                  pQuantizationTable: PDXGI_JPEG_QUANTIZATION_TABLE): HRESULT; stdcall;
 
-    function WriteScan(cbScanData: UINT; pbScanData: PByte): HRESULT; stdcall;
+    function WriteScan(cbScanData: UINT;
+                       pbScanData: PByte): HRESULT; stdcall;
   end;
   IID_IWICJpegFrameEncode = IWICJpegFrameEncode;
   {$EXTERNALSYM IID_IWICJpegFrameEncode}
-
 
 
   function MAKE_WINCODECHR(sev: DWORD;
@@ -3164,32 +3525,36 @@ type
   function MAKE_WINCODECHR_ERR(code: DWORD): HResult;
 
 
-
   //* Additional Prototypes for ALL interfaces *//
 
   //* end of Additional Prototypes *//
 
 
-
 type
+
   IWICBitmapSourceTransform2 = interface(IWICBitmapSourceTransform)
   ['{C3373FDF-6D39-4E5F-8E79-BF40C0B7ED77}']
     // SDK native virtual methods; optional buffers and arrays use pointer parameters.
-    function GetColorContextsForPixelFormat(pPixelFormat: PWICPixelFormatGUID; cCount: UINT; ppIColorContexts: PIWICColorContext; pcActualCount: PUINT): HRESULT; stdcall;
+    function GetColorContextsForPixelFormat(pPixelFormat: PWICPixelFormatGUID;
+                                            cCount: UINT;
+                                            ppIColorContexts: PIWICColorContext;
+                                            pcActualCount: PUINT): HRESULT; stdcall;
   end;
   IID_IWICBitmapSourceTransform2 = IWICBitmapSourceTransform2;
 
 implementation
 
 
-
 const
+
   WincodecLib = 'windowscodecs.dll';
 
 
 function MAKE_WINCODECHR(sev: DWORD;
                          code: DWORD): HResult;
+
 begin
+
   Result := MAKE_HRESULT(sev,
                          FACILITY_WINCODEC_ERR,
                          (WINCODEC_ERR_BASE + code));
@@ -3197,7 +3562,9 @@ end;
 
 
 function MAKE_WINCODECHR_ERR(code: DWORD): HResult;
+
 begin
+
   Result := MAKE_WINCODECHR(1,
                             code);
 end;
