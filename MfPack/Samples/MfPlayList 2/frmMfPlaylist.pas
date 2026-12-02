@@ -313,18 +313,22 @@ type
 
     constructor CreateWithVolumeConnection(AOwner: TComponent;
                                            const AConnection: IPlaylistVolumeConnection);
+
     constructor CreateWithCastSession(AOwner: TComponent;
                                       const ASession: IPlaylistCastSession);
+
     procedure AddFiles(const AFiles: TStrings);
     procedure HandleDroppedFiles(const AFiles: TStrings);
 
     procedure MovePlaylistItem(const AFrom: Integer;
                                const ATo: Integer);
 
-    property FileBrowser: TLWFileBrowserExDlg read FFileBrowser;
-    property PlaylistsDirectory: string read FPlaylistsDirectory;
     procedure LoadPlaylistFile(const AFileName: string);
     procedure SavePlaylistFile(const AFileName: string);
+
+    property FileBrowser: TLWFileBrowserExDlg read FFileBrowser;
+    property PlaylistsDirectory: string read FPlaylistsDirectory;
+
     property PlaylistFileName: string read FPlaylistFileName;
     property PlaylistModified: Boolean read FPlaylistModified;
 
@@ -584,6 +588,7 @@ function TMfPlaylistForm.PreparePlaylistFolder(): Boolean;
 begin
 
   Result := False;
+
   try
     if not DirectoryExists(FPlaylistsDirectory) then
       if not ForceDirectories(FPlaylistsDirectory) then
@@ -627,10 +632,11 @@ begin
 
         if DirectoryExists(FileName) then
           Log('Drop media files rather than a folder: ' + FileName)
-        else if not FileExists(FileName) then
-          Log('Dropped file not found: ' + FileName)
         else
-          Files.Add(FileName);
+          if not FileExists(FileName) then
+            Log('Dropped file not found: ' + FileName)
+          else
+            Files.Add(FileName);
       end;
 
     if (Files.Count > 0) then
@@ -777,7 +783,6 @@ begin
 
       for I := 0 to Count - 1 do
         begin
-
           Size := DragQueryFileW(Drop,
                                  I,
                                  nil,
@@ -815,7 +820,6 @@ begin
   if lstPlaylist.HandleAllocated then
     if (FDropListHandle <> lstPlaylist.Handle) then
       begin
-
         DragAcceptFiles(lstPlaylist.Handle,
                         True);
 
@@ -832,8 +836,8 @@ begin
     WMDropFiles(TWMDropFiles(Message))
   else
     begin
-
       FListWindowProc(Message);
+
       if (Message.Msg = WM_CREATE) and not FClosing then
         RegisterPlaylistDropTarget();
     end;
@@ -922,11 +926,12 @@ begin
   lstPlaylist.WindowProc := ListWindowProc;
   RegisterPlaylistDropTarget();
 
-  Log('Use File > Open playlist to restore an M3U8, or add files and save a named playlist.');
-  Log('1. Add or drop media files, then drag rows to arrange their order.');
-  Log('2. Build playlist: create and append partial topologies to the sequencer.');
-  Log('3. Play: MENewPresentation queues following segments before they are needed.');
-  Log('Release the playlist before editing its file list.');
+  // Brief howto explanation:
+  // Use File > Open playlist to restore an M3U8, or add files and save a named playlist.
+  // 1. Add or drop media files, then drag rows to arrange their order.
+  // 2. Build playlist: create and append partial topologies to the sequencer.
+  // 3. Play: MENewPresentation queues following segments before they are needed.
+  // Release the playlist before editing its file list.
 
   PositionTimer.Enabled := True;
   UpdateControls();
@@ -1011,7 +1016,7 @@ begin
   if Assigned(FPlayer) and (not FClosing) then
     case Message.Msg of
       WM_PAINT: FPlayer.RepaintVideo();
-      WM_SIZE: FPlayer.ResizeVideo();
+      WM_SIZE:  FPlayer.ResizeVideo();
     end;
 end;
 
@@ -1091,9 +1096,10 @@ begin
           if SameText(ExtractFileExt(FFiles[I]), '.m3u8') and (I < Length(FRowTrackCounts)) then
             Text := Text + Format('  [%d tracks]',
                                   [FRowTrackCounts[I]])
-          else if (Segment >= 0) then
-            Text := Text + Format('  [segment %d]',
-                                  [FPlayer.SegmentId(Segment)]);
+          else
+            if (Segment >= 0) then
+              Text := Text + Format('  [segment %d]',
+                                    [FPlayer.SegmentId(Segment)]);
 
         lstPlaylist.Items.Add(Text);
       end;

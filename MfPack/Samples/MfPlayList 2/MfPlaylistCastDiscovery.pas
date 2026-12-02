@@ -182,6 +182,7 @@ begin
 
   if not Assigned(FWake) then
     FWake := TPlaylistCastWake.Create();
+
   FStatus := 'Searching for Cast receivers...';
 end;
 
@@ -199,6 +200,7 @@ begin
   FWake := nil;
   FDiscovery := nil;
   FLock.Free();
+
   inherited Destroy();
 end;
 

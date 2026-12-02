@@ -88,6 +88,7 @@ uses
   WinApi.MediaFoundationApi.MfApi;
 
 type
+
   // The native callback inherits IMFClockStateSink. Keep the complete native
   // vtable here; older MfPack declarations expose only its three new methods.
   IPlaylistGrabberCallback = interface(IMFClockStateSink)
@@ -244,34 +245,42 @@ begin
   Result := MFCreateMediaType(MediaType);
   if Failed(Result) then
     Exit;
+
   Result := MediaType.SetGUID(MF_MT_MAJOR_TYPE,
                               MFMediaType_Audio);
   if Failed(Result) then
     Exit;
+
   Result := MediaType.SetGUID(MF_MT_SUBTYPE,
                               MFAudioFormat_Float);
   if Failed(Result) then
     Exit;
+
   Result := MediaType.SetUINT32(MF_MT_AUDIO_NUM_CHANNELS,
                                 2);
   if Failed(Result) then
     Exit;
+
   Result := MediaType.SetUINT32(MF_MT_AUDIO_SAMPLES_PER_SECOND,
                                 48000);
   if Failed(Result) then
     Exit;
+
   Result := MediaType.SetUINT32(MF_MT_AUDIO_BITS_PER_SAMPLE,
                                 32);
   if Failed(Result) then
     Exit;
+
   Result := MediaType.SetUINT32(MF_MT_AUDIO_BLOCK_ALIGNMENT,
                                 8);
   if Failed(Result) then
     Exit;
+
   Result := MediaType.SetUINT32(MF_MT_AUDIO_AVG_BYTES_PER_SECOND,
                                 384000);
   if Failed(Result) then
     Exit;
+
   Callback := TPlaylistGrabber.Create(AOnSamples);
   Result := NativeCreateGrabber(MediaType,
                                 Callback,

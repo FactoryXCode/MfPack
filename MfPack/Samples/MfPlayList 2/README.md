@@ -3,10 +3,11 @@
 Version: 4.1.0
   
 NOTES:  
-This release is updated for compiler version 17 up to 35.  
-SDK version 10.0.28000.2705 (Win 11)  
-Requires Windows 10 or later.  
-Minimum supported MfPack version: 4.1.0  
+  
+* This release is updated for compiler version 23 up to 34.
+* SDK version: 10.0.28000.2705 (Win 11)
+* Requires Windows 10 22H2 or later.
+* Minimum supported MfPack version: 4.1.0 
 
 This is a separate copy of the MfPlaylist sequencer-source learning sample, extended with named playlist files.  
 
@@ -126,7 +127,7 @@ Project location: https://github.com/FactoryXCode/MfPack
 https://sourceforge.net/projects/MFPack
   
 First release date: 24/01/2026  
-Last updated: 30/11/2026  
+Last updated: 02/12/2026  
   
 Copyright © FactoryX. All rights reserved.
 
