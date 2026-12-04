@@ -102,8 +102,6 @@ uses
 type
 
   TMfPlaylistForm = class(TForm)
-    chkLoop: TCheckBox;
-    chkShuffle: TCheckBox;
     pnlOutput: TPanel;
     lblOutput: TLabel;
     cbxOutput: TComboBox;
@@ -113,12 +111,10 @@ type
     mnuView: TMenuItem;
     mnuShowLog: TMenuItem;
     pnlTransport: TPanel;
-    btnBuild: TButton;
     btnPlay: TButton;
     btnPause: TButton;
     btnStop: TButton;
     btnPlaySelected: TButton;
-    btnRelease: TButton;
     lblState: TLabel;
     pnlLog: TPanel;
     lblLog: TLabel;
@@ -155,6 +151,11 @@ type
     lblTime: TLabel;
     trkReceiverVolume: TTrackBar;
     lblReceiverVolume: TLabel;
+    btnBuild: TButton;
+    btnRelease: TButton;
+    Bevel1: TBevel;
+    chkLoop: TCheckBox;
+    chkShuffle: TCheckBox;
 
     procedure PlaylistStartDrag(Sender: TObject;
                                 var DragObject: TDragObject);
