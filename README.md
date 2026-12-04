@@ -277,7 +277,7 @@ Select 'Use default input device' in the application to hear the routed input.
   
 **MfSimpleWebCamStreamer**
   
-This sample demonstrates how to capture from a webcam and microphone with Microsoft Media Foundation, encoding the result as H.264  
+This sample demonstrates how to capture from a webcam and microphone with Microsoft Media Foundation, encoding the result as H.264
 and AAC and publishing the live stream directly to a web browser through fragmented MP4 and Media Source Extensions (MSE).  
 It demonstrates the complete path from Media Foundation capture to a browser-playable live stream without requiring another external media server on a local network.
 
