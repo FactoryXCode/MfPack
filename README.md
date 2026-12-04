@@ -673,11 +673,14 @@ At sample 7 a programmer should be able to build a simple registered MFT and how
   
 ## Complex Samples
   
+## RDJ Samples  
+  
+**All WASAPI, MfCast, HEOS-CLI, FxServe and MFT sample code comes together in these sample projects.**  
+  
 **RDJ Mixer sample**  
 This application demonstrates how to build an audio mixer,  
 effects and how to implement IceCast/Caddy for internet broadcasting.  
-The Mixer is fully adjustable for audio endpoint assignments, mixer decks and loopback decks.  
-All WASAPI and MFT sample code comes together in this sample.  
+The Mixer is fully adjustable for audio endpoint assignments, mixer decks and loopback decks. 
   
 **Notes:**  
  You have to know the principles of WASAPI, MFT's (see MFT samples) and audio manipulation.  
@@ -693,7 +696,7 @@ RDJ Pro is the extended version of RDJ.
   
 Where RDJ mainly demonstrates DJ-style audio playback and mixing with MfPack, 
 RDJ Pro adds a complete live broadcast layer around the mixer.  
-RDJ Pro include all RDJ functions: channel decks, 
+The application include all RDJ functions: channel decks, 
 loopback decks, microphone input, effects, PFL/cue monitoring, playlist editing, tag editing and local recording.  
   
 The Pro version expands this into an audio/video streaming application.  
@@ -705,13 +708,13 @@ MfRDJ Pro uses Media Foundation Sink Writer and the MPEG-4 media sink to create 
 The application observes the generated MP4 byte stream, extracts and patches fMP4 fragments, 
 writes a rolling live.json manifest and serves the result through FxServe or an alternative proxy server like Caddy.  
 Modern browsers can then play the stream using Media Source Extensions.  
-MfRDJ Pro also writes now-playing metadata, artwork links, on-air state and listener counts to JSON files for the web interface.  
-It includes safeguards for long-running broadcasts, such as bounded queues, 
+The application also writes now-playing metadata, artwork links, on-air state and listener counts to JSON files for the web interface.  
+It includes safeguards for long-running broadcasts, such as bounded queues,
 fragment cleanup, FxServe mirroring, sleep prevention options and clean shutdown handling.  
-MfRDJ Pro supports casting to Cromecast devices on your local network using the MfPack Cast V2 protocols.  
+It supports casting to Cromecast and HEOS supported devices on your local network using the MfPack Cast V2 and HEOS CLI 1.1.2 protocols.  
   
 **Note:**  
-You have to know the principles of WASAPI, MFT's (see MFT samples), MfPack Cast V2.2, FxServe and audio manipulation.  
+You have to know the principles of WASAPI, MFT's (see MFT samples), MfPack Cast V2.2, HEOS-CLI API, FxServe and audio manipulation.  
 Before compiling this sample make sure, you have all needed components compiled and installed (see instructions). 
 
 This sample has been moved to the [RDJ repository](https://github.com/FactoryXCode/FactoryX-RDJ)  
