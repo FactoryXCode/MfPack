@@ -676,7 +676,7 @@ At sample 7 a programmer should be able to build a simple registered MFT and how
 ## RDJ Samples  
   
 **All WASAPI, MfCast, HEOS-CLI, FxServe and MFT sample code comes together in these sample projects.**  
-**A binary installer with the compiled projects can be downloaded [## HERE](https://github.com/FactoryXCode/FactoryX-RDJ/releases/tag/DJSuite)**  
+**A binary installer with the compiled projects can be downloaded [HERE](https://github.com/FactoryXCode/FactoryX-RDJ/releases/tag/DJSuite)**  
   
 **RDJ Mixer sample**  
 This application demonstrates how to build an audio mixer,  
