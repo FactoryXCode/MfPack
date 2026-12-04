@@ -288,11 +288,11 @@ It demonstrates the complete path from Media Foundation capture to a browser-pla
 **MfWebCamStreamer**
   
 This sample is the extended version of MfSimpleWebCamStreamer, that uses FxServe to stream over the internet.  
-Within a browser or installable PWA, users can watch the video and are able to take snapshots or record the camera stream. 
+Within a browser or installable PWA, users can watch the video and are able to take snapshots or record the camera stream.  
 Note: The PWA operates like an app, that can be installed via the Install button in the browser.  
-There is no need to get the PWA from any "Store".
+There is no need to get the PWA from any "Store".  
   
-The browser player includes:
+The browser player includes:  
   
 - A live elapsed timer;
 - PNG snapshots of the current camera frame;
