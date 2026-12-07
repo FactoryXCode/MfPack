@@ -801,7 +801,7 @@ The API's have the following samples:
 - The complete HEOS Remote application adds playlist editing, file streaming, playlist streaming and Windows audio (loopback) streaming.
 Its controls and form layouts are included for editing in the Delphi IDE.
 
-![](https://github.com/FactoryXCode/FactoryX-Denon-HEOS/blob/main/Pic/HEOSRemote_s.png)
+![](https://github.com/FactoryXCode/FactoryX-Denon-HEOS/blob/main/Pic/HEOSRemoteEx_s.png)
   
 You can find the complete HEOS/AVR Delphi API and samples [HERE](https://github.com/FactoryXCode/FactoryX-Denon-HEOS)  
   
