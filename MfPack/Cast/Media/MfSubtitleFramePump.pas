@@ -481,7 +481,7 @@ begin
     Exit;
 
   Result := Reader.SetCurrentMediaType(MF_SOURCE_READER_FIRST_VIDEO_STREAM,
-                                       0,
+                                       nil,
                                        partialType);
   if FAILED(Result) then
     Exit;
@@ -1171,7 +1171,7 @@ var
                                                  True)) then
       Exit;
     if FAILED(candidateReader.SetCurrentMediaType(AStreamIndex,
-                                                  0,
+                                                  nil,
                                                   partialType)) then
       Exit;
     if FAILED(candidateReader.GetCurrentMediaType(AStreamIndex,

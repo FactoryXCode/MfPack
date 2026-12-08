@@ -965,7 +965,7 @@ begin
   // otherwise readable stream merely because a particular source rejects an
   // explicit SetCurrentMediaType call.
   Result := Reader.SetCurrentMediaType(Track.StreamIndex,
-                                       0,
+                                       nil,
                                        NativeType);
   if FAILED(Result) then
     begin
@@ -977,8 +977,7 @@ begin
   // first sample request. This also provides a useful diagnostic if the source
   // silently substitutes another media type.
   if SUCCEEDED(Reader.GetCurrentMediaType(Track.StreamIndex,
-                                          @CurrentType)) and
-     Assigned(CurrentType) then
+                                          @CurrentType)) and Assigned(CurrentType) then
     OutputDebugString(PChar(Format('Subtitle current type ready stream=%d nativeType=%d',
                                    [Track.StreamIndex, ReaderNativeTypeIndex])));
 

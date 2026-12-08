@@ -1,4 +1,4 @@
-// FactoryX
+﻿// FactoryX
 //
 // Copyright (c) FactoryX, Netherlands/Australia/Germany. All rights reserved.
 //
@@ -64,16 +64,40 @@ unit MfCastDesktopCapture;
 interface
 
 uses
+
   {WinApi}
   WinApi.Windows,
+  WinApi.ActiveX,
+  WinApi.WinError,
   {System}
   System.Classes,
   System.SysUtils,
   System.SyncObjs,
+  {DirectX}
+  WinApi.DirectX.D3DCommon,
+  WinApi.DirectX.D3D11,
+  WinApi.DirectX.DXGI,
+  WinApi.DirectX.DXGIFormat,
+  WinApi.DirectX.DXGI1_2,
+  WinApi.DirectX.DXGI1_5,
+  WinApi.DirectX.DXGI1_6,
+  {CoreAudioApi}
+  WinApi.CoreAudioApi.MMDeviceApi,
+  WinApi.CoreAudioApi.AudioClient,
+  WinApi.CoreAudioApi.AudioSessionTypes,
+  WinApi.WinMM.MMeApi,
+  {MediaFoundationApi}
+  WinApi.MediaFoundationApi.MfApi,
+  WinApi.MediaFoundationApi.MfIdl,
+  WinApi.MediaFoundationApi.MfObjects,
+  WinApi.MediaFoundationApi.MfReadWrite,
+  WinApi.MediaFoundationApi.MfTransform,
   {Cast}
   MfCastTypes,
   MfCastInterfaces,
-  MfCastMediaInterfaces;
+  MfCastMediaInterfaces,
+  MfCastArtwork,
+  MfCastCaptureWriter;
 
 type
   TMfCastDesktopCapturePipeline = class(TInterfacedObject,
@@ -96,6 +120,7 @@ type
     FStartupEvent: TEvent;
     FStartupResult: HRESULT;
     FStartupReady: Boolean;
+
     procedure Log(const ALevel: TMfCastLogLevel;
                   const AMessage: string);
     procedure SetState(const AState: TMfCastState);
@@ -120,33 +145,6 @@ type
 
 implementation
 
-uses
- 
-  {WinApi}
-  WinApi.ActiveX,
-  WinApi.WinError,
-  {DirectX}
-  WinApi.DirectX.D3DCommon,
-  WinApi.DirectX.D3D11,
-  WinApi.DirectX.DXGI,
-  WinApi.DirectX.DXGIFormat,
-  WinApi.DirectX.DXGI1_2,
-  WinApi.DirectX.DXGI1_5,
-  WinApi.DirectX.DXGI1_6,
-  {CoreAudioApi}
-  WinApi.CoreAudioApi.MMDeviceApi,
-  WinApi.CoreAudioApi.AudioClient,
-  WinApi.CoreAudioApi.AudioSessionTypes,
-  WinApi.WinMM.MMeApi,
-  {MediaFoundationApi}
-  WinApi.MediaFoundationApi.MfApi,
-  WinApi.MediaFoundationApi.MfIdl,
-  WinApi.MediaFoundationApi.MfObjects,
-  WinApi.MediaFoundationApi.MfReadWrite,
-  WinApi.MediaFoundationApi.MfTransform,
-  MfCastArtwork,
-  MfCastCaptureWriter;
-  
 
 type
 
