@@ -22,14 +22,14 @@ Most modern browsers—including Google Chrome, Microsoft Edge, Apple Safari, Sa
   
 ## Supported browser list (08/12/2026)  
   
-• Google Chrome (Windows, macOS, Linux, ChromeOS, Android)
-• Microsoft Edge (Windows, macOS, Linux, Android)
-• Samsung Internet (Android)
-• Brave (Windows, macOS, Linux, Android)
-• Opera (Windows, macOS, Linux, Android)
-• Vivaldi (Windows, macOS, Linux, Android)
-• Huawei Browser & Baidu Browser (Android)
-• Safari (macOS, iOS & iPadOS)
-• Mozilla Firefox (Partial, see their documentation)
-
+• Google Chrome (Windows, macOS, Linux, ChromeOS, Android)  
+• Microsoft Edge (Windows, macOS, Linux, Android)  
+• Samsung Internet (Android)  
+• Brave (Windows, macOS, Linux, Android)  
+• Opera (Windows, macOS, Linux, Android)  
+• Vivaldi (Windows, macOS, Linux, Android)  
+• Huawei Browser & Baidu Browser (Android)  
+• Safari (macOS, iOS & iPadOS)  
+• Mozilla Firefox (Partial, see their documentation)  
+  
 Copyrights (c) FactroryX  
