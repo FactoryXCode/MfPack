@@ -230,11 +230,11 @@ This is a VCL implementation of Microsoft's [How to Create a Playlist](https://l
 This is the extended MfPlayList sample, that supports:
 - Drag & Drop.
 - Chromecast.
-- HEOS.
+-.
 - Save and load playlist files (.m3u8).
 - Playlists in playlist files.
 - Artwork for audio.
-- Dedicated volume control for local, Cast or HEOS.
+- Dedicated volume control for local, Cast or.
   
 ![](MfPack/Pic/MfPlaylist2_s.png)  
   
@@ -289,8 +289,8 @@ It demonstrates the complete path from Media Foundation capture to a browser-pla
   
 This sample is the extended version of MfSimpleWebCamStreamer, that uses FxServe to stream over the internet.  
 Within a browser or installable PWA, users can watch the video and are able to take snapshots or record the camera stream.  
-Note: The PWA operates like an app, that can be installed via the Install button in the browser.  
-There is no need to get the PWA from any "Store".  
+Note: A PWA operates like an app, that can be installed via the Install option in a modern browser.  
+There is no need to get a PWA from any "Store". See "What's a PWA?"  
   
 The browser player includes:  
   
@@ -675,7 +675,7 @@ At sample 7 a programmer should be able to build a simple registered MFT and how
   
 ## RDJ Samples  
   
-**All WASAPI, MfCast, HEOS-CLI, FxServe and MFT sample code comes together in these sample projects.**  
+**All WASAPI, MfCast,-CLI, FxServe and MFT sample code comes together in these sample projects.**  
 **A binary installer with the compiled projects can be downloaded [HERE](https://github.com/FactoryXCode/FactoryX-RDJ/releases/tag/DJSuite)**  
   
 **RDJ Mixer sample**  
@@ -712,7 +712,7 @@ Modern browsers can then play the stream using Media Source Extensions.
 The application also writes now-playing metadata, artwork links, on-air state and listener counts to JSON files for the web interface.  
 It includes safeguards for long-running broadcasts, such as bounded queues,
 fragment cleanup, FxServe mirroring, sleep prevention options and clean shutdown handling.  
-It supports casting to Cromecast and HEOS supported devices on your local network using the MfPack Cast V2 and HEOS CLI 1.1.2 protocols.  
+It supports casting to Cromecast and supported devices on your local network using the MfPack Cast V2 and HEOS CLI 1.1.2 protocols.  
   
 **Note:**  
 You have to know the principles of WASAPI, MFT's (see MFT samples), MfPack Cast V2.2, HEOS-CLI API, FxServe and audio manipulation.  
@@ -796,14 +796,14 @@ HEOS playback and AVR settings use separate protocols, with availability dependi
 The API's have the following samples:
 - A simple HEOS remote demonstrates the CLI with standard Delphi VCL components.
 
-![](https://github.com/FactoryXCode/FactoryX-HEOS-CLI/blob/main/Pic/SimpleHEOSRemote_s.png)  
+![](https://github.com/FactoryXCode/FactoryX-Denon-HEOS/blob/main/Pic/SimpleHEOSRemote_s.png)  
   
 - The complete HEOS Remote application adds playlist editing, file streaming, playlist streaming and Windows audio (loopback) streaming.
 Its controls and form layouts are included for editing in the Delphi IDE.
 
-![](https://github.com/FactoryXCode/FactoryX-HEOS-CLI/blob/main/Pic/HEOSRemote_s.png)
+![](https://github.com/FactoryXCode/FactoryX-Denon-HEOS/blob/main/Pic/HEOSRemoteEx_s.png)
   
-You can find the complete HEOS/AVR Delphi API and samples [HERE](https://github.com/FactoryXCode/FactoryX-HEOS-CLI)  
+You can find the complete HEOS/AVR Delphi API and samples [HERE](https://github.com/FactoryXCode/FactoryX-Denon-HEOS)  
   
 ![RL](MfPack/Pic/RL.svg) 
   
