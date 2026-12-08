@@ -40,6 +40,7 @@ You can find MfPack-FPC [here](https://github.com/FactoryXCode/MfPack-FPC).
 **Important note:**  
 The latest Windows 11 versions do not support Dolby AC-3 and H.265 (hvec) encoders, except for those versions that where updated from version 22H2.  
 Those you can buy from Microsoft Store or download elsewhere.
+To preserve Dolby AC-3 from Windows versions 24H2 and earlier, read [this](https://github.com/FactoryXCode/MfPack/blob/Master/MfPack/Docs/Dolby%20for%20Windows%2011.txt)   
   
   
 # Samples
