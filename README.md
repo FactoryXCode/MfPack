@@ -743,14 +743,20 @@ When WAN HTTPS is enabled, FxServe obtains, installs, renews, validates and bind
 MfPack includes a Zip file that contains the necessary files that needs to be 
 copied to your server of local machine that should run the service, 
 typically a remote server in your network. No installation app is needed.  
-FxServe has an FxServeAdmin app, to install, configure and control FxServe as a Windows service.
-  
+FxServe has an FxServeAdmin app, to install, configure and control FxServe as a Windows service.  
+
+    
 ***Caddy***
   
 Caddy is a 3th party proxy server with much more features than FxServe.  
 Use this app as a service, just like FxServe for LAN/WAN streaming.  
 The Caddy version in MfPack is packed in a zip file together with the needed files to run on a server or local PC.  
 The Caddy version also has a CaddyAdmin app, to install, configure and control Caddy as a Windows service.  
+
+**DDNS \& routers**  
+  
+A brief explanation and a list of routers that supports DDNS is available [here](https://github.com/FactoryXCode/MfPack/blob/Master/MfPack/FxServe/DDNS-Routers.md)  
+  
   
 ---  
 

@@ -84,4 +84,8 @@ For a typical Caddy, Icecast and FxServe installation, expose only the required 
 
 ---
 
-*This overview is non-exhaustive. Verify model-specific DDNS support and current service terms with the manufacturer before purchasing or deploying a router. Individual model specifications and service terms have not been independently verified for this document.*
+*This overview is non-exhaustive. Verify model-specific DDNS support and current service terms with the manufacturer before purchasing or deploying a router.  
+Individual model specifications and service terms have not been independently verified for this document.*  
+
+Copyright (c) FactoryX, all rights reserved.  
+  
