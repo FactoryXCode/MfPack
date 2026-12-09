@@ -3234,11 +3234,12 @@ begin
       WaitMinutes := 60;
 
       try
+        // This also initializes protected settings on the first WAN HTTPS start.
+        // Gating it on existing settings would prevent automatic setup forever.
+        EnsureCertificate();
+
         if LoadFxServeCertificateSettings(Settings) then
-          begin
-            WaitMinutes := Settings.CheckIntervalMinutes;
-            EnsureCertificate();
-          end;
+          WaitMinutes := Settings.CheckIntervalMinutes;
 
       except
         on E: Exception do
