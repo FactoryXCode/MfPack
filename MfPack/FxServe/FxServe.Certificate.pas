@@ -126,7 +126,7 @@ type
   CERT_NCRYPT_KEY_SPEC = $FFFFFFFF;
 
   HTTP_INITIALIZE_CONFIG = $00000002;
-  HTTP_SERVICE_CONFIG_SSL_SNI_CERT_INFO = 3;
+  HTTP_SERVICE_CONFIG_SSL_SNI_CERT_INFO = 5;
   HTTP_SERVICE_CONFIG_QUERY_EXACT = 0;
 
   WINHTTP_ACCESS_TYPE_AUTOMATIC_PROXY = 4;
@@ -207,6 +207,11 @@ type
     Padding1: array[0..5] of Byte;
     Alignment: Int64;
     Padding2: array[0..111] of Byte;
+  end;
+
+  TFxServeCertificateHttpApiVersion = record
+    HttpApiMajorVersion: Word;
+    HttpApiMinorVersion: Word;
   end;
 
   THttpServiceConfigSslSniKey = record
@@ -432,7 +437,7 @@ type
 
   function NCryptFreeObject(hObject: NativeUInt): Longint; stdcall;
 
-  function HttpInitialize(Version: UInt64;
+  function HttpInitialize(Version: TFxServeCertificateHttpApiVersion;
                           Flags: DWORD;
                           pReserved: Pointer): DWORD; stdcall;
 
@@ -1044,7 +1049,7 @@ var
 
 begin
 
-  Registry := TRegistry.Create(KEY_READ or KEY_WRITE or KEY_WOW64_64KEY);
+  Registry := TRegistry.Create(KEY_READ or KEY_WRITE or WRITE_DAC or KEY_WOW64_64KEY);
 
   try
     Registry.RootKey := HKEY_LOCAL_MACHINE;
@@ -2500,7 +2505,7 @@ procedure BindHttpSysCertificate(const AHostName: string;
                                  const APort: Word;
                                  const AThumbprint: string);
 var
-  Version: UInt64;
+  Version: TFxServeCertificateHttpApiVersion;
   Query: THttpServiceConfigSslSniQuery;
   ExistingBuffer: TBytes;
   Existing: PHttpServiceConfigSslSniSet;
@@ -2513,7 +2518,8 @@ var
 
 begin
 
-  Version := 1;
+  Version.HttpApiMajorVersion := 2;
+  Version.HttpApiMinorVersion := 0;
   Error := HttpInitialize(Version,
                           HTTP_INITIALIZE_CONFIG,
                           nil);
@@ -2540,6 +2546,9 @@ begin
                                            ExistingLength,
                                            nil);
     Existing := nil;
+
+    if (Error <> ERROR_INSUFFICIENT_BUFFER) and (Error <> ERROR_FILE_NOT_FOUND) then
+      raise Exception.CreateFmt('Could not query the HTTP.sys certificate binding (%d).', [Error]);
 
     if (Error = ERROR_INSUFFICIENT_BUFFER) and
        (ExistingLength > 0) then
@@ -2585,8 +2594,8 @@ begin
       begin
         Error := HttpDeleteServiceConfiguration(0,
                                                 HTTP_SERVICE_CONFIG_SSL_SNI_CERT_INFO,
-                                                @Query.KeyDesc,
-                                                SizeOf(Query.KeyDesc),
+                                                @NewBinding,
+                                                SizeOf(NewBinding),
                                                 nil);
 
         if (Error <> ERROR_SUCCESS) and
