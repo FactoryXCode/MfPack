@@ -715,6 +715,12 @@ It includes safeguards for long-running broadcasts, such as bounded queues,
 fragment cleanup, FxServe mirroring, sleep prevention options and clean shutdown handling.  
 It supports casting to Cromecast and supported devices on your local network using the MfPack Cast V2 and HEOS CLI 1.1.2 protocols.  
   
+  
+**Live Sample**  
+For the live sample, connect with [FactoryXradio](https://factoryxradio.asuscomm.com)  
+The camera is off and an artwork picture is shown, the audio is served by a playlist by Dj Playlist ;-)  
+  
+  
 **Note:**  
 You have to know the principles of WASAPI, MFT's (see MFT samples), MfPack Cast V2.2, HEOS-CLI API, FxServe and audio manipulation.  
 Before compiling this sample make sure, you have all needed components compiled and installed (see instructions). 
