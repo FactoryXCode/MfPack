@@ -718,6 +718,12 @@ It supports casting to Cromecast and supported devices on your local network usi
 **Note:**  
 You have to know the principles of WASAPI, MFT's (see MFT samples), MfPack Cast V2.2, HEOS-CLI API, FxServe and audio manipulation.  
 Before compiling this sample make sure, you have all needed components compiled and installed (see instructions). 
+  
+  
+**Live Sample**  
+For a live sample, you can connect with [FactoryXradio](https://factoryxradio.asuscomm.com)  
+The camera is off and an artwork picture is shown, the audio is served by Dj Playlist ;-)  
+
 
 This sample has been moved to the [RDJ repository](https://github.com/FactoryXCode/FactoryX-RDJ)  
 
