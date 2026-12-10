@@ -29,3 +29,6 @@ Important Caveats
 
 • Windows Feature Updates: Normal cumulative updates and feature upgrades via Windows Update will not delete these files once they are present on your system. You only need your backup if you do a clean install from an ISO.
 • UWP / Modern Windows Apps: Modern store apps (such as the newer Windows Media Player) also require the Microsoft.DolbyAudioExtensions AppX package to use the decoder, which is separate from the Win32 Media Foundation DLLs.
+
+The Microsoft.DolbyAudioExtensions AppX package can be downloaded from [here](https://github.com/FactoryXCode/MfPack/tree/Master/MfPack/Redist)
+
