@@ -106,10 +106,10 @@ type
 
     function Execute(const APropName: string;
                      const ACaption: string;
-                     const AMinV,
-                     AMaxV,
-                     AStepV,
-                     ACurrent: Double;
+                     const AMinV: Double;
+                     const AMaxV: Double;
+                     const AStepV: Double;
+                     const ACurrent: Double;
                      out AResult: Double): Boolean;
   end;
 
@@ -174,10 +174,10 @@ end;
 
 function TMfSingleSliderDialog.Execute(const APropName: string;
                                        const ACaption: string;
-                                       const AMinV,
-                                       AMaxV,
-                                       AStepV,
-                                       ACurrent: Double;
+                                       const AMinV: Double;
+                                       const AMaxV: Double;
+                                       const AStepV: Double;
+                                       const ACurrent: Double;
                                        out AResult: Double): Boolean;
 var
   maxPos: Integer;
@@ -325,10 +325,10 @@ end;
 procedure TSingleSliderProperty.Edit();
 var
   Dlg: TMfSingleSliderDialog;
-  minV,
-  maxV,
-  stepV,
-  curV,
+  minV: Double;
+  maxV: Double;
+  stepV: Double;
+  curV: Double;
   outV: Double;
 
 begin
@@ -336,6 +336,7 @@ begin
   minV := GetMinValue();
   maxV := GetMaxValue();
   stepV := GetStep();
+
   if (stepV <= 0) then
     stepV := 0.01;
 

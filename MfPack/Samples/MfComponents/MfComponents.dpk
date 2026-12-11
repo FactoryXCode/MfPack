@@ -1,4 +1,4 @@
-package MfComponents;
+﻿package MfComponents;
 
 {$R *.res}
 {$IFDEF IMPLICITBUILDING This IFDEF should not be used by users}
@@ -31,6 +31,8 @@ package MfComponents;
 requires
   rtl,
   vcl,
+  vclx,
+  vclimg,
 {$IFDEF WIN32}
   DesignIDE,
 {$ENDIF}
@@ -67,7 +69,10 @@ contains
   WASAPIEngine in 'WASAPIEngine.pas',
   MfPitchTempoMFT in 'MfPitchTempoMFT.pas',
   MfPitchTempoComponent in 'MfPitchTempoComponent.pas',
-  MfWasApiEffectsRack in 'MfWasApiEffectsRack.pas';
+  MfWasApiEffectsRack in 'MfWasApiEffectsRack.pas',
+  MfLWFileBrowser in 'MfLWFileBrowser.pas',
+  MfLWFileBrowserDialog in 'MfLWFileBrowserDialog.pas',
+  MfLWFileBrowserNetwork in 'MfLWFileBrowserNetwork.pas';
 
 end.
 
