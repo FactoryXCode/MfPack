@@ -1,6 +1,6 @@
 ﻿# About MfPack
   
- Delphi translations for Microsoft Media Foundation and related API's.
+ Delphi translations for Microsoft Media Foundation and related APIs.
   
 # MfPack covers the Delphi translations of:
   
