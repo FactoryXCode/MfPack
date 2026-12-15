@@ -17,7 +17,7 @@
 - MPEG2 API.
 - The complete Windows Media (WinMM) API.
   
-# MfPack API's and Samples
+# MfPack APIs and Samples
   
 - MfPack Cast V2.2 API.
 - MfPack FxServe V1.1 API.
