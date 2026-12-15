@@ -322,7 +322,7 @@ object MfLWFileBrowserDialog: TMfLWFileBrowserDialog
     object lblPreview: TLabel
       Left = 0
       Top = 0
-      Width = 48
+      Width = 230
       Height = 17
       Align = alTop
       Alignment = taCenter
@@ -334,6 +334,7 @@ object MfLWFileBrowserDialog: TMfLWFileBrowserDialog
       Font.Style = [fsBold]
       ParentFont = False
       Layout = tlCenter
+      ExplicitWidth = 48
     end
     object imgPreview: TImage
       Left = 0

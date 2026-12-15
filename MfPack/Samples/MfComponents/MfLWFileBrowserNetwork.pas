@@ -122,7 +122,7 @@ type
     procedure DoFinished;
 
   protected
-    procedure Execute; override;
+    procedure Execute(); override;
 
   public
 
@@ -242,10 +242,7 @@ begin
   if (Length(ComputerName) > 255) then
     Exit;
 
-  if ComputerName.StartsWith('-') or
-     ComputerName.EndsWith('-') or
-     ComputerName.StartsWith('.') or
-     ComputerName.EndsWith('.') then
+  if ComputerName.StartsWith('-') or ComputerName.EndsWith('-') or ComputerName.StartsWith('.') or ComputerName.EndsWith('.') then
     Exit;
 
   for I := 1 to Length(ComputerName) do
@@ -254,12 +251,7 @@ begin
       C := ComputerName[I];
 
       if not CharInSet(C,
-                       ['A'..'Z',
-                        'a'..'z',
-                        '0'..'9',
-                        '-',
-                        '_',
-                        '.']) then
+                       ['A'..'Z', 'a'..'z', '0'..'9', '-', '_', '.']) then
         Exit;
     end;
 
@@ -332,7 +324,6 @@ begin
       Exit;
 
     try
-
       if Assigned(Buffer) and
          (EntriesRead > 0) then
         begin
@@ -349,14 +340,12 @@ begin
               if (ShareType = STYPE_DISKTREE) and
                  (ShareInfo^.shi1_netname <> nil) then
                 begin
-
                   ShareName := ShareInfo^.shi1_netname;
                   ShareName := Trim(ShareName);
 
                   if (ShareName <> '') and
                      not ShareName.EndsWith('$') then
                     begin
-
                       Result := True;
 
                       if Assigned(AItems) then
@@ -373,7 +362,6 @@ begin
         end;
 
     finally
-
       if Assigned(Buffer) then
         NetApiBufferFree(Buffer);
     end;
@@ -509,12 +497,11 @@ begin
                              COINIT_APARTMENTTHREADED);
 
   try
-
     try
 
-      if Succeeded(CoInitHr) or
-         (CoInitHr = RPC_E_CHANGED_MODE) then
+      if Succeeded(CoInitHr) or (CoInitHr = RPC_E_CHANGED_MODE) then
         FindStations();
+
     finally
 
       if Succeeded(CoInitHr) then
@@ -522,7 +509,6 @@ begin
     end;
 
   finally
-
     if Assigned(FOnFinished) then
       Synchronize(DoFinished);
   end;
@@ -531,6 +517,7 @@ end;
 
 procedure TMfLWNetworkDiscoveryThread.FindStations();
 begin
+
   FResultList.Clear();
   FCheckedStations.Clear();
   FindStationsShellNetworkFolder();
@@ -578,8 +565,10 @@ end;
 
 procedure TMfLWNetworkDiscoveryThread.PublishStation();
 begin
+
   if not Terminated then AddStationToTarget(FPendingStation);
 end;
+
 
 procedure TMfLWNetworkDiscoveryThread.DoFinished();
 begin
@@ -625,7 +614,6 @@ begin
 
   while not Terminated do
     begin
-
       Item := nil;
       Fetched := 0;
 
@@ -650,8 +638,8 @@ begin
               DisplayName := NamePtr;
               AddStationName(DisplayName);
             end;
-        finally
 
+        finally
           CoTaskMemFree(NamePtr);
         end;
 
@@ -663,12 +651,11 @@ begin
 
           if (NamePtr <> nil) then
             begin
-
               DisplayName := NamePtr;
               AddStationName(DisplayName);
             end;
-        finally
 
+        finally
           CoTaskMemFree(NamePtr);
         end;
     end;

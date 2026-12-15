@@ -176,28 +176,29 @@ type
     shi1_remark: PWideChar;
   end;
 
-function NetServerEnum(servername: PWideChar;
-                       level: DWORD;
-                       var bufptr: Pointer;
-                       prefmaxlen: DWORD;
-                       var entriesread: DWORD;
-                       var totalentries: DWORD;
-                       servertype: DWORD;
-                       domain: PWideChar;
-                       var resume_handle: DWORD): DWORD; stdcall;
-  external 'Netapi32.dll' name 'NetServerEnum';
+  // NETAPI --------------------------------------------------------------------
+  function NetServerEnum(servername: PWideChar;
+                         level: DWORD;
+                         var bufptr: Pointer;
+                         prefmaxlen: DWORD;
+                         var entriesread: DWORD;
+                         var totalentries: DWORD;
+                         servertype: DWORD;
+                         domain: PWideChar;
+                         var resume_handle: DWORD): DWORD; stdcall;
 
-function NetShareEnum(servername: PWideChar;
-                      level: DWORD;
-                      var bufptr: Pointer;
-                      prefmaxlen: DWORD;
-                      var entriesread: DWORD;
-                      var totalentries: DWORD;
-                      var resume_handle: DWORD): DWORD; stdcall;
-  external 'Netapi32.dll' name 'NetShareEnum';
 
-function NetApiBufferFree(Buffer: Pointer): DWORD; stdcall;
-  external 'Netapi32.dll' name 'NetApiBufferFree';
+  function NetShareEnum(servername: PWideChar;
+                        level: DWORD;
+                        var bufptr: Pointer;
+                        prefmaxlen: DWORD;
+                        var entriesread: DWORD;
+                        var totalentries: DWORD;
+                        var resume_handle: DWORD): DWORD; stdcall;
+
+
+  function NetApiBufferFree(Buffer: Pointer): DWORD; stdcall;
+  // ---------------------------------------------------------------------------
 
 type
 
@@ -244,22 +245,28 @@ type
     procedure btnOkClick(Sender: TObject);
     procedure btnGoClick(Sender: TObject);
     procedure cbxLocationsSelect(Sender: TObject);
+
     procedure cbxLocationsDrawItem(Control: TWinControl;
                                    Index: Integer;
                                    Rect: TRect;
                                    State: TOwnerDrawState);
+
     procedure edtPathKeyDown(Sender: TObject;
                              var Key: Word;
                              Shift: TShiftState);
+
     procedure flbFilesChange(Sender: TObject);
     procedure flbFilesDblClick(Sender: TObject);
     procedure btnScanNetworkClick(Sender: TObject);
     procedure btnNetStationsSearchClick(Sender: TObject);
+
     procedure FolderTreeChange(Sender: TObject;
                                Node: TTreeNode);
+
     procedure FolderTreeExpanding(Sender: TObject;
                                   Node: TTreeNode;
                                   var AllowExpansion: Boolean);
+
     procedure FolderTreeDeletion(Sender: TObject;
                                  Node: TTreeNode);
 
@@ -285,12 +292,14 @@ type
 
     procedure InitSystemImageList();
     procedure FillLocationCombo();
+
     procedure CollectNetworkResourcesToStrings(const AResource: PNetResource;
                                                const ADepth: Integer;
                                                const AItems: TStrings);
 
     procedure FillNetworkServerFolderList(const AServerName: string;
                                           const ASelectServer: Boolean = True);
+
     function IsNetworkServerPath(const ARemoteName: string): Boolean;
     function IsSelectableNetworkShare(const ARemoteName: string): Boolean;
     function GetRemoteHostName(const APath: string): string;
@@ -303,16 +312,21 @@ type
 
     procedure AddLocationItem(const APath: string);
     procedure AddCurrentLocationIfNeeded(const APath: string);
+
     procedure FileFilterDrawItem(Control: TWinControl;
                                  Index: Integer;
                                  Rect: TRect;
                                  State: TOwnerDrawState);
+
     procedure InitFolderImages();
+
     function AddFolderNode(const AParent: TTreeNode;
                            const ACaption: string;
                            const APath: string): TTreeNode;
+
     function FindFolderChild(const AParent: TTreeNode;
                              const APath: string): TTreeNode;
+
     procedure LoadFolderChildren(const ANode: TTreeNode);
     procedure SyncFolderTree();
     procedure ClearSelection();
@@ -325,12 +339,15 @@ type
     function IsAudioFile(const AFileName: string): Boolean;
     function IsUncPath(const APath: string): Boolean;
     function NormalizeDirectory(const ADirectory: string): string;
+
     function TrySetBrowserDirectory(const ADirectory: string;
                                     const AShowError: Boolean): Boolean;
     function GetDisplayPathFromLocationItem(const AText: string): string;
+
     function GetShellIconIndex(const APath: string;
                                const AAttributes: DWORD;
                                const AUseAttributes: Boolean): Integer;
+
     procedure DrawShellItem(ACanvas: TCanvas;
                             const ARect: TRect;
                             const AText: string;
@@ -395,7 +412,6 @@ begin
   AFileName := '';
   AFileURI := '';
   AAudioDuration := '';
-
   Dlg := TMfLWFileBrowserDialog.Create(AOwner);
 
   try
@@ -407,7 +423,6 @@ begin
 
     if Result then
       begin
-
         AFileName := Dlg.FileName;
         AFileURI := Dlg.FileURI;
         AAudioDuration := Dlg.AudioDuration;
@@ -445,23 +460,31 @@ begin
   Padding := MulDiv(4,
                     PixelsPerInch,
                     96);
+
   Canvas.Font.Assign(cbxLocations.Font);
   RowHeight := Canvas.TextHeight('Wg');
   Canvas.Font.Assign(tvFolders.Font);
   TextHeight := Canvas.TextHeight('Wg');
-  if TextHeight > RowHeight then
+
+  if (TextHeight > RowHeight) then
     RowHeight := TextHeight;
+
   Canvas.Font.Assign(flbFiles.Font);
   TextHeight := Canvas.TextHeight('Wg');
-  if TextHeight > RowHeight then
+
+  if (TextHeight > RowHeight) then
     RowHeight := TextHeight;
+
   IconHeight := GetSystemMetrics(SM_CYSMICON);
-  if FSmallSysImages <> 0 then
+
+  if (FSmallSysImages <> 0) then
     ImageList_GetIconSize(FSmallSysImages,
                           IconWidth,
                           IconHeight);
-  if IconHeight > RowHeight then
+
+  if (IconHeight > RowHeight) then
     RowHeight := IconHeight;
+
   Inc(RowHeight,
       Padding);
 
@@ -469,13 +492,16 @@ begin
   cbxFileFilter.Perform(CB_SETITEMHEIGHT,
                         0,
                         RowHeight);
+
   cbxFileFilter.Perform(CB_SETITEMHEIGHT,
                         WPARAM(-1),
                         RowHeight);
+
   cbxLocations.ItemHeight := RowHeight;
   cbxLocations.Perform(CB_SETITEMHEIGHT,
                        0,
                        RowHeight);
+
   cbxLocations.Perform(CB_SETITEMHEIGHT,
                        WPARAM(-1),
                        RowHeight);
@@ -498,6 +524,7 @@ constructor TMfLWFileBrowserDialog.Create(AOwner: TComponent);
 begin
 
   FAutoDiscoverNetwork := True;
+
   inherited Create(AOwner);
 end;
 
@@ -507,6 +534,7 @@ constructor TMfLWFileBrowserDialog.CreateConfigured(AOwner: TComponent;
 begin
 
   FAutoDiscoverNetwork := AAutoDiscoverNetwork;
+
   inherited Create(AOwner);
 end;
 
@@ -529,14 +557,17 @@ begin
   InitSystemImageList();
   InitFolderImages();
   FillLocationCombo();
+
   for I := 0 to KnownNetworkStations.Count - 1 do
     AddLocationItem(KnownNetworkStations[I]);
+
   SetSelectedFilter(fbxAudio);
+
   if FAutoDiscoverNetwork then
     StartNetworkStationDiscovery();
 
   if not TrySetBrowserDirectory(ExtractFilePath(ParamStr(0)),
-    False) then
+                                                False) then
     TrySetBrowserDirectory('C:\',
                            False);
 
@@ -595,7 +626,6 @@ begin
 
   if IsNetworkServerPath(PathText) then
     begin
-
       FillNetworkServerFolderList(PathText);
       Exit;
     end;
@@ -612,15 +642,14 @@ begin
   if FUpdatingUi then
     Exit;
 
-  if (cbxLocations.ItemIndex < 0) or
-    (cbxLocations.ItemIndex >= FLocationPaths.Count) then
+  if (cbxLocations.ItemIndex < 0) or (cbxLocations.ItemIndex >= FLocationPaths.Count) then
     Exit;
+
   FRootPath := FLocationPaths[cbxLocations.ItemIndex];
   UpdateIPv4Address(FRootPath);
 
   if IsNetworkServerPath(FRootPath) then
     begin
-
       FillNetworkServerFolderList(FRootPath);
       Exit;
     end;
@@ -647,13 +676,10 @@ begin
   PathText := GetDisplayPathFromLocationItem(APath);
 
   { Convert a mapped network drive, such as Z:, to its UNC path. }
-  if (Length(PathText) >= 2) and
-    (PathText[2] = ':') and
-    (GetDriveType(PChar(Copy(PathText,
-                             1,
-                             3))) = DRIVE_REMOTE) then
+  if (Length(PathText) >= 2) and (PathText[2] = ':') and (GetDriveType(PChar(Copy(PathText,
+                                                                                  1,
+                                                                                  3))) = DRIVE_REMOTE) then
     begin
-
       LocalDevice := Copy(PathText,
                           1,
                           2);
@@ -662,12 +688,13 @@ begin
                 BufferSize);
 
       if (WNetGetConnection(PChar(LocalDevice),
-        PChar(RemotePath),
-        BufferSize) <> NO_ERROR) then
+                            PChar(RemotePath),
+                            BufferSize) <> NO_ERROR) then
         Exit;
 
       SetLength(RemotePath,
                 StrLen(PChar(RemotePath)));
+
       PathText := RemotePath;
     end;
 
@@ -677,6 +704,7 @@ begin
   Delete(PathText,
          1,
          2);
+
   P := Pos('\',
            PathText);
 
@@ -702,7 +730,7 @@ begin
   ComputerNameLength := Length(ComputerName);
 
   if GetComputerName(ComputerName,
-    ComputerNameLength) then
+                     ComputerNameLength) then
     SetString(Result,
               ComputerName,
               ComputerNameLength);
@@ -726,7 +754,7 @@ begin
     Exit;
 
   if (WSAStartup($0202,
-    WsaData) <> 0) then
+                 WsaData) <> 0) then
     Exit;
 
   try
@@ -735,12 +763,15 @@ begin
     HostEntry := gethostbyname(PAnsiChar(HostName));
 
     if not Assigned(HostEntry) or
-      (HostEntry^.h_addrtype <> AF_INET) or not Assigned(HostEntry^.h_addr_list) or not Assigned(HostEntry^.h_addr_list^) then
+      (HostEntry^.h_addrtype <> AF_INET) or not
+       Assigned(HostEntry^.h_addr_list) or not
+       Assigned(HostEntry^.h_addr_list^) then
       Exit;
 
     Address := PInAddr(HostEntry^.h_addr_list^);
     AIPv4Address := string(AnsiString(inet_ntoa(Address^)));
     Result := AIPv4Address <> '';
+
   finally
 
     WSACleanup();
@@ -765,8 +796,7 @@ begin
 
       PathText := GetDisplayPathFromLocationItem(APath);
 
-      if (Length(PathText) >= 2) and
-        (PathText[2] = ':') then
+      if (Length(PathText) >= 2) and (PathText[2] = ':') then
         HostName := GetLocalHostName();
     end;
 
@@ -774,7 +804,7 @@ begin
     Exit;
 
   if TryResolveIPv4Address(HostName,
-    IPv4Address) then
+                           IPv4Address) then
     edtIPv4Address.Text := IPv4Address
   else
     edtIPv4Address.Text := 'Not found';
@@ -791,14 +821,12 @@ begin
 
   if (Key = VK_RETURN) then
     begin
-
       Key := 0;
 
       PathText := NormalizeDirectory(edtPath.Text);
 
       if IsNetworkServerPath(PathText) then
         begin
-
           FillNetworkServerFolderList(PathText);
           Exit;
         end;
@@ -819,7 +847,6 @@ begin
 
   if (flbFiles.ItemIndex >= 0) then
     begin
-
       FSelectedFile := flbFiles.Items[flbFiles.ItemIndex];
       FSelectedFilePath := IncludeTrailingPathDelimiter(FCurrentDirectory) + FSelectedFile;
 
@@ -830,7 +857,6 @@ begin
     end
   else
     begin
-
       lblSelectedFile.Caption := 'Selected file:';
       lblSelectedFile.Hint := '';
       lblDuration.Caption := 'Duration: 00:00:00';
@@ -916,7 +942,6 @@ begin
 
     for I := 0 to 25 do
       begin
-
         if (DriveBits and (DWORD(1) shl I)) = 0 then
           Continue;
 
@@ -929,16 +954,21 @@ begin
 
         // Volume labels describe local media; the icon already shows its type.
         // Never probe a remote volume just to populate the combo.
-        if (DriveType in [DRIVE_FIXED, DRIVE_REMOVABLE, DRIVE_CDROM, DRIVE_RAMDISK]) and
-          SetThreadErrorMode(SEM_FAILCRITICALERRORS,
+        if (DriveType in [DRIVE_FIXED, DRIVE_REMOVABLE, DRIVE_CDROM, DRIVE_RAMDISK]) and SetThreadErrorMode(SEM_FAILCRITICALERRORS,
                              PreviousErrorMode) then
         try
           FillChar(VolumeName,
                    SizeOf(VolumeName),
                    0);
-          if GetVolumeInformation(PChar(Root), @VolumeName[0], Length(VolumeName),
-            nil, MaximumComponentLength, FileSystemFlags, nil, 0) and
-            (VolumeName[0] <> #0) then
+
+          if GetVolumeInformation(PChar(Root),
+                                  @VolumeName[0],
+                                  Length(VolumeName),
+                                  nil,
+                                  MaximumComponentLength,
+                                  FileSystemFlags,
+                                  nil,
+                                  0) and (VolumeName[0] <> #0) then
             DisplayText := string(PChar(@VolumeName[0])) + ' (' + Copy(Root,
                                                                        1,
                                                                        2) + ')';
@@ -949,10 +979,11 @@ begin
 
         if DriveType = DRIVE_REMOTE then
           begin
-
             RemoteNameLength := Length(RemoteName);
-            if WNetGetConnection(PChar(Copy(Root, 1, 2)), @RemoteName[0],
-              RemoteNameLength) = NO_ERROR then
+
+            if WNetGetConnection(PChar(Copy(Root, 1, 2)),
+                                 @RemoteName[0],
+                                 RemoteNameLength) = NO_ERROR then
               DisplayText := GetRemoteHostName(string(PChar(@RemoteName[0])));
           end;
 
@@ -985,7 +1016,6 @@ begin
 
   for I := 1 to Length(S) do
     begin
-
       if (S[I] = '\') then
         Inc(SlashCount);
     end;
@@ -1027,8 +1057,9 @@ procedure TMfLWFileBrowserDialog.NetworkStationFound(const AStation: string);
 
 begin
 
-  if KnownNetworkStations.IndexOf(AStation) < 0 then
+  if (KnownNetworkStations.IndexOf(AStation) < 0) then
     KnownNetworkStations.Add(AStation);
+
   AddLocationItem(AStation);
 end;
 
@@ -1118,9 +1149,7 @@ begin
                 if (NetRes^.lpRemoteName <> nil) then
                   RemoteName := Trim(NetRes^.lpRemoteName);
 
-                if (IsNetworkServerPath(RemoteName) or
-                  IsSelectableNetworkShare(RemoteName)) and
-                  (AItems.IndexOf(RemoteName) < 0) then
+                if (IsNetworkServerPath(RemoteName) or IsSelectableNetworkShare(RemoteName)) and (AItems.IndexOf(RemoteName) < 0) then
                   AItems.Add(RemoteName);
 
                 IsContainer := (NetRes^.dwUsage and RESOURCEUSAGE_CONTAINER) <> 0;
@@ -1135,13 +1164,12 @@ begin
           end;
 
       until EnumResult = ERROR_NO_MORE_ITEMS;
-    finally
 
+    finally
       FreeMem(Buffer);
     end;
 
   finally
-
     WNetCloseEnum(EnumHandle);
   end;
 end;
@@ -1183,9 +1211,9 @@ begin
         flbFiles.Clear();
         ClearSelection();
         ServerNode := tvFolders.Items.GetFirstNode();
+
         if Assigned(ServerNode) and SameText(FolderNodePath(ServerNode), ServerPath) then
           begin
-
             tvFolders.Selected := ServerNode;
             ServerNode.Expand(False);
             Exit;
@@ -1228,7 +1256,7 @@ begin
       try
         ShareInfo := PLWShareInfo1(Buffer);
 
-        if EntriesRead > 0 then
+        if (EntriesRead > 0) then
           for I := 0 to EntriesRead - 1 do
             begin
 
@@ -1240,13 +1268,12 @@ begin
 
                       ShareName := string(ShareInfo^.shi1_netname);
 
-                      if (ShareName <> '') and
-                        (ShareName[Length(ShareName)] <> '$') then
+                      if (ShareName <> '') and (ShareName[Length(ShareName)] <> '$') then
                         begin
-
                           SharePath := ServerPath + '\' + ShareName;
 
-                          if not Assigned(FindFolderChild(ServerNode, SharePath)) then
+                          if not Assigned(FindFolderChild(ServerNode,
+                                                          SharePath)) then
                             AddFolderNode(ServerNode,
                                           ShareName,
                                           SharePath);
@@ -1258,18 +1285,19 @@ begin
 
               Inc(ShareInfo);
             end;
-      finally
 
+      finally
         if (Buffer <> nil) then
           NetApiBufferFree(Buffer);
       end;
 
       until (Status <> LW_ERROR_MORE_DATA);
+
       ServerNode.Expand(False);
       if ASelectServer then
         tvFolders.Selected := ServerNode;
-    finally
 
+    finally
       cbxLocations.Items.EndUpdate();
       tvFolders.Items.EndUpdate();
     end;
@@ -1295,6 +1323,7 @@ begin
     Delete(DisplayText,
            1,
            2);
+
   FLocationPaths.Add(APath);
   cbxLocations.Items.Add(DisplayText);
 end;
@@ -1311,16 +1340,16 @@ begin
   // Select by its stored path, never by a potentially duplicated display name.
   if IsUncPath(APath) then
     begin
-
       LocationPath := '\\' + GetRemoteHostName(APath);
-      if KnownNetworkStations.IndexOf(LocationPath) < 0 then
+      if (KnownNetworkStations.IndexOf(LocationPath) < 0) then
         KnownNetworkStations.Add(LocationPath);
     end
   else
     LocationPath := IncludeTrailingPathDelimiter(ExtractFileDrive(ExpandFileName(APath)));
 
-  if LocationPath = '' then
+  if (LocationPath = '') then
     Exit;
+
   AddLocationItem(LocationPath);
   LocationIndex := FLocationPaths.IndexOf(LocationPath);
   cbxLocations.ItemIndex := LocationIndex;
@@ -1330,9 +1359,9 @@ end;
 
 
 procedure TMfLWFileBrowserDialog.FileFilterDrawItem(Control: TWinControl;
-                                                 Index: Integer;
-                                                 Rect: TRect;
-                                                 State: TOwnerDrawState);
+                                                    Index: Integer;
+                                                    Rect: TRect;
+                                                    State: TOwnerDrawState);
 var
   Text: string;
 
@@ -1340,20 +1369,26 @@ begin
 
   cbxFileFilter.Canvas.Font.Assign(cbxFileFilter.Font);
   cbxFileFilter.Canvas.Brush.Color := cbxFileFilter.Color;
+
   if (odSelected in State) and not (odComboBoxEdit in State) then
     begin
-
       cbxFileFilter.Canvas.Brush.Color := clHighlight;
       cbxFileFilter.Canvas.Font.Color := clHighlightText;
     end;
+
   cbxFileFilter.Canvas.FillRect(Rect);
+
   if (Index < 0) or (Index >= cbxFileFilter.Items.Count) then
     Exit;
+
   Text := cbxFileFilter.Items[Index];
+
   Inc(Rect.Left,
       4);
+
   Dec(Rect.Right,
       4);
+
   DrawTextW(cbxFileFilter.Canvas.Handle,
             PWideChar(WideString(Text)),
             Length(Text),
@@ -1376,24 +1411,30 @@ begin
   Images.Width := GetSystemMetrics(SM_CXSMICON);
   Images.Height := GetSystemMetrics(SM_CYSMICON);
   Icon := TIcon.Create();
+
   try
     for I := 0 to 1 do
       begin
-
         ZeroMemory(@Info,
                    SizeOf(Info));
+
         Flags := SHGFI_ICON or SHGFI_SMALLICON or SHGFI_USEFILEATTRIBUTES;
         if I = 1 then
           Flags := Flags or SHGFI_OPENICON;
-        if SHGetFileInfoW(PWideChar(WideString('C:\')), FILE_ATTRIBUTE_DIRECTORY,
-          Info, SizeOf(Info), Flags) <> 0 then
-          begin
 
+        if SHGetFileInfoW(PWideChar(WideString('C:\')),
+                          FILE_ATTRIBUTE_DIRECTORY,
+                          Info,
+                          SizeOf(Info),
+                          Flags) <> 0 then
+          begin
             Icon.Handle := Info.hIcon;
             Images.AddIcon(Icon);
           end;
       end;
+
     tvFolders.Images := Images;
+
   finally
     Icon.Free();
   end;
@@ -2065,6 +2106,20 @@ begin
     TrySetBrowserDirectory(ADirectory,
                            False);
 end;
+
+
+//--------------------- External definitions -----------------------------------
+
+const
+  Netapi32Lib = 'Netapi32.dll';
+
+{$WARN SYMBOL_PLATFORM OFF}
+
+function NetServerEnum;    external Netapi32Lib name 'NetServerEnum' {$IF COMPILERVERSION > 20.0} delayed {$ENDIF};
+function NetShareEnum;     external Netapi32Lib name 'NetShareEnum' {$IF COMPILERVERSION > 20.0} delayed {$ENDIF};
+function NetApiBufferFree; external Netapi32Lib name 'NetApiBufferFree' {$IF COMPILERVERSION > 20.0} delayed {$ENDIF};
+
+{$WARN SYMBOL_PLATFORM ON}
 
 initialization
   KnownNetworkStations := TStringList.Create;
