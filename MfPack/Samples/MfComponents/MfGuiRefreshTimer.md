@@ -174,8 +174,9 @@ It neither increases audio-processing capacity nor fixes a stalled audio engine,
   
 ## RDJPro use  
   
-In `frmMainMDI.pas`, RDJPro creates `FUiRefreshTimer` at runtime, copies the interval from the existing `tmrClock`, and assigns `tmrClockTimer` as its handler.  
-The original designer `TTimer` remains disabled.  
+The main form contains `tmrUiRefresh: TMfGuiRefreshTimer` as a normal designer component.  
+Its DFM stores `Enabled = False`, `Interval = 1000` and `OnTimer = RefreshUi`.  
+The code enables it after UI initialization and disables it before shutdown cleanup; Delphi manages its lifetime with the form.  
 The shared timer supplies the main clock refresh and the existing handler's recovery/listener scheduling;
 audio processing stays on its existing threads.  
   

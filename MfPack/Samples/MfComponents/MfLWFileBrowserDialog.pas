@@ -98,7 +98,7 @@ uses
 
 const
 
-  CLWAudioFilter = 'Audio Files (*.mp3;*.wav;*.flac;*.ogg;*.m4a;*.aac;*.wma;*.opus)|*.mp3;*.wav;*.flac;*.ogg;*.m4a;*.aac;*.wma;*.opus|' +
+  CLWAudioFilter = 'Audio Files (*.mp3;*.wav;*.flac;*.ogg;*.m4a;*.aac;*.wma;*.opus;*.m3u8)|*.mp3;*.wav;*.flac;*.ogg;*.m4a;*.aac;*.wma;*.opus;*.m3u8|' +
     'MP3 Files (*.mp3)|*.mp3|' +
     'WAV Files (*.wav)|*.wav|' +
     'FLAC Files (*.flac)|*.flac|' +
@@ -107,6 +107,7 @@ const
     'AAC Files (*.aac)|*.aac|' +
     'WMA Files (*.wma)|*.wma|' +
     'Opus Files (*.opus)|*.opus|' +
+    'M3U8 Playlist Files (*.m3u8)|*.m3u8|' +
     'All Files (*.*)|*.*';
 
   CLWVideoFilter = 'Video Files (*.mp4;*.m4v;*.wmv;*.avi;*.mov;*.mkv;*.webm)|*.mp4;*.m4v;*.wmv;*.avi;*.mov;*.mkv;*.webm|' +
@@ -120,8 +121,8 @@ const
     'All files (*.*)|*.*';
 
   CLWPlayListFilter = 'Playlists (*.m3u8)|*.m3u8|' +
-    'M3U8 files (*.m3u8)|*.m3u8|' +
-    'All files (*.*)|*.*';
+    'M3U8 Playlist Files (*.m3u8)|*.m3u8|' +
+    'All Files (*.*)|*.*';
 
   CLWMediaFilter = 'Media and playlists (*.mp3;*.wav;*.flac;*.ogg;*.m4a;*.aac;*.wma;*.opus;*.mp4;*.m4v;*.wmv;*.avi;*.mov;*.mkv;*.webm;*.m3u8)|*.mp3;*.wav;*.flac;*.ogg;*.m4a;*.aac;*.wma;*.opus;*.mp4;*.m4v;*.wmv;*.avi;*.mov;*.mkv;*.webm;*.m3u8|' +
     'MP3 Files (*.mp3)|*.mp3|' +
@@ -132,15 +133,15 @@ const
     'AAC Files (*.aac)|*.aac|' +
     'WMA Files (*.wma)|*.wma|' +
     'Opus Files (*.opus)|*.opus|' +
-    'MP4 files (*.mp4)|*.mp4|' +
-    'M4V files (*.m4v)|*.m4v|' +
-    'WMV files (*.wmv)|*.wmv|' +
-    'AVI files (*.avi)|*.avi|' +
-    'MOV files (*.mov)|*.mov|' +
-    'MKV files (*.mkv)|*.mkv|' +
-    'WEBM files (*.webm)|*.webm|' +
-    'M3U8 files (*.m3u8)|*.m3u8|' +
-    'All files (*.*)|*.*';
+    'MP4 Files (*.mp4)|*.mp4|' +
+    'M4V Files (*.m4v)|*.m4v|' +
+    'WMV Files (*.wmv)|*.wmv|' +
+    'AVI Files (*.avi)|*.avi|' +
+    'MOV Files (*.mov)|*.mov|' +
+    'MKV Files (*.mkv)|*.mkv|' +
+    'WEBM Files (*.webm)|*.webm|' +
+    'M3U8 Playlist Files (*.m3u8)|*.m3u8|' +
+    'All Files (*.*)|*.*';
 
   CLWGraphicsFilter = 'Graphic Files (*.png;*.bmp;*.jpg;*.jpeg)|*.png;*.bmp;*.jpg;*.jpeg|' +
     'PNG Files (*.png)|*.png|' +
