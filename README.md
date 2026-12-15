@@ -35,12 +35,12 @@ This completely revised MfPack version covers many bug fixes and updates.
   
 # Free Pascal / Lazarus  
 MfPack has been ported to FPC 3.2.2 / Lazarus 4.8.  
-You can find MfPack-FPC [here](https://github.com/FactoryXCode/MfPack-FPC).  
+[Go to MfPack-FPC](https://github.com/FactoryXCode/MfPack-FPC).  
   
 **Important note:**  
 The latest Windows 11 versions do not support Dolby AC-3 and H.265 (hvec) encoders, except for those versions that where updated from version 22H2.  
 Those you can buy from Microsoft Store or download elsewhere.  
-To preserve Dolby AC-3 and HEVC codecs from Windows versions 23H2 and earlier, read [this](https://github.com/FactoryXCode/MfPack/blob/Master/MfPack/Docs/Dolby%20and%20HEVC%20for%20Windows%2011.md)   
+To preserve Dolby AC-3 and HEVC codecs from Windows versions 23H2 and earlier, read [this](MfPack/Docs/Dolby%20and%20HEVC%20for%20Windows%2011.md)   
   
   
 # Samples
@@ -691,7 +691,7 @@ The Mixer is fully adjustable for audio endpoint assignments, mixer decks and lo
  
  This sample has been moved to the [RDJ repository](https://github.com/FactoryXCode/FactoryX-RDJ)
   
-![](https://github.com/FactoryXCode/FactoryX-RDJ/blob/main/RadioDJ/Pic/RDJ_Interface_s.png)
+![](MfPack/Pic/RDJ_Interface_s.png)
   
   
 **RDJ Pro Mixer sample**  
@@ -728,7 +728,7 @@ The camera is off and an artwork picture is shown, the audio is served by Dj Pla
 
 This sample has been moved to the [RDJ repository](https://github.com/FactoryXCode/FactoryX-RDJ)  
 
-![](https://github.com/FactoryXCode/FactoryX-RDJ/blob/main/RadioDJ/Pic/RDJPro_Interface_s.png)
+![](MfPack/Pic/RDJPro_Interface_s.png)
   
 ![RL](MfPack/Pic/RL.svg)   
 
@@ -762,7 +762,7 @@ The Caddy version also has a CaddyAdmin app, to install, configure and control C
 
 **DDNS \& routers**  
   
-A brief explanation and a list of routers that supports DDNS is available [here](https://github.com/FactoryXCode/MfPack/blob/Master/MfPack/FxServe/DDNS-Routers.md)  
+A brief explanation and a list of routers that supports DDNS is available [here](MfPack/FxServe/DDNS-Routers.md)  
   
   
 ---  
