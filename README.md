@@ -165,8 +165,9 @@ Note: On how to use these components, please read the WasApiPlayer sample 5 docu
   
 **Other files and helpers for the components.**  
   
-* PcmLib.pas - A very convenient unit that is capable of recoding diverse WAV formats.
-* WASAPIEngine.pas - Universal WASAPIEngine .
+* PcmLib.pas - A convenient unit that is capable of recoding diverse WAV formats.
+* WASAPIEngine.pas - Universal WASAPIEngine.
+* MfLWFileBrowser - A lightweigth filebrowser with fast network support. 
   
 ![RL](MfPack/Pic/RL.svg) 
   
