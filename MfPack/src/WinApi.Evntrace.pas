@@ -2972,52 +2972,52 @@ const
   // EvntraceLib = 'Advapi32.dll';
 
 {$WARN SYMBOL_PLATFORM OFF}
-  {$IFDEF UNICODE}
-  function StartTrace; external EvntraceLib name 'StartTraceW' {$IFNDEF FPC}{$IF COMPILERVERSION > 20.0} delayed {$ENDIF}{$ENDIF};
+{$IFDEF UNICODE}
+  function StartTrace; external EvntraceLib name 'StartTraceW' {$IF COMPILERVERSION > 20.0} delayed {$ENDIF};
 {$ELSE}
-  function StartTrace; external EvntraceLib name 'StartTraceA' {$IFNDEF FPC}{$IF COMPILERVERSION > 20.0} delayed {$ENDIF}{$ENDIF};
+  function StartTrace; external EvntraceLib name 'StartTraceA' {$IF COMPILERVERSION > 20.0} delayed {$ENDIF};
 {$ENDIF}
   function StartTraceW; external EvntraceLib name 'StartTraceW' {$IF COMPILERVERSION > 20.0} delayed {$ENDIF};
   function StartTraceA; external EvntraceLib name 'StartTraceA' {$IF COMPILERVERSION > 20.0} delayed {$ENDIF};
-  {$IFDEF UNICODE}
-  function StopTrace; external EvntraceLib name 'StopTraceW' {$IFNDEF FPC}{$IF COMPILERVERSION > 20.0} delayed {$ENDIF}{$ENDIF};
+{$IFDEF UNICODE}
+  function StopTrace; external EvntraceLib name 'StopTraceW' {$IF COMPILERVERSION > 20.0} delayed {$ENDIF};
 {$ELSE}
-  function StopTrace; external EvntraceLib name 'StopTraceA' {$IFNDEF FPC}{$IF COMPILERVERSION > 20.0} delayed {$ENDIF}{$ENDIF};
+  function StopTrace; external EvntraceLib name 'StopTraceA' {$IF COMPILERVERSION > 20.0} delayed {$ENDIF};
 {$ENDIF}
   function StopTraceW; external EvntraceLib name 'StopTraceW' {$IF COMPILERVERSION > 20.0} delayed {$ENDIF};
   function StopTraceA; external EvntraceLib name 'StopTraceA' {$IF COMPILERVERSION > 20.0} delayed {$ENDIF};
-  {$IFDEF UNICODE}
-  function QueryTrace; external EvntraceLib name 'QueryTraceW' {$IFNDEF FPC}{$IF COMPILERVERSION > 20.0} delayed {$ENDIF}{$ENDIF};
+{$IFDEF UNICODE}
+  function QueryTrace; external EvntraceLib name 'QueryTraceW' {$IF COMPILERVERSION > 20.0} delayed {$ENDIF};
 {$ELSE}
-  function QueryTrace; external EvntraceLib name 'QueryTraceA' {$IFNDEF FPC}{$IF COMPILERVERSION > 20.0} delayed {$ENDIF}{$ENDIF};
+  function QueryTrace; external EvntraceLib name 'QueryTraceA' {$IF COMPILERVERSION > 20.0} delayed {$ENDIF};
 {$ENDIF}
   function QueryTraceW; external EvntraceLib name 'QueryTraceW' {$IF COMPILERVERSION > 20.0} delayed {$ENDIF};
   function QueryTraceA; external EvntraceLib name 'QueryTraceA' {$IF COMPILERVERSION > 20.0} delayed {$ENDIF};
-  {$IFDEF UNICODE}
-  function UpdateTrace; external EvntraceLib name 'UpdateTraceW' {$IFNDEF FPC}{$IF COMPILERVERSION > 20.0} delayed {$ENDIF}{$ENDIF};
+{$IFDEF UNICODE}
+  function UpdateTrace; external EvntraceLib name 'UpdateTraceW' {$IF COMPILERVERSION > 20.0} delayed {$ENDIF};
 {$ELSE}
-  function UpdateTrace; external EvntraceLib name 'UpdateTraceA' {$IFNDEF FPC}{$IF COMPILERVERSION > 20.0} delayed {$ENDIF}{$ENDIF};
+  function UpdateTrace; external EvntraceLib name 'UpdateTraceA' {$IF COMPILERVERSION > 20.0} delayed {$ENDIF};
 {$ENDIF}
   function UpdateTraceW; external EvntraceLib name 'UpdateTraceW' {$IF COMPILERVERSION > 20.0} delayed {$ENDIF};
   function UpdateTraceA; external EvntraceLib name 'UpdateTraceA' {$IF COMPILERVERSION > 20.0} delayed {$ENDIF};
-  {$IFDEF UNICODE}
-  function FlushTrace; external EvntraceLib name 'FlushTraceW' {$IFNDEF FPC}{$IF COMPILERVERSION > 20.0} delayed {$ENDIF}{$ENDIF};
+{$IFDEF UNICODE}
+  function FlushTrace; external EvntraceLib name 'FlushTraceW' {$IF COMPILERVERSION > 20.0} delayed {$ENDIF};
 {$ELSE}
-  function FlushTrace; external EvntraceLib name 'FlushTraceA' {$IFNDEF FPC}{$IF COMPILERVERSION > 20.0} delayed {$ENDIF}{$ENDIF};
+  function FlushTrace; external EvntraceLib name 'FlushTraceA' {$IF COMPILERVERSION > 20.0} delayed {$ENDIF};
 {$ENDIF}
   function FlushTraceW; external EvntraceLib name 'FlushTraceW' {$IF COMPILERVERSION > 20.0} delayed {$ENDIF};
   function FlushTraceA; external EvntraceLib name 'FlushTraceA' {$IF COMPILERVERSION > 20.0} delayed {$ENDIF};
-  {$IFDEF UNICODE}
-  function ControlTrace; external EvntraceLib name 'ControlTraceW' {$IFNDEF FPC}{$IF COMPILERVERSION > 20.0} delayed {$ENDIF}{$ENDIF};
+{$IFDEF UNICODE}
+  function ControlTrace; external EvntraceLib name 'ControlTraceW' {$IF COMPILERVERSION > 20.0} delayed {$ENDIF};
 {$ELSE}
-  function ControlTrace; external EvntraceLib name 'ControlTraceA' {$IFNDEF FPC}{$IF COMPILERVERSION > 20.0} delayed {$ENDIF}{$ENDIF};
+  function ControlTrace; external EvntraceLib name 'ControlTraceA' {$IF COMPILERVERSION > 20.0} delayed {$ENDIF};
 {$ENDIF}
   function ControlTraceW; external EvntraceLib name 'ControlTraceW' {$IF COMPILERVERSION > 20.0} delayed {$ENDIF};
   function ControlTraceA; external EvntraceLib name 'ControlTraceA' {$IF COMPILERVERSION > 20.0} delayed {$ENDIF};
-  {$IFDEF UNICODE}
-  function QueryAllTraces; external EvntraceLib name 'QueryAllTracesW' {$IFNDEF FPC}{$IF COMPILERVERSION > 20.0} delayed {$ENDIF}{$ENDIF};
+{$IFDEF UNICODE}
+  function QueryAllTraces; external EvntraceLib name 'QueryAllTracesW' {$IF COMPILERVERSION > 20.0} delayed {$ENDIF};
 {$ELSE}
-  function QueryAllTraces; external EvntraceLib name 'QueryAllTracesA' {$IFNDEF FPC}{$IF COMPILERVERSION > 20.0} delayed {$ENDIF}{$ENDIF};
+  function QueryAllTraces; external EvntraceLib name 'QueryAllTracesA' {$IF COMPILERVERSION > 20.0} delayed {$ENDIF};
 {$ENDIF}
   function QueryAllTracesW; external EvntraceLib name 'QueryAllTracesW' {$IF COMPILERVERSION > 20.0} delayed {$ENDIF};
   function QueryAllTracesA; external EvntraceLib name 'QueryAllTracesA' {$IF COMPILERVERSION > 20.0} delayed {$ENDIF};
@@ -3033,10 +3033,10 @@ const
   function CreateTraceInstanceId; external EvntraceLib name 'CreateTraceInstanceId' {$IF COMPILERVERSION > 20.0} delayed {$ENDIF};
   function TraceEvent; external EvntraceLib name 'TraceEvent' {$IF COMPILERVERSION > 20.0} delayed {$ENDIF};
   function TraceEventInstance; external EvntraceLib name 'TraceEventInstance' {$IF COMPILERVERSION > 20.0} delayed {$ENDIF};
-  {$IFDEF UNICODE}
-  function RegisterTraceGuids; external EvntraceLib name 'RegisterTraceGuidsW' {$IFNDEF FPC}{$IF COMPILERVERSION > 20.0} delayed {$ENDIF}{$ENDIF};
+{$IFDEF UNICODE}
+  function RegisterTraceGuids; external EvntraceLib name 'RegisterTraceGuidsW' {$IF COMPILERVERSION > 20.0} delayed {$ENDIF};
 {$ELSE}
-  function RegisterTraceGuids; external EvntraceLib name 'RegisterTraceGuidsA' {$IFNDEF FPC}{$IF COMPILERVERSION > 20.0} delayed {$ENDIF}{$ENDIF};
+  function RegisterTraceGuids; external EvntraceLib name 'RegisterTraceGuidsA' {$IF COMPILERVERSION > 20.0} delayed {$ENDIF};
 {$ENDIF}
   function RegisterTraceGuidsW; external EvntraceLib name 'RegisterTraceGuidsW' {$IF COMPILERVERSION > 20.0} delayed {$ENDIF};
   function RegisterTraceGuidsA; external EvntraceLib name 'RegisterTraceGuidsA' {$IF COMPILERVERSION > 20.0} delayed {$ENDIF};
@@ -3046,11 +3046,11 @@ const
   function GetTraceEnableLevel; external EvntraceLib name 'GetTraceEnableLevel' {$IF COMPILERVERSION > 20.0} delayed {$ENDIF};
   function GetTraceEnableFlags; external EvntraceLib name 'GetTraceEnableFlags' {$IF COMPILERVERSION > 20.0} delayed {$ENDIF};
 {$IFDEF UNICODE}
-  function OpenTrace; external EvntraceLib name 'OpenTraceW' {$IFNDEF FPC}{$IF COMPILERVERSION > 20.0} delayed {$ENDIF}{$ENDIF};
+  function OpenTrace; external EvntraceLib name 'OpenTraceW' {$IF COMPILERVERSION > 20.0} delayed {$ENDIF};
 {$ELSE}
-  function OpenTrace; external EvntraceLib name 'OpenTraceA' {$IFNDEF FPC}{$IF COMPILERVERSION > 20.0} delayed {$ENDIF}{$ENDIF};
+  function OpenTrace; external EvntraceLib name 'OpenTraceA' {$IF COMPILERVERSION > 20.0} delayed {$ENDIF};
 {$ENDIF}
-  function OpenTraceA; external EvntraceLib name 'OpenTraceA' {$IFNDEF FPC}{$IF COMPILERVERSION > 20.0} delayed {$ENDIF}{$ENDIF};
+  function OpenTraceA; external EvntraceLib name 'OpenTraceA' {$IF COMPILERVERSION > 20.0} delayed {$ENDIF};
   function OpenTraceW; external EvntraceLib name 'OpenTraceW' {$IF COMPILERVERSION > 20.0} delayed {$ENDIF};
   function ProcessTrace; external EvntraceLib name 'ProcessTrace' {$IF COMPILERVERSION > 20.0} delayed {$ENDIF};
   function CloseTrace; external EvntraceLib name 'CloseTrace' {$IF COMPILERVERSION > 20.0} delayed {$ENDIF};
@@ -3063,6 +3063,7 @@ const
   function ProcessTraceAddBufferToBufferStream; external EvntraceBufferLib name 'ProcessTraceAddBufferToBufferStream' {$IF COMPILERVERSION > 20.0} delayed {$ENDIF};
   function SetTraceCallback; external EvntraceLib name 'SetTraceCallback' {$IF COMPILERVERSION > 20.0} delayed {$ENDIF};
   function RemoveTraceCallback ; external EvntraceLib name 'RemoveTraceCallback' {$IF COMPILERVERSION > 20.0} delayed {$ENDIF};
+
 {$WARN SYMBOL_PLATFORM ON}
 
   // Implement Additional functions here.

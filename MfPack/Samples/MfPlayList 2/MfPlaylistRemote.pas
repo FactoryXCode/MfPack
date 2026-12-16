@@ -59,29 +59,23 @@
 //==============================================================================
 unit MfPlaylistRemote;
 
-{$IFDEF FPC}
-{$I MfPack.Fpc.inc}
-{$ENDIF}
-
 interface
 
 uses
-{$IFDEF FPC}
-  Windows,
-  SysUtils,
-  Classes,
-  SyncObjs,
-{$ELSE}
-  Winapi.Windows,
+  {WinApi}
+  WinApi.Windows,
+  {System}
   System.SysUtils,
   System.Classes,
   System.SyncObjs,
-{$ENDIF}
+  {Cast}
   MfCast,
   MfCastTypes,
+  {HEOS}
   Heos.Cli,
   Heos.Commands,
   RDJ.HeosOutput,
+  {Application
   MfPlaylistPlayer,
   MfPlaylistOutputSettings;
 

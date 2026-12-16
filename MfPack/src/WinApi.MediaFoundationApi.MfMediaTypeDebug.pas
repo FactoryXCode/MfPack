@@ -161,6 +161,7 @@ type
 // Global accessible.
 var
   FMediaTypeDebug: TMediaTypeDebug;
+  
 
 implementation
 
@@ -169,17 +170,30 @@ procedure SaveDebugStrings(List: TStringList;
 var
   Handle: THandle;
   Stream: THandleStream;
+
 begin
-  Handle := CreateFileW(PWideChar(FileName),GENERIC_WRITE,0,nil,CREATE_ALWAYS,FILE_ATTRIBUTE_NORMAL,0);
+
+  Handle := CreateFileW(PWideChar(FileName),
+                        GENERIC_WRITE,
+                        0,
+                        nil,
+                        CREATE_ALWAYS,
+                        FILE_ATTRIBUTE_NORMAL,
+                        0);
+
   if Handle = INVALID_HANDLE_VALUE then
     RaiseLastOSError;
+
   try
     Stream := THandleStream.Create(Handle);
     try
-      List.SaveToStream(Stream{$IFNDEF FPC},TEncoding.UTF8{$ENDIF});
+      List.SaveToStream(Stream,
+                        TEncoding.UTF8);
+
     finally
       Stream.Free;
     end;
+
   finally
     CloseHandle(Handle);
   end;
@@ -190,7 +204,9 @@ end;
 {PUBLIC}
 constructor TMediaTypeDebug.Create();
 begin
+
   inherited Create();
+
   slDebug := TStringlist.Create();
   SetLength(arDebug,
             0);
@@ -200,14 +216,17 @@ end;
 
 destructor TMediaTypeDebug.Destroy();
 begin
+
   if Assigned(arDebug) then
     begin
       SetLength(arDebug,
                 0);
       arDebug := nil;
     end;
+
   if Assigned(slDebug) then
     FreeAndNil(slDebug);
+
   inherited Destroy();
 end;
 
@@ -268,6 +287,7 @@ end;
 
 procedure TMediaTypeDebug.SafeAllDebugResultsToOneFile(pFileName: string);
 begin
+
   SaveDebugStrings(slDebug,IncludeTrailingPathDelimiter(sDebugDirectory) + pFileName);
 end;
 
@@ -289,10 +309,11 @@ begin
   i := 0;
   bFileExists := True;
 
-  if pMethodName = '' then
+  if (pMethodName = '') then
     sMetName := ''
   else
-    sMetName := Format('_%s',[pMethodName]);
+    sMetName := Format('_%s',
+                       [pMethodName]);
 
   sFileName := Format(scFormat,
                       [sDebugDirectory,

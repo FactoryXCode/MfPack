@@ -59,22 +59,10 @@
 //==============================================================================
 unit frmMfPlaylistCastSettings;
 
-{$IFDEF FPC}
-{$I MfPack.Fpc.inc}
-{$ENDIF}
-
 interface
 
 uses
-{$IFDEF FPC}
-  Windows,
-  SysUtils,
-  Classes,
-  Controls,
-  Forms,
-  StdCtrls,
-  ExtCtrls,
-{$ELSE}
+
   {WinApi}
   WinApi.Windows,
   {System}
@@ -85,8 +73,7 @@ uses
   Vcl.Forms,
   Vcl.StdCtrls,
   Vcl.ExtCtrls,
-{$ENDIF}
-
+  {Cast}
   MfCast,
   MfCastTypes,
   MfPlaylistCastDiscovery,
@@ -146,14 +133,10 @@ function BuildPlaylistCastReceiverList(const ADiscovered: TMfCastDeviceArray;
 implementation
 
 uses
+  {Cast}
   dlgCastRename;
 
-{$IFDEF FPC}
-{$R *.lfm}
-{$ELSE}
 {$R *.dfm}
-
-{$ENDIF}
 
 
 function FindPlaylistCastReceiver(const ADevices: TMfCastDeviceArray;

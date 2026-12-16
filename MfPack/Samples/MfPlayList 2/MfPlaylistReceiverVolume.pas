@@ -58,18 +58,19 @@
 //
 //==============================================================================
 unit MfPlaylistReceiverVolume;
-{$IFDEF FPC}
-{$I MfPack.Fpc.inc}
-{$ENDIF}
 
 interface
 
 uses
-  Winapi.Windows,
+  {WinApi}
+  WinApi.Windows,
+  {System}
   System.SysUtils,
   System.Classes,
   System.SyncObjs,
+  {Application}
   MfPlaylistOutputSettings,
+  {HEOS}
   Heos.Cli;
 
 type

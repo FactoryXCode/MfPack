@@ -1352,7 +1352,7 @@ begin
     begin
       if DWORD((UInt64(GetTickCount()) + $100000000 - Started) and $FFFFFFFF) >= 10000 then
         raise Exception.Create('Capture operation timed out');
-      MsgWaitForMultipleObjects(1,{$IFDEF FPC}@{$ENDIF}FhEvent,False,20,QS_ALLINPUT);
+      MsgWaitForMultipleObjects(1,FhEvent,False,20,QS_ALLINPUT);
       while PeekMessage(Msg,0,0,0,PM_REMOVE) do
         begin
           if Msg.message = WM_QUIT then begin PostQuitMessage(Msg.wParam);Exit;end;

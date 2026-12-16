@@ -62,20 +62,10 @@
 //==============================================================================
 unit MfArtworkCaption;
 
-{$IFDEF FPC}
-{$I MfPack.Fpc.inc}
-{$ENDIF}
-
 interface
 
 uses
-{$IFDEF FPC}
-  Windows,
-  SysUtils,
-  Classes,
-  Math,
-  Graphics;
-{$ELSE}
+
   {WinApi}
   WinApi.Windows,
   {System}
@@ -84,7 +74,7 @@ uses
   System.Math,
   {Vcl}
   Vcl.Graphics;
-{$ENDIF}
+
 
   // Render in memory; never change the supplied artwork file.
   procedure RenderArtworkCaption(const AFileName: string;
@@ -98,20 +88,20 @@ uses
 implementation
 
 uses
-{$IFNDEF FPC}
-  Vcl.Imaging.pngimage,
-{$ENDIF}
+
+
 
   {WinApi}
   WinApi.ComBaseApi,
   WinApi.WinApiTypes,
+  {Vcl}
+  Vcl.Imaging.pngimage,
+  {ActiveX}
   WinApi.ActiveX.ObjBase,
-
-{$IFNDEF FPC}
-  Winapi.Wincodec,
-{$ENDIF}
-
+  {WIC}
+  WinApi.Wincodec,
   WinApi.WIC.WinCodec,
+  {DirectX}
   WinApi.DirectX.D2D1,
   WinApi.DirectX.DWrite,
   WinApi.DirectX.DXGIFormat,
@@ -320,17 +310,6 @@ begin
   Properties.dpiX := 96;
   Properties.dpiY := 96;
 
-{$IFDEF FPC}
-  Check(Factory.CreateWicBitmapRenderTarget(Output,
-                                            @Properties,
-                                            Target),
-        'Create WIC render target');
-
-  Check(Target.CreateBitmapFromWicBitmap(Converter,
-                                         nil,
-                                         Bitmap),
-        'Create artwork bitmap');
-{$ELSE}
   // Delphi's MfPack D2D1 declarations use the RTL's WIC interface types.
   // Query the same native interfaces while decoding through MfPack's WIC unit.
   Check(Factory.CreateWicBitmapRenderTarget(Output as Winapi.Wincodec.IWICBitmap,
@@ -342,7 +321,7 @@ begin
                                          nil,
                                          Bitmap),
         'Create artwork bitmap');
-{$ENDIF}
+
 
   Color := ColorF(0,
                   0,
@@ -549,19 +528,12 @@ end;
 procedure SaveArtworkCaptionPng(const APicture: TPicture;
                                 const AFileName: string);
 var
-{$IFDEF FPC}
-  Png: TPortableNetworkGraphic;
-{$ELSE}
   Png: TPngImage;
-{$ENDIF}
 
 begin
 
-{$IFDEF FPC}
-  Png := TPortableNetworkGraphic.Create();
-{$ELSE}
   Png := TPngImage.Create();
-{$ENDIF}
+
   try
     Png.Assign(APicture.Graphic);
     Png.SaveToFile(AFileName);

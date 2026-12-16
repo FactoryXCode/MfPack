@@ -60,26 +60,10 @@
 
 unit dlgCastRename;
 
-{$IFDEF FPC}
-{$I MfPack.Fpc.inc}
-{$ENDIF}
-
 interface
 
 uses
 
-  {$IFDEF FPC}
-  {Windows}
-  Windows,
-  {System}
-  SysUtils,
-  Classes,
-  {LCL}
-  Forms,
-  Controls,
-  StdCtrls,
-  ExtCtrls,
-  {$ELSE}
   {WinApi}
   Winapi.Windows,
   {System}
@@ -90,7 +74,6 @@ uses
   Vcl.Controls,
   Vcl.StdCtrls,
   Vcl.ExtCtrls,
-  {$ENDIF}
   {Cast}
   MfCast,
   MfCastTypes,
@@ -116,10 +99,10 @@ type
     ResultCode: HRESULT;
 
     constructor Create(ACast: TMfCast;
-                        const ADevice: TMfCastDevice;
-                        const AOptions: TMfCastEurekaOptions;
-                        const AName: string;
-                        ARename: Boolean);
+                       const ADevice: TMfCastDevice;
+                       const AOptions: TMfCastEurekaOptions;
+                       const AName: string;
+                       ARename: Boolean);
 
     function Done: Boolean;
 
@@ -150,7 +133,7 @@ type
     procedure SchemeChanged(Sender: TObject);
     procedure Poll(Sender: TObject);
     procedure QueryClose(Sender: TObject;
-                          var CanClose: Boolean);
+                         var CanClose: Boolean);
 
   private
     FCast: TMfCast;
@@ -159,18 +142,18 @@ type
     FWorker: TCastNameWorker;
 
     procedure BeginRequest(ARename: Boolean);
-    procedure UpdateActions;
+    procedure UpdateButtons;
 
   public
     constructor CreateDialog(AOwner: TComponent;
-                              ACast: TMfCast;
-                              const ADevice: TMfCastDevice;
-                              const AOptions: TMfCastEurekaOptions);
+                             ACast: TMfCast;
+                             const ADevice: TMfCastDevice;
+                             const AOptions: TMfCastEurekaOptions);
     destructor Destroy; override;
 
     class function ExecuteDialog(AOwner: TComponent;
-                                   ACast: TMfCast;
-                                   var ADevice: TMfCastDevice): Boolean; static;
+                                 ACast: TMfCast;
+                                 var ADevice: TMfCastDevice): Boolean; static;
 
   end;
 
@@ -180,18 +163,14 @@ var
 
 implementation
 
-{$IFDEF FPC}
-{$R *.lfm}
-{$ELSE}
 {$R *.dfm}
-{$ENDIF}
-
 
 constructor TCastNameWorker.Create(ACast: TMfCast;
                                    const ADevice: TMfCastDevice;
                                    const AOptions: TMfCastEurekaOptions;
                                    const AName: string;
                                    ARename: Boolean);
+
 begin
 
   inherited Create(True);
@@ -216,28 +195,31 @@ begin
     try
       if (FCast = nil) then
         begin
+
           ResultCode := E_POINTER;
           Detail := 'Cast API is unavailable.';
         end
+      else if FRename then
+        ResultCode := FCast.RenameDevice(Device,
+                                         FName,
+                                         FOptions,
+                                         Detail)
       else
-        if FRename then
-          ResultCode := FCast.RenameDevice(Device,
-                                           FName,
-                                           Detail)
-        else
-          begin
-            ResultCode := FCast.GetDeviceName(Device,
-                                              FOptions,
-                                              Name,
-                                              Detail);
+        begin
 
-            if Succeeded(ResultCode) then
-              Device.FriendlyName := Name;
-          end;
+          ResultCode := FCast.GetDeviceName(Device,
+                                            FOptions,
+                                            Name,
+                                            Detail);
+
+          if Succeeded(ResultCode) then
+            Device.FriendlyName := Name;
+        end;
 
     except
       on E: Exception do
         begin
+
           ResultCode := E_FAIL;
           Detail := 'The device request failed. Read the current name before retrying.';
         end;
@@ -245,12 +227,13 @@ begin
 
   finally
     InterlockedExchange(FDone,
-                         1);
+                        1);
   end;
 end;
 
 
 function TCastNameWorker.Done: Boolean;
+
 begin
 
   Result := (InterlockedCompareExchange(FDone,
@@ -263,6 +246,7 @@ constructor TCastRenameDialog.CreateDialog(AOwner: TComponent;
                                            ACast: TMfCast;
                                            const ADevice: TMfCastDevice;
                                            const AOptions: TMfCastEurekaOptions);
+
 begin
 
   inherited Create(AOwner);
@@ -279,11 +263,12 @@ begin
   chkTrustCertificate.Enabled := chkHttps.Checked;
   tmrPoll.Enabled := True;
 
-  UpdateActions();
+  UpdateButtons();
 end;
 
 
 destructor TCastRenameDialog.Destroy;
+
 begin
 
   if (tmrPoll <> nil) then
@@ -291,6 +276,7 @@ begin
 
   if (FWorker <> nil) then
     begin
+
       FWorker.WaitFor();
       FreeAndNil(FWorker);
     end;
@@ -302,7 +288,7 @@ begin
 end;
 
 
-procedure TCastRenameDialog.UpdateActions;
+procedure TCastRenameDialog.UpdateButtons;
 var
   Idle: Boolean;
   Port: Integer;
@@ -314,8 +300,9 @@ begin
 
   Idle := (FWorker = nil);
   btnRename.Enabled := Idle and (FCast <> nil) and (Trim(edtName.Text) <> '') and
-                       (Trim(edtName.Text) <> FDevice.FriendlyName) and
-                       TryStrToInt(edtPort.Text, Port) and (Port > 0) and (Port <= 65535);
+    (Trim(edtName.Text) <> FDevice.FriendlyName) and
+    TryStrToInt(edtPort.Text,
+                Port) and (Port > 0) and (Port <= 65535);
 
   btnReadName.Enabled := Idle and (FCast <> nil);
   btnClose.Enabled := Idle;
@@ -325,13 +312,15 @@ end;
 
 
 procedure TCastRenameDialog.InputChanged(Sender: TObject);
+
 begin
 
-  UpdateActions();
+  UpdateButtons();
 end;
 
 
 procedure TCastRenameDialog.SchemeChanged(Sender: TObject);
+
 begin
 
   if chkHttps.Checked then
@@ -342,7 +331,7 @@ begin
   edtToken.Enabled := chkHttps.Checked;
   chkTrustCertificate.Enabled := chkHttps.Checked;
 
-  UpdateActions();
+  UpdateButtons();
 end;
 
 
@@ -358,6 +347,7 @@ begin
 
   if not TryStrToInt(edtPort.Text, Port) or (Port < 1) or (Port > 65535) then
     begin
+
       lblStatus.Caption := 'Enter a port from 1 to 65535.';
       Exit;
     end;
@@ -372,22 +362,23 @@ begin
     Options.LocalAuthorizationToken := edtToken.Text;
 
   FWorker := TCastNameWorker.Create(FCast,
-                                   FDevice,
-                                   Options,
-                                   edtName.Text,
-                                   ARename);
+                                    FDevice,
+                                    Options,
+                                    edtName.Text,
+                                    ARename);
 
   if ARename then
     lblStatus.Caption := 'Changing and verifying the receiver name...'
   else
     lblStatus.Caption := 'Reading the receiver name...';
 
-  UpdateActions();
+  UpdateButtons();
   FWorker.Start();
 end;
 
 
 procedure TCastRenameDialog.RenameClick(Sender: TObject);
+
 begin
 
   BeginRequest(True);
@@ -395,6 +386,7 @@ end;
 
 
 procedure TCastRenameDialog.ReadClick(Sender: TObject);
+
 begin
 
   BeginRequest(False);
@@ -402,6 +394,7 @@ end;
 
 
 procedure TCastRenameDialog.Poll(Sender: TObject);
+
 begin
 
   if (FWorker = nil) or not FWorker.Done() then
@@ -411,6 +404,7 @@ begin
 
   if Succeeded(FWorker.ResultCode) then
     begin
+
       FDevice := FWorker.Device;
       FVerified := True;
       edtName.Text := FDevice.FriendlyName;
@@ -419,12 +413,13 @@ begin
   lblStatus.Caption := FWorker.Detail;
 
   FreeAndNil(FWorker);
-  UpdateActions();
+  UpdateButtons();
 end;
 
 
 procedure TCastRenameDialog.QueryClose(Sender: TObject;
-                                      var CanClose: Boolean);
+                                       var CanClose: Boolean);
+
 begin
 
   CanClose := (FWorker = nil);
@@ -435,6 +430,7 @@ end;
 
 
 procedure TCastRenameDialog.CloseClick(Sender: TObject);
+
 begin
 
   if (FWorker <> nil) then
@@ -461,9 +457,9 @@ begin
   O.AllowDeviceCertificateUsage := True;
 
   D := TCastRenameDialog.CreateDialog(AOwner,
-                                     ACast,
-                                     ADevice,
-                                     O);
+                                      ACast,
+                                      ADevice,
+                                      O);
   try
     Result := (D.ShowModal() = mrOk);
 

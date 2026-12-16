@@ -59,10 +59,6 @@
 //==============================================================================
 unit MfPlaylistCastDiscovery;
 
-{$IFDEF FPC}
-{$I MfPack.Fpc.inc}
-{$ENDIF}
-
 interface
 
 uses

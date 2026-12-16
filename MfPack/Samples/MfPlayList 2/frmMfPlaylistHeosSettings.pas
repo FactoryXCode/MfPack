@@ -58,30 +58,20 @@
 //
 //==============================================================================
 unit frmMfPlaylistHeosSettings;
-{$IFDEF FPC}
-{$I MfPack.Fpc.inc}
-{$ENDIF}
 
 interface
 
 uses
-{$IFDEF FPC}
-  SysUtils,
-  Classes,
-  Controls,
-  Forms,
-  StdCtrls,
-  ExtCtrls,
-  Heos.Fpc.JSON,
-{$ELSE}
+  {System}
   System.SysUtils,
   System.Classes,
   System.JSON,
+  {Vcl}
   Vcl.Controls,
   Vcl.Forms,
   Vcl.StdCtrls,
   Vcl.ExtCtrls,
-{$ENDIF}
+  {HEOS}
   Heos.Cli,
   Heos.Commands,
   Heos.Discovery,
@@ -136,12 +126,7 @@ type
 
 implementation
 
-{$IFDEF FPC}
-{$R *.lfm}
-{$ELSE}
 {$R *.dfm}
-
-{$ENDIF}
 
 
 destructor TPlaylistHeosSettingsDialog.Destroy();

@@ -5773,31 +5773,39 @@ var
   szFriendlyName: LPWSTR;
   cchName: UINT32;
   pCurrentDevice: PIMFActivate;
+
 begin
+
   pList := TStringList.Create;
+
   try
     if (ppDevices = nil) and (DeviceCount <> 0) then
       raise EArgumentException.Create('Device array is nil');
+
     pCurrentDevice := ppDevices;
     i := 0;
-    while i < DeviceCount do
+
+    while (i < DeviceCount) do
       begin
         szFriendlyName := nil;
         try
-          if pCurrentDevice^ <> nil then
+          if (pCurrentDevice^ <> nil) then
             begin
               hr := pCurrentDevice^.GetAllocatedString(MF_DEVSOURCE_ATTRIBUTE_FRIENDLY_NAME,
                                                        szFriendlyName,
                                                        cchName);
               if SUCCEEDED(hr) then
-                pList.Append({$IFDEF FPC}UTF8Encode(UnicodeString(szFriendlyName)){$ELSE}string(szFriendlyName){$ENDIF});
+                pList.Append(string(szFriendlyName));
             end;
+
         finally
           CoTaskMemFree(szFriendlyName);
         end;
+
         Inc(pCurrentDevice);
         Inc(i);
       end;
+
   except
     FreeAndNil(pList);
     raise;
@@ -5978,8 +5986,9 @@ begin
   if IsEqualGuid(pmt.formattype,
                  FORMAT_VideoInfo) then
     cbOffset := SizeOf(VIDEOINFOHEADER) - SizeOf(WinApi.AmVideo.VIDEOINFOHEADER)
-  else if (pmt.formattype = FORMAT_VideoInfo2) then
-    cbOffset := SizeOf(VIDEOINFOHEADER2) - SizeOf(WinApi.DvdMedia.VIDEOINFOHEADER2)
+  else
+    if (pmt.formattype = FORMAT_VideoInfo2) then
+      cbOffset := SizeOf(VIDEOINFOHEADER2) - SizeOf(WinApi.DvdMedia.VIDEOINFOHEADER2)
   else
     begin
       hr := MF_E_INVALIDMEDIATYPE; // Unsupported format type.
@@ -5995,6 +6004,7 @@ begin
     cbSize := (pmt.cbFormat - cbOffset);
 
     pBMIH := CoTaskMemAlloc(cbSize);
+
     if (pBMIH = nil) then
       begin
         hr := E_OUTOFMEMORY;
@@ -6031,6 +6041,7 @@ var
   hr: HResult;
 
 begin
+
   if Assigned(pSrc) then
     begin
       PropVariantInit(pvar);
@@ -6043,6 +6054,7 @@ begin
     end
   else
     hr := E_POINTER;
+
   Result := hr;
 end;
 
@@ -6055,6 +6067,7 @@ var
   hr: HResult;
 
 begin
+
   if Assigned(pSrc) then
     begin
       PropVariantInit(pvar);
@@ -6067,6 +6080,7 @@ begin
     end
   else
     hr := E_POINTER;
+
   Result := hr;
 end;
 
@@ -6149,7 +6163,7 @@ end;
 
 
 //
-function CreatePhotoMediaType(const psubTypeGuid: TGuid; {can be one of the following: MFImageFormat_RGB32, MFImageFormat_JPEG or WIC guidContainerFormats like GUID_ContainerFormatBmp etc.}
+function CreatePhotoMediaType(const psubTypeGuid: TGuid; //Can be one of the following: MFImageFormat_RGB32, MFImageFormat_JPEG or WIC guidContainerFormats like GUID_ContainerFormatBmp etc.
                               var pPhotoMediaType: IMFMediaType): HResult;
 var
   hr: HResult;
@@ -6231,6 +6245,7 @@ function GetFrameRate(pType: IMFMediaType;
                       out uiNumerator: UINT32;
                       out uiDenominator: UINT32): HResult; inline;
 begin
+
   Result := MFGetAttribute2UINT32asUINT64(pType,
                                           MF_MT_FRAME_RATE,
                                           uiNumerator,
@@ -6243,6 +6258,7 @@ function SetFrameRate(pType: IMFMediaType;
                       uiNumerator: UINT32;
                       uiDenominator: UINT32): HResult; inline;
 begin
+
   Result := MFSetAttribute2UINT32asUINT64(pType,
                                           MF_MT_FRAME_RATE,
                                           uiNumerator,
@@ -6254,6 +6270,7 @@ end;
 function GetFrameRateFromRatio(uiNumerator: UINT32;
                                uiDenominator: UINT32): FLOAT; inline;
 begin
+
   if (uiNumerator > 0) and (uiDenominator > 0) then
     Result := (uiNumerator / uiDenominator)
   else
@@ -6266,6 +6283,7 @@ function GetFrameSize(pAttributes: IMFAttributes;
                       out uiWidth: UINT32;
                       out uiHeigth: UINT32): HResult; inline;
 begin
+
   Result := MFGetAttributeSize(pAttributes,
                                MF_MT_FRAME_SIZE,
                                uiWidth,
@@ -6277,6 +6295,7 @@ function GetFrameSizeFromMediaType(pType: IMFMediaType;
                                    out uiWidth: UINT32;
                                    out uiHeight: UINT32): HResult; inline;
 begin
+
   Result := MFGetAttributeSize(pType,
                                MF_MT_FRAME_SIZE,
                                uiWidth,
@@ -6288,6 +6307,7 @@ function SetFrameSize(pAttributes: IMFAttributes;
                       uiWidth: UINT32;
                       uiHeigth: UINT32): HResult; inline;
 begin
+
   Result := MFSetAttributeSize(pAttributes,
                                MF_MT_FRAME_SIZE,
                                uiWidth,
@@ -6299,6 +6319,7 @@ function SetFrameSizeOnMediaType(pType: IMFMediaType;
                                  uiWidth: UINT32;
                                  uiHeigth: UINT32): HResult; inline;
 begin
+
   Result := MFSetAttributeSize(pType,
                                MF_MT_FRAME_SIZE,
                                uiWidth,
@@ -6348,6 +6369,7 @@ function GetPixelAspectRatio(pAttributes: IMFAttributes;
                              out uiNumerator: UINT32;
                              out uiDenominator: UINT32): HResult; inline;
 begin
+
   Result := MFGetAttributeRatio(pAttributes,
                                 MF_MT_PIXEL_ASPECT_RATIO,
                                 uiNumerator,
@@ -6360,6 +6382,7 @@ function SetPixelAspectRatio(pAttributes: IMFAttributes;
                              uiNumerator: UINT32;
                              uiDenominator: UINT32): HResult; inline;
 begin
+
   Result := MFGetAttributeRatio(pAttributes,
                                 MF_MT_PIXEL_ASPECT_RATIO,
                                 uiNumerator,
@@ -6370,6 +6393,7 @@ end;
 function SetOutputRectangleAspectRatio(pAttributes: IMFAttributes;
                                        stVideoPadFlags: MFVideoPadFlags = MFVideoPadFlag_PAD_TO_None): HResult; inline;
 begin
+
   Result := MFGetAttributeUINT32(pAttributes,
                                  MF_MT_PAD_CONTROL_FLAGS,
                                  UINT32(stVideoPadFlags));
@@ -6525,6 +6549,7 @@ var
   rc: TRect;
 
 begin
+
   // Start with a rectangle the same size as src, but offset to (0,0).
   //rc := {0, 0, src.right - src.left, src.bottom - src.top};
   rc.Left := 0;
@@ -6537,8 +6562,7 @@ begin
   //  1. Transform from source PAR to 1:1
   //  2. Transform from 1:1 to destination PAR.
 
-  if (srcPAR.Numerator <> destPAR.Numerator) or
-     (srcPAR.Denominator <> destPAR.Denominator) then
+  if (srcPAR.Numerator <> destPAR.Numerator) or (srcPAR.Denominator <> destPAR.Denominator) then
     begin
       // Correct for the source's PAR.
 
@@ -6549,13 +6573,15 @@ begin
                              srcPAR.Numerator,
                              srcPAR.Denominator);
         end
-      else if (srcPAR.Numerator < srcPAR.Denominator) then
-        begin
-          // The source has "tall" pixels, so stretch the height.
-          rc.Bottom := MulDiv(rc.Bottom,
-                              srcPAR.Denominator,
-                              srcPAR.Numerator);
-        end;
+      else
+        if (srcPAR.Numerator < srcPAR.Denominator) then
+          begin
+            // The source has "tall" pixels, so stretch the height.
+            rc.Bottom := MulDiv(rc.Bottom,
+                                srcPAR.Denominator,
+                                srcPAR.Numerator);
+          end;
+
       // else: PAR is 1:1, which is a no-op.
 
       // Next, correct for the target's PAR. This is the inverse operation of
@@ -6567,13 +6593,14 @@ begin
                                 destPAR.Numerator,
                                 destPAR.Denominator);
         end
-      else if (destPAR.Numerator < destPAR.Denominator) then
-        begin
-          // The destination has "tall" pixels, so stretch the width.
-          rc.right := MulDiv(rc.Right,
-                             destPAR.Denominator,
-                             destPAR.Numerator);
-        end;
+      else
+        if (destPAR.Numerator < destPAR.Denominator) then
+          begin
+            // The destination has "tall" pixels, so stretch the width.
+            rc.right := MulDiv(rc.Right,
+                               destPAR.Denominator,
+                               destPAR.Numerator);
+          end;
       // else: PAR is 1:1, which is also a no-op.
     end;
   Result := rc;
@@ -6594,6 +6621,7 @@ var
   rc: TRect;
 
 begin
+
   // Compute source/destination ratios.
   iSrcWidth  := rcSrc.Right - rcSrc.left;
   iSrcHeight := rcSrc.Bottom - rcSrc.top;
@@ -6649,6 +6677,7 @@ label
   done;
 
 begin
+
   strres := 0;
 
   hr := pSample.ConvertToContiguousBuffer(@MediaBuffer);
@@ -6894,6 +6923,7 @@ try
               alsCont[i].audio_lpStreamName := 'Not available';
               hr := S_OK;
             end;
+
           // Note:
           // Set your initial preffered language somewhere in the caller.
           // hr := pspd.DeselectStream(dwDescriptorIndex);
@@ -6927,6 +6957,7 @@ try
               hr := GetFrameSize(pMediaType,
                                  uiWidth,
                                  uiHeigth);
+
               alsCont[i].video_FrameSizeWidth := uiWidth;
               alsCont[i].video_FrameSizeHeigth := uiHeigth;
             end;
@@ -6936,6 +6967,7 @@ try
 except
   hr := E_POINTER;
 end;
+
 finally
   CoTaskMemFree(pwszValue);
   Result := hr;
@@ -7002,34 +7034,46 @@ var
   MediaType: IMFMediaType;
   Count,Width,Height,Num,Den: UINT32;
   SubType: TGUID;
+
 begin
+
   pOutMediaType := nil;
-  if pMediaTypeHandler = nil then
+
+  if (pMediaTypeHandler = nil) then
     begin
       Result := E_POINTER;
       Exit;
     end;
+
   Result := pMediaTypeHandler.GetMediaTypeCount(Count);
   if FAILED(Result) then
     Exit;
+
   for i := 0 to Integer(Count) - 1 do
     begin
-      Result := pMediaTypeHandler.GetMediaTypeByIndex(i,MediaType);
+      Result := pMediaTypeHandler.GetMediaTypeByIndex(i,
+                                                      MediaType);
       if FAILED(Result) then
         Exit;
-      Result := MediaType.GetGUID(MF_MT_SUBTYPE,SubType);
+
+      Result := MediaType.GetGUID(MF_MT_SUBTYPE,
+                                  SubType);
       if FAILED(Result) then
         Exit;
+
       Result := MFGetAttributeSize(MediaType,MF_MT_FRAME_SIZE,Width,Height);
       if FAILED(Result) then
         Exit;
+
       Result := MFGetAttributeRatio(MediaType,MF_MT_FRAME_RATE,Num,Den);
       if FAILED(Result) then
         Exit;
+
       if IsEqualGUID(gPixelFormat,SubType) and (Width = pWidth) and (Height = pHeight) and
          (Den <> 0) and (UInt64(Num) = UInt64(pFps) * Den) then
         begin
           Result := MFCreateMediaType(pOutMediaType);
+
           if SUCCEEDED(Result) then
             Result := MediaType.CopyAllItems(pOutMediaType);
           Exit;
@@ -7042,36 +7086,63 @@ end;
 // Check if a given guid is a major type.
 function IsMajorType(const guid: TGuid): Boolean;
 begin
+
   if isEqualGuid(guid, MFMediaType_Default) then
     Result := True
-  else if isEqualGuid(guid, MFMediaType_Audio) then
-    Result := True
-  else if isEqualGuid(guid, MFMediaType_Video) then
-    Result := True
-  else if isEqualGuid(guid, MFMediaType_Protected) then
-    Result := True
-  else if isEqualGuid(guid, MFMediaType_SAMI) then
-    Result := True
-  else if isEqualGuid(guid, MFMediaType_Script) then
-    Result := True
-  else if isEqualGuid(guid, MFMediaType_Image) then
-    Result := True
-  else if isEqualGuid(guid, MFMediaType_HTML) then
-    Result := True
-  else if isEqualGuid(guid, MFMediaType_Binary) then
-    Result := True
-  else if isEqualGuid(guid, MFMediaType_FileTransfer) then
-    Result := True
-  else if isEqualGuid(guid, MFMediaType_Stream) then
-    Result := True
-  else if isEqualGuid(guid, MFMediaType_MultiplexedFrames) then
-    Result := True
-  else if isEqualGuid(guid, MFMediaType_Subtitle) then
-    Result := True
-  else if isEqualGuid(guid, MFMediaType_Perception) then
-    Result := True
   else
-    Result := False;
+    if isEqualGuid(guid,
+                   MFMediaType_Audio) then
+      Result := True
+    else
+      if isEqualGuid(guid,
+                     MFMediaType_Video) then
+        Result := True
+      else
+        if isEqualGuid(guid,
+                       MFMediaType_Protected) then
+          Result := True
+        else
+          if isEqualGuid(guid,
+                         MFMediaType_SAMI) then
+            Result := True
+          else
+            if isEqualGuid(guid,
+                           MFMediaType_Script) then
+              Result := True
+            else
+              if isEqualGuid(guid,
+                             MFMediaType_Image) then
+                Result := True
+              else
+                if isEqualGuid(guid,
+                               MFMediaType_HTML) then
+                  Result := True
+                else
+                  if isEqualGuid(guid,
+                                 MFMediaType_Binary) then
+                    Result := True
+                  else
+                    if isEqualGuid(guid,
+                                   MFMediaType_FileTransfer) then
+                      Result := True
+                    else
+                      if isEqualGuid(guid,
+                                     MFMediaType_Stream) then
+                        Result := True
+                      else
+                        if isEqualGuid(guid,
+                                       MFMediaType_MultiplexedFrames) then
+                          Result := True
+                        else
+                          if isEqualGuid(guid,
+                                         MFMediaType_Subtitle) then
+                            Result := True
+                          else
+                            if isEqualGuid(guid,
+                                           MFMediaType_Perception) then
+                              Result := True
+                            else
+                              Result := False;
 end;
 
 // Returns the mediatype associated with the Major guid.
@@ -7084,39 +7155,66 @@ var
 begin
   hr := S_OK;
 
-  if isEqualGuid(pMajorGuid, MFMediaType_Default) then
+  if isEqualGuid(pMajorGuid,
+                 MFMediaType_Default) then
     mtMediaType := mtDefault
-  else if isEqualGuid(pMajorGuid, MFMediaType_Audio) then
-    mtMediaType := mtAudio
-  else if isEqualGuid(pMajorGuid, MFMediaType_Video) then
-    mtMediaType := mtVideo
-  else if isEqualGuid(pMajorGuid, MFMediaType_Protected) then
-    mtMediaType := mtProtectedMedia
-  else if isEqualGuid(pMajorGuid, MFMediaType_SAMI) then
-    mtMediaType := mtSAMI
-  else if isEqualGuid(pMajorGuid, MFMediaType_Script) then
-    mtMediaType := mtScript
-  else if isEqualGuid(pMajorGuid, MFMediaType_Image) then
-    mtMediaType := mtStillImage
-  else if isEqualGuid(pMajorGuid, MFMediaType_HTML) then
-    mtMediaType := mtHTML
-  else if isEqualGuid(pMajorGuid, MFMediaType_Binary) then
-    mtMediaType := mtBinary
-  else if isEqualGuid(pMajorGuid, MFMediaType_FileTransfer) then
-    mtMediaType := mtFileTransfer
-  else if isEqualGuid(pMajorGuid, MFMediaType_Stream) then
-    mtMediaType := mtStream
-  else if isEqualGuid(pMajorGuid, MFMediaType_MultiplexedFrames) then
-    mtMediaType := mtMultiplexedFrames
-  else if isEqualGuid(pMajorGuid, MFMediaType_Subtitle) then
-    mtMediaType := mtSubTitle
-  else if isEqualGuid(pMajorGuid, MFMediaType_Perception) then
-    mtMediaType := mtPerception
   else
-    begin
-      mtMediaType := mtUnknown;
-      hr := MF_E_INVALIDMEDIATYPE;
-    end;
+    if isEqualGuid(pMajorGuid,
+                   MFMediaType_Audio) then
+      mtMediaType := mtAudio
+    else
+      if isEqualGuid(pMajorGuid,
+                     MFMediaType_Video) then
+        mtMediaType := mtVideo
+      else
+        if isEqualGuid(pMajorGuid,
+                       MFMediaType_Protected) then
+          mtMediaType := mtProtectedMedia
+        else
+          if isEqualGuid(pMajorGuid,
+                         MFMediaType_SAMI) then
+            mtMediaType := mtSAMI
+          else
+            if isEqualGuid(pMajorGuid,
+                           MFMediaType_Script) then
+              mtMediaType := mtScript
+            else
+              if isEqualGuid(pMajorGuid,
+                             MFMediaType_Image) then
+                mtMediaType := mtStillImage
+              else
+                if isEqualGuid(pMajorGuid,
+                               MFMediaType_HTML) then
+                  mtMediaType := mtHTML
+                else
+                  if isEqualGuid(pMajorGuid,
+                                 MFMediaType_Binary) then
+                    mtMediaType := mtBinary
+                  else
+                    if isEqualGuid(pMajorGuid,
+                                   MFMediaType_FileTransfer) then
+                      mtMediaType := mtFileTransfer
+                    else
+                      if isEqualGuid(pMajorGuid,
+                                     MFMediaType_Stream) then
+                        mtMediaType := mtStream
+                      else
+                        if isEqualGuid(pMajorGuid,
+                                       MFMediaType_MultiplexedFrames) then
+                          mtMediaType := mtMultiplexedFrames
+                        else
+                          if isEqualGuid(pMajorGuid,
+                                         MFMediaType_Subtitle) then
+                            mtMediaType := mtSubTitle
+                          else
+                            if isEqualGuid(pMajorGuid,
+                                           MFMediaType_Perception) then
+                              mtMediaType := mtPerception
+                            else
+                              begin
+                                mtMediaType := mtUnknown;
+                                hr := MF_E_INVALIDMEDIATYPE;
+                              end;
   Result := hr;
 end;
 
@@ -7124,36 +7222,64 @@ end;
 //
 function GetMajorTypeDescr(const pMajorGuid: TGuid): LPWSTR;
 begin
-  if isEqualGuid(pMajorGuid, MFMediaType_Default) then
+
+  if isEqualGuid(pMajorGuid,
+                 MFMediaType_Default) then
     Result := 'MFMediaType_Default'
-  else if isEqualGuid(pMajorGuid, MFMediaType_Audio) then
-    Result := 'MFMediaType_Audio'
-  else if isEqualGuid(pMajorGuid, MFMediaType_Video) then
-    Result := 'MFMediaType_Video'
-  else if isEqualGuid(pMajorGuid, MFMediaType_Protected) then
-    Result := 'MFMediaType_Protected'
-  else if isEqualGuid(pMajorGuid, MFMediaType_SAMI) then
-    Result := 'MFMediaType_SAMI'
-  else if isEqualGuid(pMajorGuid, MFMediaType_Script) then
-    Result := 'MFMediaType_Script'
-  else if isEqualGuid(pMajorGuid, MFMediaType_Image) then
-    Result := 'MFMediaType_Image'
-  else if isEqualGuid(pMajorGuid, MFMediaType_HTML) then
-    Result := 'MFMediaType_HTML'
-  else if isEqualGuid(pMajorGuid, MFMediaType_Binary) then
-    Result := 'MFMediaType_Binary'
-  else if isEqualGuid(pMajorGuid, MFMediaType_FileTransfer) then
-    Result := 'MFMediaType_FileTransfer'
-  else if isEqualGuid(pMajorGuid, MFMediaType_Stream) then
-    Result := 'MFMediaType_Stream'
-  else if isEqualGuid(pMajorGuid, MFMediaType_MultiplexedFrames) then
-    Result := 'MFMediaType_MultiplexedFrames'
-  else if isEqualGuid(pMajorGuid, MFMediaType_Subtitle) then
-    Result := 'MFMediaType_Subtitle'
-  else if isEqualGuid(pMajorGuid, MFMediaType_Perception) then
-    Result := 'MFMediaType_Perception'
   else
-    Result := 'MFMediaType_Unknown';
+    if isEqualGuid(pMajorGuid,
+                   MFMediaType_Audio) then
+      Result := 'MFMediaType_Audio'
+    else
+      if isEqualGuid(pMajorGuid,
+                     MFMediaType_Video) then
+        Result := 'MFMediaType_Video'
+      else
+        if isEqualGuid(pMajorGuid,
+                       MFMediaType_Protected) then
+          Result := 'MFMediaType_Protected'
+        else
+          if isEqualGuid(pMajorGuid,
+                         MFMediaType_SAMI) then
+            Result := 'MFMediaType_SAMI'
+          else
+            if isEqualGuid(pMajorGuid,
+                           MFMediaType_Script) then
+              Result := 'MFMediaType_Script'
+            else
+              if isEqualGuid(pMajorGuid,
+                             MFMediaType_Image) then
+                Result := 'MFMediaType_Image'
+              else
+                if isEqualGuid(pMajorGuid,
+                               MFMediaType_HTML) then
+                  Result := 'MFMediaType_HTML'
+                else
+                  if isEqualGuid(pMajorGuid,
+                                 MFMediaType_Binary) then
+                    Result := 'MFMediaType_Binary'
+                  else
+                    if isEqualGuid(pMajorGuid,
+                                   MFMediaType_FileTransfer) then
+                      Result := 'MFMediaType_FileTransfer'
+                    else
+                      if isEqualGuid(pMajorGuid,
+                                     MFMediaType_Stream) then
+                        Result := 'MFMediaType_Stream'
+                      else
+                        if isEqualGuid(pMajorGuid,
+                                       MFMediaType_MultiplexedFrames) then
+                          Result := 'MFMediaType_MultiplexedFrames'
+                        else
+                          if isEqualGuid(pMajorGuid,
+                                         MFMediaType_Subtitle) then
+                            Result := 'MFMediaType_Subtitle'
+                          else
+                            if isEqualGuid(pMajorGuid,
+                                           MFMediaType_Perception) then
+                              Result := 'MFMediaType_Perception'
+                            else
+                              Result := 'MFMediaType_Unknown';
 end;
 
 

@@ -452,9 +452,7 @@ begin
   cbxFileFilter.ParentFont := False;
   cbxFileFilter.Color := TColor($00002400);
   cbxFileFilter.Font.Color := clWhite;
-{$IFNDEF FPC}
-  cbxFileFilter.StyleElements := cbxFileFilter.StyleElements - [seClient, seFont];
-{$ENDIF}
+
   TLWComboBoxAccess(cbxFileFilter).Style := csOwnerDrawFixed;
   TLWComboBoxAccess(cbxFileFilter).OnDrawItem := FileFilterDrawItem;
 
@@ -497,13 +495,11 @@ begin
   cbxLocations.Perform(CB_SETITEMHEIGHT,
                        WPARAM(-1),
                        RowHeight);
-{$IFDEF FPC}
-  tvFolders.DefaultItemHeight := RowHeight;
-{$ELSE}
+
   tvFolders.Perform(TVM_SETITEMHEIGHT,
                     RowHeight,
                     0);
-{$ENDIF}
+
   flbFiles.ItemHeight := RowHeight;
   flbFiles.Perform(LB_SETITEMHEIGHT,
                    0,

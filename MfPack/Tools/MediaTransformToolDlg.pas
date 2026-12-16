@@ -96,8 +96,9 @@ type
   private
     { Private declarations }
     FListMFTs: TListMFTs;
+
   public
-    destructor Destroy; override;
+    destructor Destroy(); override;
 
   end;
 
@@ -175,15 +176,20 @@ begin
       mmoList.Lines.Add('Transform enumeration failed: ' + IntToHex(DWORD(FListMFTs.LastResult),8));
       Exit;
     end;
+
   for I := 0 to Length(FListMFTs.FriendlyNames) - 1 do
     begin
       Text := UnicodeString(FListMFTs.FriendlyNames[I].pwcGuid);
+
       if Text = '{00000000-0000-0000-0000-000000000000}' then
         Text := '(CLSID unavailable)';
+
       Text := Text + '  ' + UnicodeString(FListMFTs.FriendlyNames[I].pwcFriendlyName);
-      mmoList.Lines.Add({$IFDEF FPC}UTF8Encode(Text){$ELSE}Text{$ENDIF});
+      mmoList.Lines.Add(Text);
     end;
-  if mmoList.Lines.Count = 0 then mmoList.Lines.Add('No matching transforms were found.');
+    
+  if mmoList.Lines.Count = 0 then
+    mmoList.Lines.Add('No matching transforms were found.');
 end;
 
 
@@ -193,7 +199,7 @@ begin
 end;
 
 
-destructor TdlgMediaTransformTool.Destroy;
+destructor TdlgMediaTransformTool.Destroy();
 begin
   if dlgMediaTransformTool = Self then dlgMediaTransformTool := nil;
   FListMFTs.Free;

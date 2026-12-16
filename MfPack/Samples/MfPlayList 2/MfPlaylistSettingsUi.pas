@@ -58,24 +58,17 @@
 //
 //==============================================================================
 unit MfPlaylistSettingsUi;
-{$IFDEF FPC}
-{$I MfPack.Fpc.inc}
-{$ENDIF}
 
 interface
 
 uses
-{$IFDEF FPC}
-  Classes,
-  Controls,
-  Forms,
-  StdCtrls;
-{$ELSE}
+  {System}
   System.Classes,
+  {Vcl}
   Vcl.Controls,
   Vcl.Forms,
   Vcl.StdCtrls;
-{$ENDIF}
+
 type
   TPlaylistSettingsForm = class(TForm)
 
@@ -84,9 +77,11 @@ type
                       ALeft: Integer;
                       ATop: Integer;
                       AWidth: Integer): TLabel;
+
     function AddEdit(ALeft: Integer;
                      ATop: Integer;
                      AWidth: Integer): TEdit;
+
     function AddButton(const ACaption: string;
                        ALeft: Integer;
                        ATop: Integer;
@@ -94,6 +89,7 @@ type
                        AHandler: TNotifyEvent): TButton;
 
   public
+
     constructor Create(AOwner: TComponent); override;
   end;
 

@@ -60,26 +60,10 @@
 
 unit dlgCastRename;
 
-{$IFDEF FPC}
-{$I MfPack.Fpc.inc}
-{$ENDIF}
-
 interface
 
 uses
 
-{$IFDEF FPC}
-  {Windows}
-  Windows,
-  {System}
-  SysUtils,
-  Classes,
-  {LCL}
-  Forms,
-  Controls,
-  StdCtrls,
-  ExtCtrls,
-{$ELSE}
   {WinApi}
   Winapi.Windows,
   {System}
@@ -90,7 +74,6 @@ uses
   Vcl.Controls,
   Vcl.StdCtrls,
   Vcl.ExtCtrls,
-{$ENDIF}
   {Cast}
   MfCast,
   MfCastTypes,
@@ -180,13 +163,7 @@ var
 
 implementation
 
-{$IFDEF FPC}
-{$R *.lfm}
-{$ELSE}
 {$R *.dfm}
-
-{$ENDIF}
-
 
 constructor TCastNameWorker.Create(ACast: TMfCast;
                                    const ADevice: TMfCastDevice;

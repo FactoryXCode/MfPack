@@ -59,18 +59,13 @@
 //==============================================================================
 unit MfPlaylistAudioTap;
 
-{$IFDEF FPC}
-{$I MfPack.Fpc.inc}
-{$ENDIF}
 
 interface
 
 uses
-{$IFDEF FPC}
-  Windows,
-{$ELSE}
-  Winapi.Windows,
-{$ENDIF}
+  {WinApi}
+  WinApi.Windows,
+  {MediaFoundationApi}
   WinApi.MediaFoundationApi.MfObjects,
   WinApi.MediaFoundationApi.MfIdl;
 

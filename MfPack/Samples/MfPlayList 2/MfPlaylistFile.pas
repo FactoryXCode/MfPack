@@ -62,54 +62,47 @@
 //==============================================================================
 unit MfPlaylistFile;
 
-{$IFDEF FPC}
-{$I MfPack.Fpc.inc}
-{$ENDIF}
 
 interface
 
 uses
-{$IFDEF FPC}
-  Windows,
-  SysUtils,
-  Classes;
-{$ELSE}
-  Winapi.Windows,
+  {WinApi}
+  WinApi.Windows,
   System.SysUtils,
   System.Classes;
-{$ENDIF}
 
 type
   TPlaylistRowMap = array of Integer;
 
-// Expands playlist references for playback while retaining their visible parent row.
-procedure ExpandPlaylistEntries(const AEntries: TStrings;
-                                const AMedia: TStrings;
-                                var ARows: TPlaylistRowMap);
-
-// Builds a playback order without changing the saved list; inserted playlists stay together.
-procedure PreparePlaylistPlayback(const AEntries: TStrings;
-                                  const AShuffle: Boolean;
+  // Expands playlist references for playback while retaining their visible parent row.
+  procedure ExpandPlaylistEntries(const AEntries: TStrings;
                                   const AMedia: TStrings;
                                   var ARows: TPlaylistRowMap);
 
-// Reorders upcoming media as visible-row groups; finishes an active inserted playlist first.
-procedure ArrangeUpcomingPlayback(const AFiles: TStrings;
-                                  const ARows: TPlaylistRowMap;
-                                  const ACurrentRow: Integer;
-                                  const AShuffle: Boolean;
-                                  const AOrdered: TStrings;
-                                  var AOrderedRows: TPlaylistRowMap);
+  // Builds a playback order without changing the saved list; inserted playlists stay together.
+  procedure PreparePlaylistPlayback(const AEntries: TStrings;
+                                    const AShuffle: Boolean;
+                                    const AMedia: TStrings;
+                                    var ARows: TPlaylistRowMap);
 
-function PlaylistStorageDirectory(const AExecutable: string): string;
+  // Reorders upcoming media as visible-row groups; finishes an active inserted playlist first.
+  procedure ArrangeUpcomingPlayback(const AFiles: TStrings;
+                                    const ARows: TPlaylistRowMap;
+                                    const ACurrentRow: Integer;
+                                    const AShuffle: Boolean;
+                                    const AOrdered: TStrings;
+                                    var AOrderedRows: TPlaylistRowMap);
 
-// Load changes AFiles only after the whole document has been read successfully.
-procedure LoadM3u8(const AFileName: string;
-                   const AFiles: TStrings);
+  function PlaylistStorageDirectory(const AExecutable: string): string;
 
-// Save replaces the destination atomically after writing a temporary sibling.
-procedure SaveM3u8(const AFileName: string;
-                   const AFiles: TStrings);
+  // Load changes AFiles only after the whole document has been read successfully.
+  procedure LoadM3u8(const AFileName: string;
+                     const AFiles: TStrings);
+
+  // Save replaces the destination atomically after writing a temporary sibling.
+  procedure SaveM3u8(const AFileName: string;
+                     const AFiles: TStrings);
+                     
 
 implementation
 

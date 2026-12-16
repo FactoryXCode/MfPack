@@ -58,20 +58,14 @@
 //
 //==============================================================================
 unit MfPlaylistOutputSettings;
-{$IFDEF FPC}
-{$I MfPack.Fpc.inc}
-{$ENDIF}
 
 interface
 
 uses
-{$IFDEF FPC}
-  SysUtils,
-  IniFiles;
-{$ELSE}
+  {System}
   System.SysUtils,
   System.IniFiles;
-{$ENDIF}
+
 type
   TPlaylistOutputKind = (pokNone,
                          pokCast,
@@ -140,33 +134,38 @@ var
 begin
 
   ASettings.Reset();
-{$IFDEF FPC}
-  Ini := TMemIniFile.Create(AFileName);
-{$ELSE}
+
   Ini := TMemIniFile.Create(AFileName,
                             TEncoding.UTF8);
-{$ENDIF}
+
   try
     Value := Ini.ReadInteger('Output',
                              'Mode',
                              0);
+
     if (Value >= Ord(Low(TPlaylistOutputKind))) and (Value <= Ord(High(TPlaylistOutputKind))) then
       ASettings.Kind := TPlaylistOutputKind(Value);
+
     ASettings.ShowLog := Ini.ReadBool('GUI',
                                       'ShowLog',
                                       True);
+
     ASettings.LoopPlaylist := Ini.ReadBool('Playback',
                                            'Loop',
                                            False);
+
     ASettings.ShufflePlaylist := Ini.ReadBool('Playback',
                                               'Shuffle',
                                               False);
+
     ASettings.CastHost := Ini.ReadString('Cast',
                                          'Host',
                                          '');
+
     ASettings.CastName := Ini.ReadString('Cast',
                                          'Name',
                                          '');
+
     ASettings.CastId := Ini.ReadString('Cast',
                                        'Id',
                                        '');
@@ -175,26 +174,33 @@ begin
                              8009);
     if (Value > 0) and (Value <= 65535) then
       ASettings.CastPort := Value;
+
     ASettings.HeosHost := Ini.ReadString('HEOS',
                                          'Host',
                                          '');
+
     ASettings.HeosPlayerId := StrToInt64Def(Ini.ReadString('HEOS',
                                                            'PlayerId',
                                                            '0'),
                                             0);
+
     ASettings.HeosLocalAddress := Ini.ReadString('HEOS',
                                                  'LocalAddress',
                                                  '');
     Value := Ini.ReadInteger('HEOS',
                              'HttpPort',
                              0);
+
     if (Value >= 0) and (Value <= 65535) then
       ASettings.HeosHttpPort := Value;
+
     Value := Ini.ReadInteger('HEOS',
                              'BitrateKbps',
                              192);
+
     if Value in [96, 128, 160, 192] then
       ASettings.HeosBitrateKbps := Value;
+
   finally
     Ini.Free();
   end;
@@ -208,53 +214,64 @@ var
 
 begin
 
-{$IFDEF FPC}
-  Ini := TMemIniFile.Create(AFileName);
-{$ELSE}
   Ini := TMemIniFile.Create(AFileName,
                             TEncoding.UTF8);
-{$ENDIF}
+
   try
     Ini.WriteInteger('Output',
                      'Mode',
                      Ord(ASettings.Kind));
+
     Ini.WriteBool('GUI',
                   'ShowLog',
                   ASettings.ShowLog);
+
     Ini.WriteBool('Playback',
                   'Loop',
                   ASettings.LoopPlaylist);
+
     Ini.WriteBool('Playback',
                   'Shuffle',
                   ASettings.ShufflePlaylist);
+
     Ini.WriteString('Cast',
                     'Host',
                     ASettings.CastHost);
+
     Ini.WriteInteger('Cast',
                      'Port',
                      ASettings.CastPort);
+
     Ini.WriteString('Cast',
                     'Name',
                     ASettings.CastName);
+
     Ini.WriteString('Cast',
                     'Id',
                     ASettings.CastId);
+
     Ini.WriteString('HEOS',
                     'Host',
                     ASettings.HeosHost);
+
     Ini.WriteString('HEOS',
                     'PlayerId',
                     IntToStr(ASettings.HeosPlayerId));
+
     Ini.WriteString('HEOS',
                     'LocalAddress',
                     ASettings.HeosLocalAddress);
+
     Ini.WriteInteger('HEOS',
                      'HttpPort',
                      ASettings.HeosHttpPort);
+
     Ini.WriteInteger('HEOS',
                      'BitrateKbps',
                      ASettings.HeosBitrateKbps);
+
     Ini.UpdateFile();
+
   finally
     Ini.Free();
   end;

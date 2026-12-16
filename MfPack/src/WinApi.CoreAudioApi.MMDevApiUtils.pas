@@ -254,7 +254,7 @@ type
   function MfGetEndpointFriendlyName(Device: IMMDevice): string;
   function MfDeviceIdToFriendlyName(const DeviceID: string): string;
 
-  // Objects are TEndpointIdObject instances; FPC list display text is UTF-8.
+  // Objects are TEndpointIdObject instances
   procedure MfEnumerateEndpoints(DataFlow: EDataFlow;
                                  List: TStrings);
 
@@ -348,13 +348,16 @@ type
                                     const ACategory: AUDIO_STREAM_CATEGORY;
                                     const AContext: string);
 
+
 implementation
 
 constructor TEndpointIdObject.Create(const AId: string);
 begin
+
   inherited Create;
   FId := AId;
 end;
+
 
 constructor TAudioVolumeEvents.Create(flow: EDataFlow;
                                       role: ERole;
@@ -362,56 +365,85 @@ constructor TAudioVolumeEvents.Create(flow: EDataFlow;
 var
   Enumerator: IMMDeviceEnumerator;
   Device: IMMDevice;
+
 begin
+
   inherited Create;
+
   pAudioEvents := AudioEvents;
   hrStatus := E_POINTER;
-  if pAudioEvents = nil then
+
+  if (pAudioEvents = nil) then
     Exit;
-  hrStatus := CoCreateInstance(CLSID_MMDeviceEnumerator,nil,CLSCTX_INPROC_SERVER,
-                               IID_IMMDeviceEnumerator,Enumerator);
+
+  hrStatus := CoCreateInstance(CLSID_MMDeviceEnumerator,
+                               nil,
+                               CLSCTX_INPROC_SERVER,
+                               IID_IMMDeviceEnumerator,
+                               Enumerator);
   if FAILED(hrStatus) then
     Exit;
-  hrStatus := Enumerator.GetDefaultAudioEndpoint(flow,role,Device);
+
+  hrStatus := Enumerator.GetDefaultAudioEndpoint(flow,
+                                                 role,
+                                                 Device);
   if FAILED(hrStatus) then
     Exit;
-  hrStatus := Device.Activate(IID_IAudioSessionManager,CLSCTX_INPROC_SERVER,nil,Pointer(pManager));
+
+  hrStatus := Device.Activate(IID_IAudioSessionManager,
+                              CLSCTX_INPROC_SERVER,
+                              nil,
+                              Pointer(pManager));
   if FAILED(hrStatus) then
     Exit;
+
   hrStatus := pManager.GetAudioSessionControl(nil,0,pControl);
   if FAILED(hrStatus) then
     Exit;
+
   hrStatus := pControl.RegisterAudioSessionNotification(pAudioEvents);
   FRegistered := SUCCEEDED(hrStatus);
 end;
 
+
 destructor TAudioVolumeEvents.Destroy;
 begin
+
   if FRegistered and (pControl <> nil) then
     pControl.UnregisterAudioSessionNotification(pAudioEvents);
+
   pControl := nil;
   pManager := nil;
   pAudioEvents := nil;
   inherited Destroy;
 end;
 
+
 function TAudioVolumeEvents.GetStatus(): HRESULT;
 begin
+
   Result := hrStatus;
 end;
+
 
 function GetEndPointDeviceByID(const deviceId: PWideChar;
                                out audioEndPoint: IMMDevice): HRESULT;
 var
   Enumerator: IMMDeviceEnumerator;
+  
 begin
+
   audioEndPoint := nil;
   if deviceId = nil then
     Exit(E_POINTER);
-  Result := CoCreateInstance(CLSID_MMDeviceEnumerator,nil,CLSCTX_ALL,
-                             IID_IMMDeviceEnumerator,Enumerator);
+  Result := CoCreateInstance(CLSID_MMDeviceEnumerator,
+                             nil,
+                             CLSCTX_ALL,
+                             IID_IMMDeviceEnumerator,
+                             Enumerator);
   if SUCCEEDED(Result) then
-    Result := Enumerator.GetDevice(deviceId,audioEndPoint);
+    Result := Enumerator.GetDevice(deviceId,
+                                   audioEndPoint);
 end;
 
 function GetDefaultEndPointAudioDevice(out audioEndPoint: IMMDevice;
@@ -419,26 +451,41 @@ function GetDefaultEndPointAudioDevice(out audioEndPoint: IMMDevice;
                                        dataFlow: EDataFlow = eRender): HRESULT;
 var
   Enumerator: IMMDeviceEnumerator;
+
 begin
+
   audioEndPoint := nil;
   if (dataFlow <> eRender) and (dataFlow <> eCapture) then
     Exit(E_INVALIDARG);
-  Result := CoCreateInstance(CLSID_MMDeviceEnumerator,nil,CLSCTX_ALL,
-                             IID_IMMDeviceEnumerator,Enumerator);
+
+  Result := CoCreateInstance(CLSID_MMDeviceEnumerator,
+                             nil,
+                             CLSCTX_ALL,
+                             IID_IMMDeviceEnumerator,
+                             Enumerator);
+
   if SUCCEEDED(Result) then
-    Result := Enumerator.GetDefaultAudioEndpoint(dataFlow,Role,audioEndPoint);
+    Result := Enumerator.GetDefaultAudioEndpoint(dataFlow,
+                                                 Role,
+                                                 audioEndPoint);
 end;
+
 
 function GetEndPointAudioDevice(out audioEndPoint: IMMDevice;
                                 const deviceID: string;
                                 Role: ERole = eMultimedia;
                                 dataFlow: EDataFlow = eRender): HRESULT;
 begin
-  if deviceID = '' then
-    Result := GetDefaultEndPointAudioDevice(audioEndPoint,Role,dataFlow)
+
+  if (deviceID = '') then
+    Result := GetDefaultEndPointAudioDevice(audioEndPoint,
+                                            Role,
+                                            dataFlow)
   else
-    Result := GetEndPointDeviceByID(PWideChar(deviceID),audioEndPoint);
+    Result := GetEndPointDeviceByID(PWideChar(deviceID),
+                                    audioEndPoint);
 end;
+
 
 function GetDeviceDescriptions(DefaultDevice: IMMDevice;
                                const DevicePkey: PROPERTYKEY;
@@ -446,45 +493,63 @@ function GetDeviceDescriptions(DefaultDevice: IMMDevice;
 var
   Store: IPropertyStore;
   Value: PROPVARIANT;
+
 begin
+
   deviceDesc := '';
+
   if DefaultDevice = nil then
     Exit(E_POINTER);
+
   Result := DefaultDevice.OpenPropertyStore(STGM_READ,Store);
   if FAILED(Result) then
     Exit;
+
   PropVariantInit(Value);
   try
-    Result := Store.GetValue(DevicePkey,Value);
+    Result := Store.GetValue(DevicePkey,
+                             Value);
+
     if SUCCEEDED(Result) then
     begin
-      if Value.vt = VT_LPWSTR then
+      if (Value.vt = VT_LPWSTR) then
         deviceDesc := WideString(Value.pwszVal)
-      else if Value.vt <> VT_EMPTY then
-        Result := E_UNEXPECTED;
+      else
+        if (Value.vt <> VT_EMPTY) then
+          Result := E_UNEXPECTED;
     end;
+
   finally
     PropVariantClear(Value);
   end;
 end;
 
+
 function DuplicateTaskString(const Value: WideString): LPWSTR;
 var
   Bytes: SIZE_T;
+
 begin
-  Bytes := (SIZE_T(Length(Value))+1)*SizeOf(WideChar);
+
+  Bytes := (SIZE_T(Length(Value))+1) * SizeOf(WideChar);
   Result := CoTaskMemAlloc(Bytes);
-  if Result = nil then
+
+  if (Result = nil) then
     raise EOutOfMemory.Create('Endpoint string allocation failed');
-  if Length(Value) = 0 then
+
+  if (Length(Value) = 0) then
     Result[0] := #0
   else
-    Move(PWideChar(Value)^,Result^,Bytes);
+    Move(PWideChar(Value)^,
+         Result^,
+         Bytes);
 end;
+
 
 procedure ClearEndpointDevices(var Devices: TEndPointDeviceArray);
 var
   I: Integer;
+
 begin
   for I := 0 to High(Devices) do
   begin
@@ -497,8 +562,10 @@ begin
     Devices[I].DeviceName := nil;
     Devices[I].pwszID := nil;
   end;
+
   Devices := nil;
 end;
+
 
 function GetEndpointDevices(const flow: EDataFlow;
                             state: eState;
@@ -511,77 +578,118 @@ var
   Count: UINT;
   I: UINT;
   Description: WideString;
+
 begin
+
   endpointdevices := nil;
   devicesCount := 0;
+
   if (flow <> eRender) and (flow <> eCapture) and (flow <> eAll) then
     Exit(E_INVALIDARG);
-  if state = 0 then
+
+  if (state = 0) then
     state := DEVICE_STATEMASK_ALL;
+
   if (state and not DEVICE_STATEMASK_ALL) <> 0 then
     Exit(E_INVALIDARG);
-  Result := CoCreateInstance(CLSID_MMDeviceEnumerator,nil,CLSCTX_ALL,
-                             IID_IMMDeviceEnumerator,Enumerator);
+
+  Result := CoCreateInstance(CLSID_MMDeviceEnumerator,
+                             nil,
+                             CLSCTX_ALL,
+                             IID_IMMDeviceEnumerator,
+                             Enumerator);
   if FAILED(Result) then
     Exit;
-  Result := Enumerator.EnumAudioEndpoints(flow,state,Collection);
+
+  Result := Enumerator.EnumAudioEndpoints(flow,
+                                          state,
+                                          Collection);
+
   if FAILED(Result) then
     Exit;
+
   Result := Collection.GetCount(Count);
+
   if FAILED(Result) then
     Exit;
-  if Count = 0 then
+
+  if (Count = 0) then
     Exit(MF_E_NOT_FOUND);
-  SetLength(endpointdevices,Count);
+
+  SetLength(endpointdevices,
+            Count);
+
   try
     try
       for I := 0 to Count-1 do
       begin
-        Result := Collection.Item(I,Device);
+        Result := Collection.Item(I,
+                                  Device);
         if FAILED(Result) then
           Exit;
+
         Result := Device.GetId(endpointdevices[I].pwszID);
         if FAILED(Result) then
           Exit;
+
         Result := Device.GetState(endpointdevices[I].dwState);
         if FAILED(Result) then
           Exit;
-        Result := GetDeviceDescriptions(Device,PKEY_DeviceInterface_FriendlyName,Description);
+
+        Result := GetDeviceDescriptions(Device,
+                                        PKEY_DeviceInterface_FriendlyName,
+                                        Description);
         if FAILED(Result) then
           Exit;
+
         endpointdevices[I].DevInterfaceName := DuplicateTaskString(Description);
-        Result := GetDeviceDescriptions(Device,PKEY_Device_DeviceDesc,Description);
+        Result := GetDeviceDescriptions(Device,
+                                        PKEY_Device_DeviceDesc,
+                                        Description);
+
         if FAILED(Result) then
           Exit;
+
         endpointdevices[I].DeviceDesc := DuplicateTaskString(Description);
-        Result := GetDeviceDescriptions(Device,PKEY_Device_FriendlyName,Description);
+
+        Result := GetDeviceDescriptions(Device,
+                                        PKEY_Device_FriendlyName,
+                                        Description);
         if FAILED(Result) then
           Exit;
+
         endpointdevices[I].DeviceName := DuplicateTaskString(Description);
         endpointdevices[I].sState := GetDeviceStateAsString(endpointdevices[I].dwState);
         endpointdevices[I].iID := I;
+
         Result := GetDeviceDataFlow(Device,endpointdevices[I].DataFlow);
         if FAILED(Result) then
           Exit;
+
         endpointdevices[I].Device := Device;
       end;
+
       devicesCount := Count;
       Result := S_OK;
+
     except
       on E: EOutOfMemory do
         Result := E_OUTOFMEMORY;
     end;
+
   finally
     if FAILED(Result) then
-    begin
-      ClearEndpointDevices(endpointdevices);
-      devicesCount := 0;
-    end;
+      begin
+        ClearEndpointDevices(endpointdevices);
+        devicesCount := 0;
+      end;
   end;
 end;
 
+
 function GetDeviceStateAsString(state: DWORD): string;
 begin
+
   case state of
     DEVICE_STATE_ACTIVE: Result := DEV_STATE_ACTIVE;
     DEVICE_STATE_DISABLED: Result := DEV_STATE_DISABLED;
@@ -592,43 +700,59 @@ begin
   end;
 end;
 
+
 function MfGetEndpointFriendlyName(Device: IMMDevice): string;
 var
   Name: WideString;
+
 begin
+
   Result := '';
-  if SUCCEEDED(GetDeviceDescriptions(Device,PKEY_Device_FriendlyName,Name)) then
+  if SUCCEEDED(GetDeviceDescriptions(Device,
+                                     PKEY_Device_FriendlyName,
+                                     Name)) then
     Result := string(Name);
 end;
+
 
 function MfDeviceIdToFriendlyName(const DeviceID: string): string;
 var
   Device: IMMDevice;
+
 begin
+
   Result := '';
-  if SUCCEEDED(GetEndPointDeviceByID(PWideChar(DeviceID),Device)) then
+
+  if SUCCEEDED(GetEndPointDeviceByID(PWideChar(DeviceID),
+                                     Device)) then
     Result := MfGetEndpointFriendlyName(Device);
 end;
+
 
 procedure ClearEndpointList(List: TStrings);
 var
   I: Integer;
+
 begin
-  if List = nil then
+
+  if (List = nil) then
     Exit;
+
   if (List is TStringList) and TStringList(List).OwnsObjects then
-  begin
-    List.Clear;
-    Exit;
-  end;
+    begin
+      List.Clear;
+      Exit;
+    end;
+
   for I := 0 to List.Count-1 do
     if List.Objects[I] is TEndpointIdObject then
-    begin
-      List.Objects[I].Free;
-      List.Objects[I] := nil;
-    end;
+      begin
+        List.Objects[I].Free;
+        List.Objects[I] := nil;
+      end;
   List.Clear;
 end;
+
 
 procedure MfEnumerateEndpoints(DataFlow: EDataFlow;
                                List: TStrings);
@@ -637,28 +761,39 @@ var
   Count: DWORD;
   I: Integer;
   Entry: TEndpointIdObject;
+
 begin
-  if List = nil then
+
+  if (List = nil) then
     Exit;
+
   ClearEndpointList(List);
-  if FAILED(GetEndpointDevices(DataFlow,DEVICE_STATE_ACTIVE,Devices,Count)) then
+
+  if FAILED(GetEndpointDevices(DataFlow,
+                               DEVICE_STATE_ACTIVE,
+                               Devices,
+                               Count)) then
     Exit;
+
   try
     for I := 0 to High(Devices) do
-    begin
-      Entry := TEndpointIdObject.Create(string(Devices[I].pwszID));
-      try
-        List.AddObject({$IFDEF FPC}UTF8Encode(string(Devices[I].DeviceName)){$ELSE}
-                       string(Devices[I].DeviceName){$ENDIF},Entry);
-      except
-        Entry.Free;
-        raise;
+      begin
+        Entry := TEndpointIdObject.Create(string(Devices[I].pwszID));
+
+        try
+          List.AddObject(string(Devices[I].DeviceName),
+                         Entry);
+        except
+          Entry.Free;
+          raise;
+        end;
       end;
-    end;
+
   finally
     ClearEndpointDevices(Devices);
   end;
 end;
+
 
 function CreateDShowAudioRenderer(const role: ERole;
                                   ppAudioRenderer: PIBaseFilter): HRESULT;
@@ -666,26 +801,43 @@ var
   Device: IMMDevice;
   Params: DIRECTX_AUDIO_ACTIVATION_PARAMS;
   Value: PROPVARIANT;
+
 begin
-  if ppAudioRenderer = nil then
+
+  if (ppAudioRenderer = nil) then
     Exit(E_POINTER);
+
   ppAudioRenderer^ := nil;
-  Result := GetDefaultEndPointAudioDevice(Device,role,eRender);
+  Result := GetDefaultEndPointAudioDevice(Device,
+                                          role,
+                                          eRender);
+
   if FAILED(Result) then
     Exit;
-  FillChar(Params,SizeOf(Params),0);
+
+  FillChar(Params,
+           SizeOf(Params),
+           0);
+
   Params.cbDirectXAudioActivationParams := SizeOf(Params);
+
   Result := CreateGUID(Params.guidAudioSession);
   if FAILED(Result) then
     Exit;
+
   Params.dwAudioStreamFlags := AUDCLNT_STREAMFLAGS_CROSSPROCESS;
   PropVariantInit(Value);
   Value.vt := VT_BLOB;
   Value.blob.cbSize := SizeOf(Params);
   Value.blob.pBlobData := @Params;
+
   // The blob borrows stack storage only for this synchronous Activate call.
-  Result := Device.Activate(IID_IBaseFilter,CLSCTX_ALL,@Value,Pointer(ppAudioRenderer^));
+  Result := Device.Activate(IID_IBaseFilter,
+                            CLSCTX_ALL,
+                            @Value,
+                            Pointer(ppAudioRenderer^));
 end;
+
 
 function GetDirectSoundGuid(flow: EDataFlow;
                             role: ERole;
@@ -693,15 +845,24 @@ function GetDirectSoundGuid(flow: EDataFlow;
 var
   Device: IMMDevice;
   Text: WideString;
+
 begin
+
   pDevGuid := GUID_NULL;
-  Result := GetDefaultEndPointAudioDevice(Device,role,flow);
+  Result := GetDefaultEndPointAudioDevice(Device,
+                                          role,
+                                          flow);
   if FAILED(Result) then
     Exit;
-  Result := GetDeviceDescriptions(Device,PKEY_AudioEndpoint_GUID,Text);
+
+  Result := GetDeviceDescriptions(Device,
+                                  PKEY_AudioEndpoint_GUID,
+                                  Text);
   if SUCCEEDED(Result) then
-    Result := CLSIDFromString(PWideChar(Text),pDevGuid);
+    Result := CLSIDFromString(PWideChar(Text),
+                              pDevGuid);
 end;
+
 
 function GetWaveOutId(role: ERole;
                       out pWaveOutId: UINT): HRESULT;
@@ -730,10 +891,12 @@ begin
 
   try
     DeviceCount := waveOutGetNumDevs;
-    if DeviceCount = 0 then
+
+    if (DeviceCount = 0) then
       Exit(E_UNEXPECTED);
+
     for DeviceIndex := 0 to DeviceCount-1 do
-    begin
+      begin
       Bytes := 0;
       Status := waveOutMessage(HWAVEOUT(NativeUInt(DeviceIndex)),DRV_QUERYFUNCTIONINSTANCEIDSIZE,
                                DWORD_PTR(@Bytes),0);
@@ -747,30 +910,39 @@ begin
         Exit(E_OUTOFMEMORY);
 
       try
-        FillChar(Buffer^,Bytes,0);
-        Status := waveOutMessage(HWAVEOUT(NativeUInt(DeviceIndex)),DRV_QUERYFUNCTIONINSTANCEID,
-                                 DWORD_PTR(Buffer),Bytes);
-        if Status <> MMSYSERR_NOERROR then
-          Continue;
+        FillChar(Buffer^,
+                 Bytes,
+                 0);
 
-        Buffer[(Bytes div SizeOf(WideChar))-1] := #0;
+        Status := waveOutMessage(HWAVEOUT(NativeUInt(DeviceIndex)),
+                                 DRV_QUERYFUNCTIONINSTANCEID,
+                                 DWORD_PTR(Buffer),
+                                 Bytes);
 
-        if lstrcmpiW(Buffer,EndpointId) = 0 then
-        begin
-          pWaveOutId := DeviceIndex;
-          Exit(S_OK);
+          if (Status <> MMSYSERR_NOERROR) then
+            Continue;
+
+          Buffer[(Bytes div SizeOf(WideChar))-1] := #0;
+
+          if lstrcmpiW(Buffer,EndpointId) = 0 then
+            begin
+              pWaveOutId := DeviceIndex;
+              Exit(S_OK);
+            end;
+
+        finally
+          CoTaskMemFree(Buffer);
+
         end;
-
-      finally
-        CoTaskMemFree(Buffer);
-
       end;
-    end;
+
     Result := E_UNEXPECTED;
+
   finally
     CoTaskMemFree(EndpointId);
   end;
 end;
+
 
 function GetJackInfo(pDevice: IMMDevice;
                      out ppJackDesc: IKsJackDescription): HRESULT;
@@ -779,38 +951,60 @@ var
   FromConnector: IConnector;
   ToConnector: IConnector;
   Part: IPart;
+
 begin
+
   ppJackDesc := nil;
-  if pDevice = nil then
+
+  if (pDevice = nil) then
     Exit(E_POINTER);
-  Result := pDevice.Activate(IID_IDeviceTopology,CLSCTX_ALL,nil,Pointer(Topology));
+
+  Result := pDevice.Activate(IID_IDeviceTopology,
+                             CLSCTX_ALL,
+                             nil,
+                             Pointer(Topology));
   if FAILED(Result) then
     Exit;
-  Result := Topology.GetConnector(0,FromConnector);
+
+  Result := Topology.GetConnector(0,
+                                  FromConnector);
   if FAILED(Result) then
     Exit;
+
   Result := FromConnector.GetConnectedTo(ToConnector);
-  if Result = HRESULT($80070003) then
+  if (Result = HRESULT($80070003)) then
     Result := E_NOINTERFACE;
+
   if FAILED(Result) then
     Exit;
-  Result := ToConnector.QueryInterface(IID_IPart,Part);
+
+  Result := ToConnector.QueryInterface(IID_IPart,
+                                       Part);
   if SUCCEEDED(Result) then
-    Result := Part.Activate(CLSCTX_INPROC_SERVER,IID_IKsJackDescription,ppJackDesc);
+    Result := Part.Activate(CLSCTX_INPROC_SERVER,
+                            IID_IKsJackDescription,
+                            ppJackDesc);
 end;
+
 
 function GetDeviceDataFlow(pDevice: IMMDevice;
                            out pDataFlow: EDataFlow): HRESULT;
 var
   Endpoint: IMMEndpoint;
+
 begin
+
   pDataFlow := eAll;
+
   if pDevice = nil then
     Exit(E_POINTER);
-  Result := pDevice.QueryInterface(IID_IMMEndpoint,Endpoint);
+
+  Result := pDevice.QueryInterface(IID_IMMEndpoint,
+                                   Endpoint);
   if SUCCEEDED(Result) then
     Result := Endpoint.GetDataFlow(pDataFlow);
 end;
+
 
 procedure ConfigureRawAudioStream(const AAudioClient: IAudioClient;
                                   const ACategory: AUDIO_STREAM_CATEGORY;
@@ -819,19 +1013,29 @@ var
   Client2: IAudioClient2;
   Props: AudioClientProperties;
   Status: HRESULT;
+
 begin
-  if AAudioClient = nil then
+
+  if (AAudioClient = nil) then
     Exit;
-  if not Supports(AAudioClient,IAudioClient2,Client2) then
+
+  if not Supports(AAudioClient,
+                  IAudioClient2,
+                  Client2) then
     Exit;
-  FillChar(Props,SizeOf(Props),0);
+
+  FillChar(Props,
+           SizeOf(Props),
+           0);
+
   Props.cbSize := SizeOf(Props);
   Props.eCategory := ACategory;
   Props.Options := AUDCLNT_STREAMOPTIONS_RAW;
   Status := Client2.SetClientProperties(Props);
+
   if FAILED(Status) then
-    OutputDebugStringW(PWideChar(AContext+': AUDCLNT_STREAMOPTIONS_RAW rejected, hr='+
-                                 string(IntToHex(Cardinal(Status),8))));
+    OutputDebugStringW(PWideChar(AContext + ': AUDCLNT_STREAMOPTIONS_RAW rejected, hr=' +
+                                 string(IntToHex(Cardinal(Status), 8))));
 end;
 
 end.
