@@ -245,7 +245,7 @@ This is the extended MfPlayList sample, that supports:
 ## MfProtectedPlayback Sample
   
 This sample demonstrates playback of clear and protected media with Microsoft Media Foundation and the Protected Media Path (PMP).
-It is a close Delphi translation of Microsoft's `ProtectedPlayback` C++ sample and uses the Media Foundation declarations supplied by MfPack.  
+It is a close Delphi translation of Microsoft's `ProtectedPlayback` C++ sample.  
   
 The translation of this Microsoft sample preserves the structure, class names, method names and control flow of the original sample wherever Delphi permits them. 
 The sample includes the original C++ code for references.  
