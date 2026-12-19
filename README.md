@@ -236,7 +236,7 @@ This is the extended MfPlayList sample, that supports:
 - Save and load playlist files (.m3u8).
 - Playlists in playlist files.
 - Artwork for audio.
-- Dedicated volume control for local, Cast or.
+- Dedicated volume control for local playback, Chromecast or HEOS.
   
 ![](MfPack/Pic/MfPlaylist2_s.png)  
   
