@@ -141,8 +141,7 @@ This package contains the following -installable- components:
 
 **MfPeakMeter, MfPeakMeterEx MfPeakMeterMmcs component samples**
   
-An example about how to create a MfPeakMeter control.
-This sample is part of the Samples\MfComponents package.  
+Those samples shows how to create a peakmeter also known as VUmeter control.
   
 ![](MfPack/Pic/MfPeakmeter.jfif)
   
