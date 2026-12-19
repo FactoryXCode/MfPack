@@ -18,7 +18,7 @@ You can open it in a browser or install it on your device, and it can work offli
 
 # Which browsers support PWA?
 
-Most modern browsers—including Google Chrome, Microsoft Edge, Apple Safari, Samsung Internet, and Firefox—support Progressive Web Apps (PWAs), though installation options and features vary by browser and operating system.
+All modern browsers support Progressive Web Apps (PWAs), though installation options and features vary by browser and operating system.
   
 ## Supported browser list (08/12/2026)  
   
