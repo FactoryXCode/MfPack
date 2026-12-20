@@ -1,14 +1,17 @@
-MfPack Chromecast API
+# MfPack Chromecast API V2.2
 Independent Delphi Chromecast Framework
-Design Notes
 
-Version: 4.1.0 (Cast V2.1 wire protocol)
-Date: 11 November 2026
+**NOTES:**
+  
+- This release is updated for compiler version 17 up to 35.
+- SDK version: 10.0.28000.2705 (Win 11)
+- Requires Windows 10 or later.
+- Minimum supported MfPack version: 4.1.0
+
 
 MfCast is an independent Chromecast subsystem for Delphi.
 It handles device discovery, receiver control, local media serving,
-media preparation, subtitles, track selection,
-and optional remuxing/transcoding behind a small public API.
+media preparation, subtitles, track selection and optional remuxing/transcoding behind a small public API.
 
 It can be used by:
 
@@ -26,15 +29,14 @@ The central design principle is simple:
     MfCast does not depend on an application or form.
 
 The public API hides Cast protocol details, networking, local HTTP serving,
-subtitle conversion, media preparation, and optional remuxing/transcoding.
+subtitle conversion, media preparation and optional remuxing/transcoding.
 
 
 Why Split It Up
 =================
 
 MfPack is intended not only as a multimedia framework but also as a collection of
-examples from which Delphi developers can learn.
-Chromecast support itself combines several distinct responsibilities:
+examples from which Delphi developers can learn and APIs like Chromecast support, that itself combines several distinct responsibilities:
 
 - Media-track selection
 - Subtitle management
@@ -48,29 +50,26 @@ Chromecast support itself combines several distinct responsibilities:
 - Chromecast state synchronization
 
 Keeping these responsibilities behind one explicit subsystem makes them easier
-to understand, reuse, test manually, and maintain. A developer learning Cast can
-follow the public facade and focused sample without first
-studying unrelated application logic.
+to understand, reuse, test manually and maintain.
+A developer learning Cast can follow the public facade and focused sample without first studying unrelated application logic.
 
 
-Main goals
+## Main goals
 ===============
 
 
- Standalone
+Standalone
 --------------
 
-Chromecast core units do not reference application forms or depend on a
-particular player's internal state.
+Chromecast core units do not reference application forms or depend on a particular player's internal state.
 
 Reusable
 ------------
 
-The same Chromecast classes work in other VCL applications with little or no
-modification.
+The same Chromecast classes work in other VCL applications with little or no modification.
 
-Easy to Learn From
-----------------------
+Easy to use
+----------------
 
 The public API and sample stay small and understandable.
 
@@ -87,23 +86,13 @@ Samples like MfSimpleCstPlayer, MfCastPlayer and MfCastPlayer II shows:
 
 without having to understand a complete media-player application.
 
-Works with supported Delphi compilers 17 through 35.
--------------------------
-
-The public API and core implementation remain compatible with Delphi XE7
-(compiler version 28), while the current Cast V2.1 release targets the supported
-MfPack compiler range of 17 through 35.
-
-Newer Delphi language features are used only behind compatibility helpers.
-
 Does Not Freeze an UI
 --------------------------
 
 Chromecast networking and media-serving operations dot not block the VCL main thread.
 Discovery runs asynchronously, but `Cast`, receiver launch, initial media load,
-and desktop-capture startup can wait on network or encoder setup. VCL clients
-must invoke these blocking calls from a worker thread and marshal callbacks to
-the main thread.
+and desktop-capture startup can wait on network or encoder setup.
+VCL clients must invoke these blocking calls from a worker thread and marshal callbacks to the main thread.
 
 The GUI remains responsive during:
 
@@ -119,7 +108,7 @@ The GUI remains responsive during:
 Layers
 ----------------
 
-Protocol, media serving, subtitles, and transcoding live in separate layers.
+Protocol, media serving, subtitles and transcoding live in separate layers.
 
 This makes maintenance easier and allows applications to use only the parts they need.
 
@@ -276,13 +265,13 @@ MfCastInterfaces.pas
 ------------------------
 
 Media Foundation-neutral contracts for discovery, transport, Cast channels,
-HTTP serving, media inspection and planning, and controller operations.
+HTTP serving, media inspection and planning and controller operations.
 
 MfCastMediaInterfaces.pas
 -----------------------------
 
 Optional Media Foundation-specific contracts. IMFByteStream- and IMFSample-based
-publishing, preview, remux, and transcode interfaces are isolated here.
+publishing, preview, remux and transcode interfaces are isolated here.
 
 MfCastDiscovery.pas
 -----------------------
@@ -414,7 +403,7 @@ Optional full media-conversion layer.
 This unit handles:
 
 - Transcoding unsupported codecs
-- Composition of supported text subtitles, selected VobSub sidecars, and
+- Composition of supported text subtitles, selected VobSub sidecars and
   embedded Matroska VobSub bitmap tracks
 - Track selection before output
 - Lifecycle and cleanup of conversion processes/objects
@@ -425,7 +414,7 @@ Cast/Media units
 ---------------------
 
 Subtitle parsing, embedded Matroska text and bitmap-track reading, timed-text
-storage, subtitle composition, and frame pumping used by media inspection and
+storage, subtitle composition and frame pumping used by media inspection and
 burned-subtitle transcoding. `MfVobSubReader` decodes selected `.idx`/`.sub`
 sidecars and embedded `S_VOBSUB` tracks. The Matroska reader preserves binary
 VobSub packets, including zlib-compressed packets, for that decoder. Embedded
@@ -446,9 +435,8 @@ This unit handles:
 - Carry allocated log text safely through the Windows message queue
 
 This unit is not required by the core API.
-Console applications, services, FireMonkey applications, and
-clients with their own task framework can marshal callbacks and 
-commands differently.
+Console applications, services, FireMonkey applications and
+clients with their own task framework can marshal callbacks and commands differently.
 Platform-neutral choice and track records remain in `MfCastTypes.pas`.
 
 MfCastCaptureCapabilities.pas
@@ -462,7 +450,7 @@ MfCastDesktopCapture.pas
 ------------------------------
 
 Captures DXGI desktop frames and optional WASAPI system audio, encodes the
-selected fixed video codec with a local hardware encoder, and publishes live
+selected fixed video codec with a local hardware encoder and publishes live
 fragmented MP4 for the receiver. The sample starts this pipeline from a worker
 thread because startup can wait on device and encoder setup.
 
@@ -606,7 +594,7 @@ player objects. The source may be a local file or an HTTP(S) URL:
     Hr := FCast.Load('C:\Movies\MyMovie.mkv');
 
 The overload accepts a `TMfCastSubtitleAsset`, requested media and subtitle
-modes, and an optional start position. `GetMediaTracks` returns stable track IDs
+modes and an optional start position. `GetMediaTracks` returns stable track IDs
 that can subsequently be passed to `SelectAudioTrack` or `SelectSubtitle`.
 
 The Chromecast subsystem then decides what to do.
@@ -681,9 +669,9 @@ A track can look like this:
       SubType: string;
     end;
 
-A stable ID encodes track kind, source, and source-stream index.
-Applications treat it as opaque; the Cast subsystem decodes it when an exact source
-stream must be selected. A caller can then do:
+A stable ID encodes track kind, source and source-stream index.
+Applications treat it as opaque; the Cast subsystem decodes it when an exact source stream must be selected.
+A caller can then do:
 
     Hr := FCast.SelectSubtitle(Track.TrackId);
 
@@ -805,8 +793,8 @@ The public facade exposes:
     OnError
     OnLog
 
-Connection, receiver, loading, and playback transitions are consolidated in
-`OnStateChanged`. Position, duration, volume, mute, and remote player state are
+Connection, receiver, loading and playback transitions are consolidated in
+`OnStateChanged`. Position, duration, volume, mute and remote player state are
 delivered through `OnMediaStatus` rather than many narrowly scoped events.
 
 
@@ -836,7 +824,7 @@ reusable workers for window-based clients. It keeps message IDs and thread
 classes out of forms while leaving non-windowed consumers free to use their own
 dispatch mechanism.
 
-Callbacks, events, and worker threads are used instead of timer-driven networking.
+Callbacks, events and worker threads are used instead of timer-driven networking.
 
 
 Where Media Foundation Fits
@@ -867,7 +855,7 @@ pipeline objects are created only when `AEnableTranscoding` is True.
 The public `MfCastTypes` and `MfCastInterfaces` units do not import MfPack Media
 Foundation declaration units. Contracts that explicitly use `IMFByteStream` or
 `IMFSample` are isolated in `MfCastMediaInterfaces`, which is consumed by the
-HTTP publisher, remux pipeline, transcode pipeline, and composition layer.
+HTTP publisher, remux pipeline, transcode pipeline and composition layer.
 
 This keeps direct-control contracts usable without pulling Media Foundation
 declarations into their type/interface boundary.
@@ -959,7 +947,7 @@ Samples
 ==============
 
 `MfSimpleCastPlayer` and `MfCastPlayer`, are the focused reference samples.
-It demonstrates discovery, direct, remuxed, and transcoded playback,
+It demonstrates discovery, direct, remuxed and transcoded playback,
 transport controls, seek, volume/mute, subtitle enumeration and
 runtime subtitle switching without becoming an application framework.
 
@@ -978,7 +966,8 @@ different design, not merely to duplicate controls.
 Keeping Application Code Clean
 ==================================
 
-Application code calls the public facade directly. For example:
+Application code calls the public facade directly.
+For example:
 
     Hr := Cast.Play;
     Hr := Cast.Pause;
@@ -1017,7 +1006,7 @@ The subsystem is kept verifiable at two levels:
   whose `contains` list covers every Cast unit, including `Cast/Media`.
 
 The package requires the matching installed `MfPackX400` package. It is built to
-find static unit, interface, and dependency errors; applications are not meant
+find static unit, interface and dependency errors; applications are not meant
 to install or depend on its BPL. Generated validation artifacts are directed to
 `Cast/build/<Platform>/<Config>`.
 
@@ -1181,8 +1170,7 @@ The public interface is shaped like this (overloads abbreviated):
     end;
 
 The full `Load` and `Cast` overloads additionally accept subtitle assets, media
-and subtitle modes, and a starting position. The facade remains deliberately
-smaller than its internal controller and pipeline contracts.
+and subtitle modes and a starting position.
 
 
 Layout
@@ -1224,7 +1212,7 @@ Native Cast Sender
 
 There is no official native Delphi/Windows Google Cast Sender SDK.
 MfPack implements the Cast protocol directly; it does not wrap an official
-Delphi DLL.
+Delphi DLL or any other API.
 
 Keep this clear in the documentation.
 
