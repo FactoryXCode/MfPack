@@ -2,8 +2,7 @@ MfPack Chromecast API
 Independent Delphi Chromecast Framework
 Design Notes
 
-Version: 4.1.0 (Cast V2.1 wire protocol)
-Date: 11 November 2026
+Version: V2.2 wire protocol
 
 MfCast is an independent Chromecast subsystem for Delphi.
 It handles device discovery, receiver control, local media serving,
@@ -53,11 +52,11 @@ follow the public facade and focused sample without first
 studying unrelated application logic.
 
 
-Main goals
+## Main goals
 ===============
 
 
- Standalone
+Standalone
 --------------
 
 Chromecast core units do not reference application forms or depend on a
@@ -119,7 +118,7 @@ The GUI remains responsive during:
 Layers
 ----------------
 
-Protocol, media serving, subtitles, and transcoding live in separate layers.
+Protocol, media serving, subtitles and transcoding live in separate layers.
 
 This makes maintenance easier and allows applications to use only the parts they need.
 
@@ -425,7 +424,7 @@ Cast/Media units
 ---------------------
 
 Subtitle parsing, embedded Matroska text and bitmap-track reading, timed-text
-storage, subtitle composition, and frame pumping used by media inspection and
+storage, subtitle composition and frame pumping used by media inspection and
 burned-subtitle transcoding. `MfVobSubReader` decodes selected `.idx`/`.sub`
 sidecars and embedded `S_VOBSUB` tracks. The Matroska reader preserves binary
 VobSub packets, including zlib-compressed packets, for that decoder. Embedded
@@ -446,7 +445,7 @@ This unit handles:
 - Carry allocated log text safely through the Windows message queue
 
 This unit is not required by the core API.
-Console applications, services, FireMonkey applications, and
+Console applications, services, FireMonkey applications and
 clients with their own task framework can marshal callbacks and 
 commands differently.
 Platform-neutral choice and track records remain in `MfCastTypes.pas`.
@@ -762,7 +761,7 @@ Text path:
 
 Supported VobSub bitmap path:
 
-    .idx + .sub sidecar, or selected embedded MKV S_VOBSUB track
+    .idx + .sub sidecar or selected embedded MKV S_VOBSUB track
         |
         v
     MfVobSubReader + subtitle compositor
@@ -780,7 +779,8 @@ supported text can use the ordinary cue path.
 Audio Tracks
 ================
 
-Multiple audio tracks require careful abstraction. The public API exposes:
+Multiple audio tracks require careful abstraction.
+The public API exposes:
 
     Hr := FCast.SelectAudioTrack(TrackId);
 
@@ -805,9 +805,8 @@ The public facade exposes:
     OnError
     OnLog
 
-Connection, receiver, loading, and playback transitions are consolidated in
-`OnStateChanged`. Position, duration, volume, mute, and remote player state are
-delivered through `OnMediaStatus` rather than many narrowly scoped events.
+Connection, receiver, loading, and playback transitions are consolidated in `OnStateChanged`.
+Position, duration, volume, mute, and remote player state are delivered through `OnMediaStatus` rather than many narrowly scoped events.
 
 
 Threads
@@ -831,10 +830,8 @@ Background work includes:
 
 Events that modify VCL controls must be marshalled safely back to the main thread.
 
-`MfCastWindowsSupport.pas` provides an optional `PostMessage`-based bridge and
-reusable workers for window-based clients. It keeps message IDs and thread
-classes out of forms while leaving non-windowed consumers free to use their own
-dispatch mechanism.
+`MfCastWindowsSupport.pas` provides an optional `PostMessage`-based bridge and reusable workers for window-based clients.
+It keeps message IDs and thread classes out of forms while leaving non-windowed consumers free to use their own dispatch mechanism.
 
 Callbacks, events, and worker threads are used instead of timer-driven networking.
 
@@ -842,8 +839,7 @@ Callbacks, events, and worker threads are used instead of timer-driven networkin
 Where Media Foundation Fits
 ===============================
 
-The core Chromecast API does not need Media Foundation merely to control a
-Chromecast.
+The core Chromecast API does not need Media Foundation merely to control a Chromecast.
 
 For example, this direct-control call does not create a playback engine:
 
@@ -859,25 +855,21 @@ Media Foundation is used by the media layers for:
 - Video conversion
 - Audio conversion
 
-The current `TMfCast` facade calls `MFStartup` because media inspection and track
-enumeration are part of its standard composition. This initializes the Media
-Foundation platform but does not create a playback engine. Remux and transcode
-pipeline objects are created only when `AEnableTranscoding` is True.
+The current `TMfCast` facade calls `MFStartup` because media inspection and track enumeration are part of its standard composition.
+This initializes the Media Foundation platform but does not create a playback engine.
+Remux and transcode pipeline objects are created only when `AEnableTranscoding` is True.
 
-The public `MfCastTypes` and `MfCastInterfaces` units do not import MfPack Media
-Foundation declaration units. Contracts that explicitly use `IMFByteStream` or
-`IMFSample` are isolated in `MfCastMediaInterfaces`, which is consumed by the
-HTTP publisher, remux pipeline, transcode pipeline, and composition layer.
+The public `MfCastTypes` and `MfCastInterfaces` units do not import MfPack Media Foundation declaration units.
+Contracts that explicitly use `IMFByteStream` or `IMFSample` are isolated in `MfCastMediaInterfaces`,
+which is consumed by the HTTP publisher, remux pipeline, transcode pipeline and composition layer.
 
-This keeps direct-control contracts usable without pulling Media Foundation
-declarations into their type/interface boundary.
+This keeps direct-control contracts usable without pulling Media Foundation declarations into their type/interface boundary.
 
 
 The Receiver
 ================
 
-The implementation uses the standard receiver approach supported by the current
-Cast subsystem.
+The implementation uses the standard receiver approach supported by the current Cast subsystem.
 
 The unit boundaries leave room for a future custom MfPack Cast receiver.
 
@@ -903,8 +895,7 @@ Chromecast errors use `TMfCastErrorInfo`, containing:
 - `MessageText`
 - `Detail`
 
-In addition, every public command returns `HRESULT`, so immediate errors do not
-depend on an event being delivered.
+In addition, every public command returns `HRESULT`, so immediate errors do not depend on an event being delivered.
 
 This is preferable to showing message boxes from inside the library.
 
@@ -928,8 +919,7 @@ Example:
     cllWarning
     cllError
 
-An application may display these in a debug window, log them to a file, or ignore
-them.
+An application may display these in a debug window, log them to a file, or ignore them.
 
 Logging is enabled by default. Set `TMfCast.LoggingEnabled` to `False` to
 suppress `OnLog` and standard debugger messages; `OnError` remains independent.
@@ -959,17 +949,14 @@ Samples
 ==============
 
 `MfSimpleCastPlayer` and `MfCastPlayer`, are the focused reference samples.
-It demonstrates discovery, direct, remuxed, and transcoded playback,
-transport controls, seek, volume/mute, subtitle enumeration and
-runtime subtitle switching without becoming an application framework.
+It demonstrates discovery, direct, remuxed, and transcoded playback, transport controls,
+seek, volume/mute, subtitle enumeration and runtime subtitle switching without becoming an application framework.
 
-The form concentrates on UI behavior. Its Windows-message constants and command
-workers come from `MfCastWindowsSupport.pas`; shared subtitle-choice types come
-from `MfCastTypes.pas`.
+The form concentrates on UI behavior. Its Windows-message constants and command workers come
+from `MfCastWindowsSupport.pas`; shared subtitle-choice types come from `MfCastTypes.pas`.
 
-A sample is a learning aid, not an out-of-the-box product or a catalogue of one
-sample per API call. It exposes enough structure for a developer to follow
-the data flow, then leave room for application-specific choices and creativity.
+A sample is a learning aid, not an out-of-the-box product or a catalogue of one sample per API call.
+It exposes enough structure for a developer to follow the data flow, then leave room for application-specific choices and creativity.
 Audio-track enumeration and selection belong to the reusable API;
 another focused sample may be added only when it teaches a substantially
 different design, not merely to duplicate controls.
