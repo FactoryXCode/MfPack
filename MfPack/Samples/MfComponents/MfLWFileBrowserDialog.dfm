@@ -240,6 +240,19 @@ object MfLWFileBrowserDialog: TMfLWFileBrowserDialog
       TabOrder = 0
       OnClick = btnOkClick
     end
+    object btnNewFolder: TButton
+      Left = 570
+      Top = 20
+      Width = 128
+      Height = 40
+      Hint = 'Create a subfolder in the current folder.'
+      Caption = 'New folder...'
+      ParentShowHint = False
+      ShowHint = True
+      TabOrder = 2
+      Visible = False
+      OnClick = btnNewFolderClick
+    end
     object btnCancel: TButton
       Left = 827
       Top = 20
@@ -289,7 +302,7 @@ object MfLWFileBrowserDialog: TMfLWFileBrowserDialog
       OnExpanding = FolderTreeExpanding
     end
   end
-  object flbFiles: TFileListBox
+  object flbFiles: TMfLWRemoteFileListBox
     Left = 276
     Top = 111
     Width = 428
@@ -322,7 +335,7 @@ object MfLWFileBrowserDialog: TMfLWFileBrowserDialog
     object lblPreview: TLabel
       Left = 0
       Top = 0
-      Width = 230
+      Width = 48
       Height = 17
       Align = alTop
       Alignment = taCenter
@@ -334,7 +347,6 @@ object MfLWFileBrowserDialog: TMfLWFileBrowserDialog
       Font.Style = [fsBold]
       ParentFont = False
       Layout = tlCenter
-      ExplicitWidth = 48
     end
     object imgPreview: TImage
       Left = 0
@@ -348,5 +360,12 @@ object MfLWFileBrowserDialog: TMfLWFileBrowserDialog
       ExplicitTop = 23
       ExplicitHeight = 429
     end
+  end
+  object tmrRemoteLoads: TTimer
+    Enabled = False
+    Interval = 40
+    OnTimer = RemoteLoadsTimer
+    Left = 872
+    Top = 144
   end
 end

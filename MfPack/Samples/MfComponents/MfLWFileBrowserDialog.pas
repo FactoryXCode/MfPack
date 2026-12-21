@@ -1,4 +1,4 @@
-﻿// FactoryX
+// FactoryX
 //
 // Copyright: (c) FactoryX. All rights reserved.
 //
@@ -75,6 +75,7 @@ uses
   System.SysUtils,
   System.Classes,
   System.Types,
+  System.Masks,
   System.UITypes,
   {Vcl}
   Vcl.Graphics,
@@ -90,11 +91,13 @@ uses
   Vcl.ImgList,
   Vcl.Imaging.jpeg,
   Vcl.Imaging.pngimage,
+  Vcl.Imaging.GIFImg,
   {MediaFoundationApi}
   WinApi.MediaFoundationApi.MfMetLib,
   WinApi.MediaFoundationApi.MfUtils,
   {Application}
-  MfLWFileBrowserNetwork;
+  MfLWFileBrowserNetwork,
+  MfLWFileBrowserRemote;
 
 const
 
@@ -143,10 +146,11 @@ const
     'M3U8 Playlist Files (*.m3u8)|*.m3u8|' +
     'All Files (*.*)|*.*';
 
-  CLWGraphicsFilter = 'Graphic Files (*.png;*.bmp;*.jpg;*.jpeg)|*.png;*.bmp;*.jpg;*.jpeg|' +
+  CLWGraphicsFilter = 'Graphic Files (*.png;*.bmp;*.jpg;*.jpeg;*.gif)|*.png;*.bmp;*.jpg;*.jpeg;*.gif|' +
     'PNG Files (*.png)|*.png|' +
     'BMP Files (*.bmp)|*.bmp|' +
     'JPG Files (*.jpg;*.jpeg)|*.jpg;*.jpeg|' +
+    'GIF Files (*.gif)|*.gif|' +
     'All Files (*.*)|*.*';
 
   LW_NERR_SUCCESS = 0;
@@ -208,6 +212,31 @@ type
                             fbxPlayList,
                             fbxMedia);
 
+  TMfLWRemoteFileListBox = class(TFileListBox)
+  private
+
+    FSnapshot: TStringList;
+    FSnapshotMode: Boolean;
+    procedure RenderSnapshot();
+
+  protected
+
+    procedure ReadFileNames(); override;
+
+  public
+
+    constructor Create(AOwner: TComponent); override;
+    destructor Destroy(); override;
+
+    procedure LoadSnapshot(const ADirectory: string;
+                              AFiles: TStrings);
+    procedure LoadLocalDirectory(const ADirectory: string);
+    function SnapshotContains(const AName: string): Boolean;
+
+    property SnapshotMode: Boolean read FSnapshotMode;
+  end;
+
+
   TLWFolderData = class
 
   public
@@ -229,7 +258,7 @@ type
     pnlLeft: TPanel;
     tvFolders: TTreeView;
     Splitter1: TSplitter;
-    flbFiles: TFileListBox;
+    flbFiles: TMfLWRemoteFileListBox;
     pnlPreview: TPanel;
     lblPreview: TLabel;
     imgPreview: TImage;
@@ -237,11 +266,14 @@ type
     btnGo: TButton;
     btnOk: TButton;
     btnCancel: TButton;
+    btnNewFolder: TButton;
+    tmrRemoteLoads: TTimer;
     Label1: TLabel;
 
     procedure FormCreate(Sender: TObject);
     procedure FormDestroy(Sender: TObject);
     procedure btnCancelClick(Sender: TObject);
+    procedure btnNewFolderClick(Sender: TObject);
     procedure btnOkClick(Sender: TObject);
     procedure btnGoClick(Sender: TObject);
     procedure cbxLocationsSelect(Sender: TObject);
@@ -257,7 +289,7 @@ type
 
     procedure flbFilesChange(Sender: TObject);
     procedure flbFilesDblClick(Sender: TObject);
-    procedure btnScanNetworkClick(Sender: TObject);
+    procedure RemoteLoadsTimer(Sender: TObject);
     procedure btnNetStationsSearchClick(Sender: TObject);
 
     procedure FolderTreeChange(Sender: TObject;
@@ -283,11 +315,35 @@ type
     FUpdatingUi: Boolean;
     FSyncingTree: Boolean;
     FNetworkScanRunning: Boolean;
+    FNetworkStationsFound: Integer;
     FAutoDiscoverNetwork: Boolean;
+    FFastNetworkBrowsing: Boolean;
+    FCustomFilter: string;
+    FSelectFolder: Boolean;
+    FRequiredFile: string;
+    FAllowCreateFolder: Boolean;
     FNetworkFinder: TMfLWNetworkDiscoveryThread;
+    FRemoteLoader: TMfLWRemoteLoader;
+    FRemoteGeneration: Integer;
+    FTreeSelectionPath: string;
+    FNavigationPending: Boolean;
+    FRemoteValid: Boolean;
+    FPendingFolders: TStringList;
+    FLoadStatus: string;
+    FDiscoveryStatus: string;
+
+    procedure BeginRemoteDirectory(const APath: string;
+                                       AOperation: TMfLWRemoteOperation);
+    procedure CancelRemoteLoads();
+    procedure QueueRemoteChildren(ANode: TTreeNode);
+    procedure ApplyRemoteResult(AResult: TMfLWRemoteSnapshot);
+    procedure UpdateNetworkStatus();
+    function GetLoading(): Boolean;
+    function GetNetworkStatus(): string;
 
     // Leave code here for network scan example .
     // procedure NetworkDiscoveryFinished(Sender: TObject);
+    procedure SetCustomFilter(const Value: string);
     procedure StartNetworkStationDiscovery();
 
     procedure InitSystemImageList();
@@ -364,10 +420,18 @@ type
   public
 
     constructor Create(AOwner: TComponent); override;
-    constructor CreateConfigured(AOwner: TComponent; const AAutoDiscoverNetwork: Boolean);
+    constructor CreateConfigured(AOwner: TComponent; const AAutoDiscoverNetwork: Boolean;
+                                   const AFastNetworkBrowsing: Boolean = False);
+
+    property Loading: Boolean read GetLoading;
+    property NetworkScanning: Boolean read FNetworkScanRunning;
+    property NetworkStatus: string read GetNetworkStatus;
 
     function FolderNodePath(const ANode: TTreeNode): string;
     procedure SetInitialDirectory(const ADirectory: string);
+    procedure ConfigureSelection(ASelectFolder: Boolean;
+                                    const ARequiredFile: string;
+                                    AAllowCreateFolder: Boolean);
 
   published
 
@@ -375,6 +439,7 @@ type
     property FileName: TFileName read FSelectedFile;
     property FileURI: string read FSelectedFilePath;
     property AudioDuration: string read FFileDuration;
+    property CustomFilter: string read FCustomFilter write SetCustomFilter;
   end;
 
   function BrowseLWFileEx(const AOwner: TComponent;
@@ -396,6 +461,382 @@ type
 var
   // Accessed only on the VCL thread, including synchronized discovery callbacks.
   KnownNetworkStations: TStringList;
+
+
+constructor TMfLWRemoteFileListBox.Create(AOwner: TComponent);
+begin
+
+  FSnapshot := TStringList.Create();
+  FSnapshot.CaseSensitive := False;
+  FSnapshotMode := True;
+  inherited Create(AOwner);
+  FSnapshotMode := MfLWIsRemotePath(Directory);
+end;
+
+
+destructor TMfLWRemoteFileListBox.Destroy();
+begin
+
+  FreeAndNil(FSnapshot);
+  inherited Destroy();
+end;
+
+
+function TMfLWRemoteFileListBox.SnapshotContains(const AName: string): Boolean;
+begin
+
+  Result := Assigned(FSnapshot) and (FSnapshot.IndexOf(AName) >= 0);
+end;
+
+
+procedure TMfLWRemoteFileListBox.LoadSnapshot(const ADirectory: string;
+                                                 AFiles: TStrings);
+begin
+
+  FSnapshotMode := True;
+  FSnapshot.Clear();
+  if Assigned(AFiles) then
+    FSnapshot.Assign(AFiles);
+  FDirectory := IncludeTrailingPathDelimiter(ADirectory);
+  RenderSnapshot();
+end;
+
+
+procedure TMfLWRemoteFileListBox.LoadLocalDirectory(const ADirectory: string);
+begin
+
+  FSnapshotMode := False;
+  FSnapshot.Clear();
+  FDirectory := IncludeTrailingPathDelimiter(ADirectory);
+  inherited ReadFileNames();
+end;
+
+
+procedure TMfLWRemoteFileListBox.ReadFileNames();
+begin
+
+  if FSnapshotMode then
+    RenderSnapshot()
+  else
+    inherited ReadFileNames();
+end;
+
+
+procedure TMfLWRemoteFileListBox.RenderSnapshot();
+var
+  Masks: TStringList;
+  I: Integer;
+  M: Integer;
+  Pattern: string;
+  Name: string;
+  Attributes: NativeUInt;
+
+begin
+
+  if not Assigned(FSnapshot) then
+    Exit;
+  Masks := TStringList.Create();
+  Items.BeginUpdate();
+  try
+    Masks.StrictDelimiter := True;
+    Masks.Delimiter := ';';
+    Masks.DelimitedText := Mask;
+    if Masks.Count = 0 then
+      Masks.Add('*');
+    Items.Clear();
+    for I := 0 to FSnapshot.Count - 1 do
+      begin
+
+        Name := FSnapshot[I];
+        Attributes := NativeUInt(FSnapshot.Objects[I]);
+        if ((Attributes and FILE_ATTRIBUTE_HIDDEN) <> 0) and not (ftHidden in FileType) then
+          Continue;
+        if ((Attributes and FILE_ATTRIBUTE_SYSTEM) <> 0) and not (ftSystem in FileType) then
+          Continue;
+        for M := 0 to Masks.Count - 1 do
+          begin
+
+            Pattern := Masks[M];
+            if (Pattern = '*.*') or (Pattern = '') then
+              Pattern := '*';
+            if MatchesMask(Name,
+                              Pattern) then
+              begin
+
+                Items.AddObject(Name,
+                                   UnknownBMP);
+                Break;
+              end;
+          end;
+      end;
+    ItemIndex := -1;
+  finally
+    Items.EndUpdate();
+    Masks.Free();
+  end;
+  Change();
+end;
+
+
+procedure TMfLWFileBrowserDialog.UpdateNetworkStatus();
+begin
+
+end;
+
+
+function TMfLWFileBrowserDialog.GetNetworkStatus(): string;
+begin
+
+  if FLoadStatus <> '' then
+    Result := FLoadStatus
+  else
+    Result := FDiscoveryStatus;
+end;
+
+
+function TMfLWFileBrowserDialog.GetLoading(): Boolean;
+begin
+
+  Result := FNavigationPending or (FPendingFolders.Count > 0);
+end;
+
+
+procedure TMfLWFileBrowserDialog.CancelRemoteLoads();
+begin
+
+  Inc(FRemoteGeneration);
+  if Assigned(FRemoteLoader) then
+    FRemoteLoader.Cancel(FRemoteGeneration);
+  FPendingFolders.Clear();
+  FNavigationPending := False;
+  FLoadStatus := '';
+end;
+
+
+procedure TMfLWFileBrowserDialog.BeginRemoteDirectory(const APath: string;
+                                                         AOperation: TMfLWRemoteOperation);
+begin
+
+  CancelRemoteLoads();
+  if not Assigned(FRemoteLoader) then
+    FRemoteLoader := TMfLWRemoteLoader.Create();
+  FRemoteLoader.Cancel(FRemoteGeneration);
+  FCurrentDirectory := ExcludeTrailingPathDelimiter(APath);
+  FRemoteValid := False;
+  FNavigationPending := True;
+  FLoadStatus := 'Opening ' + FCurrentDirectory + '...';
+  FUpdatingUi := True;
+  try
+    edtPath.Text := FCurrentDirectory;
+    edtIPv4Address.Clear();
+    flbFiles.LoadSnapshot(FCurrentDirectory,
+                             nil);
+    ClearSelection();
+  finally
+    FUpdatingUi := False;
+  end;
+  FRemoteLoader.Request(FRemoteGeneration,
+                           AOperation,
+                           FCurrentDirectory);
+  tmrRemoteLoads.Enabled := True;
+  UpdateNetworkStatus();
+end;
+
+
+procedure TMfLWFileBrowserDialog.QueueRemoteChildren(ANode: TTreeNode);
+var
+  Path: string;
+  Operation: TMfLWRemoteOperation;
+
+begin
+
+  if FNavigationPending or not Assigned(ANode) or not Assigned(ANode.Data) then
+    Exit;
+  Path := FolderNodePath(ANode);
+  if FPendingFolders.IndexOf(Path) >= 0 then
+    Exit;
+  if not Assigned(FRemoteLoader) then
+    begin
+
+      FRemoteLoader := TMfLWRemoteLoader.Create();
+      FRemoteLoader.Cancel(FRemoteGeneration);
+    end;
+  FPendingFolders.Add(Path);
+  if IsNetworkServerPath(Path) then
+    Operation := roShares
+  else
+    Operation := roChildren;
+  FRemoteLoader.Request(FRemoteGeneration,
+                           Operation,
+                           Path);
+  FLoadStatus := 'Loading folders in ' + Path + '...';
+  if ANode.Count = 1 then
+    if FolderNodePath(ANode.GetFirstChild()) = '' then
+      ANode.GetFirstChild().Text := 'Loading...';
+  tmrRemoteLoads.Enabled := True;
+  UpdateNetworkStatus();
+end;
+
+
+procedure TMfLWFileBrowserDialog.ApplyRemoteResult(AResult: TMfLWRemoteSnapshot);
+var
+  Node: TTreeNode;
+  SelectedNode: TTreeNode;
+  I: Integer;
+  Index: Integer;
+  ChildPath: string;
+  Navigation: Boolean;
+  WasSyncing: Boolean;
+  WasUpdating: Boolean;
+
+begin
+
+  if AResult.Generation <> FRemoteGeneration then
+    Exit;
+  if AResult.Operation = roAddress then
+    begin
+
+      if SameText(AResult.Path,
+                     ExcludeTrailingPathDelimiter(FCurrentDirectory)) then
+        if AResult.Address <> '' then
+          edtIPv4Address.Text := AResult.Address
+        else
+          edtIPv4Address.Text := 'Not found';
+      Exit;
+    end;
+
+  Index := FPendingFolders.IndexOf(AResult.Path);
+  Navigation := FNavigationPending and SameText(AResult.Path,
+                                                   ExcludeTrailingPathDelimiter(FCurrentDirectory));
+  if not Navigation and (Index < 0) then
+    Exit;
+  if Index >= 0 then
+    FPendingFolders.Delete(Index);
+  if Navigation then
+    FNavigationPending := False;
+
+  if AResult.ErrorText <> '' then
+    begin
+
+      FLoadStatus := 'Cannot open ' + AResult.Path + ': ' + AResult.ErrorText;
+      UpdateOkState();
+      UpdateNetworkStatus();
+      Exit;
+    end;
+
+  WasSyncing := FSyncingTree;
+  WasUpdating := FUpdatingUi;
+  FSyncingTree := True;
+  FUpdatingUi := True;
+  SelectedNode := tvFolders.Selected;
+  if Assigned(SelectedNode) and (FolderNodePath(SelectedNode) = '') then
+    SelectedNode := nil;
+  tvFolders.Items.BeginUpdate();
+  try
+    if Navigation then
+      begin
+
+        FRemoteValid := True;
+        flbFiles.LoadSnapshot(AResult.Path,
+                                 AResult.Files);
+        AddCurrentLocationIfNeeded(AResult.Path);
+        if IsNetworkServerPath(AResult.Path) then
+          begin
+
+            tvFolders.Items.Clear();
+            AddFolderNode(nil,
+                             AResult.Path,
+                             AResult.Path);
+          end
+        else
+          SyncFolderTree();
+      end;
+    Node := nil;
+    for I := 0 to tvFolders.Items.Count - 1 do
+      if SameText(FolderNodePath(tvFolders.Items[I]),
+                     AResult.Path) then
+        begin
+
+          Node := tvFolders.Items[I];
+          Break;
+        end;
+    if Assigned(Node) then
+      begin
+
+        // A worker carries paths, never tree-node pointers. Preserve existing
+        // path nodes when expanding an ancestor of the selected directory.
+        for I := Node.Count - 1 downto 0 do
+          if FolderNodePath(Node[I]) = '' then
+            Node[I].Delete();
+        for I := 0 to AResult.Folders.Count - 1 do
+          begin
+
+            ChildPath := IncludeTrailingPathDelimiter(AResult.Path) + AResult.Folders[I];
+            if not Assigned(FindFolderChild(Node,
+                                               ChildPath)) then
+              AddFolderNode(Node,
+                               AResult.Folders[I],
+                               ChildPath);
+            if IsNetworkServerPath(AResult.Path) then
+              AddLocationItem(ChildPath);
+          end;
+        TLWFolderData(Node.Data).Loaded := True;
+        Node.Expand(False);
+        if Navigation then
+          begin
+
+            FTreeSelectionPath := FolderNodePath(Node);
+            tvFolders.Selected := Node;
+            Node.MakeVisible();
+          end
+        else if Assigned(SelectedNode) then
+          tvFolders.Selected := SelectedNode;
+      end;
+    if Navigation then
+      begin
+
+        ClearSelection();
+        if not FFastNetworkBrowsing then
+          begin
+
+            edtIPv4Address.Text := 'Looking up...';
+            FRemoteLoader.Request(FRemoteGeneration,
+                                     roAddress,
+                                     AResult.Path);
+          end;
+      end;
+  finally
+    tvFolders.Items.EndUpdate();
+    FUpdatingUi := WasUpdating;
+    FSyncingTree := WasSyncing;
+  end;
+  FLoadStatus := Format('Loaded %s: %d folders, %d files.',
+                           [AResult.Path, AResult.Folders.Count, AResult.Files.Count]);
+  UpdateOkState();
+  UpdateNetworkStatus();
+end;
+
+
+procedure TMfLWFileBrowserDialog.RemoteLoadsTimer(Sender: TObject);
+var
+  Snapshot: TMfLWRemoteSnapshot;
+
+begin
+
+  if not Assigned(FRemoteLoader) then
+    Exit;
+  repeat
+    Snapshot := FRemoteLoader.PopResult();
+    if Snapshot = nil then
+      Break;
+    try
+      ApplyRemoteResult(Snapshot);
+    finally
+      Snapshot.Free();
+    end;
+  until False;
+  tmrRemoteLoads.Enabled := FRemoteLoader.Busy;
+end;
 
 
 function BrowseLWFileEx(const AOwner: TComponent;
@@ -527,10 +968,12 @@ end;
 
 
 constructor TMfLWFileBrowserDialog.CreateConfigured(AOwner: TComponent;
-                                                   const AAutoDiscoverNetwork: Boolean);
+                                                   const AAutoDiscoverNetwork: Boolean;
+                                                   const AFastNetworkBrowsing: Boolean);
 begin
 
   FAutoDiscoverNetwork := AAutoDiscoverNetwork;
+  FFastNetworkBrowsing := AFastNetworkBrowsing;
 
   inherited Create(AOwner);
 end;
@@ -542,6 +985,10 @@ var
 
 begin
 
+  FPendingFolders := TStringList.Create();
+  FPendingFolders.CaseSensitive := False;
+  FDiscoveryStatus := 'Shared computers are discovered automatically when enabled.';
+  btnNewFolder.Visible := False;
   FLocationPaths := TStringList.Create;
   FUpdatingUi := False;
   FNetworkScanRunning := False;
@@ -577,6 +1024,10 @@ procedure TMfLWFileBrowserDialog.FormDestroy(Sender: TObject);
 
 begin
 
+  tmrRemoteLoads.Enabled := False;
+  FreeAndNil(FRemoteLoader);
+  FreeAndNil(FPendingFolders);
+
   if Assigned(FNetworkFinder) then
     begin
 
@@ -605,13 +1056,18 @@ end;
 
 
 procedure TMfLWFileBrowserDialog.btnOkClick(Sender: TObject);
-
 begin
 
-  if FileExists(FSelectedFilePath) then
-    ModalResult := mrOk;
+  UpdateOkState();
+  if not btnOk.Enabled then
+    Exit;
+  if FSelectFolder then
+    begin
+      FSelectedFilePath := ExcludeTrailingPathDelimiter(FCurrentDirectory);
+      FSelectedFile := ExtractFileName(FSelectedFilePath);
+    end;
+  ModalResult := mrOk;
 end;
-
 
 procedure TMfLWFileBrowserDialog.btnGoClick(Sender: TObject);
 var
@@ -785,6 +1241,8 @@ var
 begin
 
   edtIPv4Address.Clear();
+  if FFastNetworkBrowsing or MfLWIsRemotePath(APath) then
+    Exit;
   HostName := GetRemoteHostName(APath);
 
   { A drive path without a remote host belongs to this computer. }
@@ -838,6 +1296,9 @@ procedure TMfLWFileBrowserDialog.flbFilesChange(Sender: TObject);
 
 begin
 
+  if FUpdatingUi or FNavigationPending then
+    Exit;
+
   FSelectedFile := '';
   FSelectedFilePath := '';
   FFileDuration := '';
@@ -884,12 +1345,18 @@ begin
   if Assigned(FNetworkFinder) then
     Exit;
 
+  if not GetLoading() then
+    FLoadStatus := '';
   FNetworkScanRunning := True;
+  FNetworkStationsFound := 0;
+
+  FDiscoveryStatus := 'Scanning for shared computers. Results appear in Location.';
   FNetworkFinder := TMfLWNetworkDiscoveryThread.Create();
   FNetworkFinder.FreeOnTerminate := True;
   FNetworkFinder.OnStationFound := NetworkStationFound;
   FNetworkFinder.OnFinished := NetworkDiscoveryFinished;
   FNetworkFinder.Start();
+  UpdateNetworkStatus();
 end;
 
 
@@ -1058,6 +1525,10 @@ begin
     KnownNetworkStations.Add(AStation);
 
   AddLocationItem(AStation);
+  Inc(FNetworkStationsFound);
+  FDiscoveryStatus := Format('Scanning: %d shared computers found. Open Location to choose one.',
+                                      [FNetworkStationsFound]);
+  UpdateNetworkStatus();
 end;
 
 
@@ -1067,14 +1538,13 @@ begin
 
   FNetworkScanRunning := False;
   FNetworkFinder := nil; // FreeOnTerminate owns the finished worker.
-end;
 
-
-procedure TMfLWFileBrowserDialog.btnScanNetworkClick(Sender: TObject);
-
-begin
-
-  StartNetworkStationDiscovery();
+  if (FNetworkStationsFound = 0) then
+    FDiscoveryStatus := 'No shared computers found. Enter a known UNC path.'
+  else
+    FDiscoveryStatus := Format('%d shared computers found. Open Location to choose one.',
+                                        [FNetworkStationsFound]);
+  UpdateNetworkStatus();
 end;
 
 
@@ -1173,136 +1643,23 @@ end;
 
 
 procedure TMfLWFileBrowserDialog.FillNetworkServerFolderList(const AServerName: string;
-                                                          const ASelectServer: Boolean);
+                                                               const ASelectServer: Boolean);
 var
   ServerPath: string;
-  Buffer: Pointer;
-  EntriesRead: DWORD;
-  TotalEntries: DWORD;
-  ResumeHandle: DWORD;
-  Status: DWORD;
-  ShareInfo: PLWShareInfo1;
-  I: DWORD;
-  ShareName: string;
-  SharePath: string;
-  ServerNode: TTreeNode;
-  WasUpdating: Boolean;
 
 begin
 
   ServerPath := ExcludeTrailingPathDelimiter(Trim(AServerName));
-
   if not IsNetworkServerPath(ServerPath) then
     Exit;
-
-  WasUpdating := FUpdatingUi;
-  FUpdatingUi := True;
-
-  try
-
-    if ASelectServer then
-      begin
-
-        FCurrentDirectory := ServerPath;
-        edtPath.Text := ServerPath;
-        flbFiles.Clear();
-        ClearSelection();
-        ServerNode := tvFolders.Items.GetFirstNode();
-
-        if Assigned(ServerNode) and SameText(FolderNodePath(ServerNode), ServerPath) then
-          begin
-            tvFolders.Selected := ServerNode;
-            ServerNode.Expand(False);
-            Exit;
-          end;
-      end;
-
-    tvFolders.Items.BeginUpdate();
-    cbxLocations.Items.BeginUpdate();
-
-    try
+  if ASelectServer then
+    BeginRemoteDirectory(ServerPath, roShares)
+  else
+    begin
 
       tvFolders.Items.Clear();
-      ServerNode := AddFolderNode(nil,
-                                  ServerPath,
-                                  ServerPath);
-      ServerNode.DeleteChildren();
-      TLWFolderData(ServerNode.Data).Loaded := True;
-      AddCurrentLocationIfNeeded(ServerPath);
-
-      ResumeHandle := 0;
-
-      repeat
-
-        Buffer := nil;
-        EntriesRead := 0;
-        TotalEntries := 0;
-
-        Status := NetShareEnum(PWideChar(WideString(ServerPath)),
-                               1,
-                               Buffer,
-                               LW_MAX_PREFERRED_LENGTH,
-                               EntriesRead,
-                               TotalEntries,
-                               ResumeHandle);
-
-        if (Status <> LW_NERR_SUCCESS) and
-          (Status <> LW_ERROR_MORE_DATA) then
-          Break;
-
-      try
-        ShareInfo := PLWShareInfo1(Buffer);
-
-        if (EntriesRead > 0) then
-          for I := 0 to EntriesRead - 1 do
-            begin
-
-              if (ShareInfo^.shi1_netname <> nil) then
-                begin
-
-                  if ((ShareInfo^.shi1_type and LW_STYPE_MASK) = LW_STYPE_DISKTREE) then
-                    begin
-
-                      ShareName := string(ShareInfo^.shi1_netname);
-
-                      if (ShareName <> '') and (ShareName[Length(ShareName)] <> '$') then
-                        begin
-                          SharePath := ServerPath + '\' + ShareName;
-
-                          if not Assigned(FindFolderChild(ServerNode,
-                                                          SharePath)) then
-                            AddFolderNode(ServerNode,
-                                          ShareName,
-                                          SharePath);
-
-                          AddLocationItem(SharePath);
-                        end;
-                    end;
-                end;
-
-              Inc(ShareInfo);
-            end;
-
-      finally
-        if (Buffer <> nil) then
-          NetApiBufferFree(Buffer);
-      end;
-
-      until (Status <> LW_ERROR_MORE_DATA);
-
-      ServerNode.Expand(False);
-      if ASelectServer then
-        tvFolders.Selected := ServerNode;
-
-    finally
-      cbxLocations.Items.EndUpdate();
-      tvFolders.Items.EndUpdate();
+      AddFolderNode(nil, ServerPath, ServerPath);
     end;
-
-  finally
-
-    FUpdatingUi := WasUpdating;
-  end;
 end;
 
 
@@ -1512,6 +1869,13 @@ begin
   Data := TLWFolderData(ANode.Data);
   if Data.Loaded then
     Exit;
+  if MfLWIsRemotePath(Data.Path) then
+    begin
+
+      if not FSyncingTree then
+        QueueRemoteChildren(ANode);
+      Exit;
+    end;
   Folders := TStringList.Create();
   try
     SearchPath := IncludeTrailingPathDelimiter(Data.Path) + '*';
@@ -1559,7 +1923,7 @@ begin
   try
     TargetPath := ExcludeTrailingPathDelimiter(FCurrentDirectory);
     if IsUncPath(TargetPath) then
-      RootPath := '\\' + GetRemoteHostName(TargetPath)
+      RootPath := ExcludeTrailingPathDelimiter(ExtractFileDrive(TargetPath))
     else
       RootPath := ExcludeTrailingPathDelimiter(ExtractFileDrive(TargetPath));
     Node := tvFolders.Items.GetFirstNode();
@@ -1599,7 +1963,8 @@ begin
                1,
                P);
         Path := IncludeTrailingPathDelimiter(Path) + Part;
-        LoadFolderChildren(Node);
+        if not MfLWIsRemotePath(TargetPath) then
+          LoadFolderChildren(Node);
         Child := FindFolderChild(Node,
                                  Path);
         if not Assigned(Child) then
@@ -1611,6 +1976,7 @@ begin
       end;
     LoadFolderChildren(Node);
     Node.Expand(False);
+    FTreeSelectionPath := FolderNodePath(Node);
     tvFolders.Selected := Node;
     Node.MakeVisible();
   finally
@@ -1629,7 +1995,12 @@ begin
 
   if FUpdatingUi or FSyncingTree or (csDestroying in ComponentState) then
     Exit;
+  if Node <> tvFolders.Selected then
+    Exit;
   Path := FolderNodePath(Node);
+  if SameText(Path, FTreeSelectionPath) then
+    Exit;
+  FTreeSelectionPath := Path;
   if Path = '' then
     Exit;
   if SameText(Path, ExcludeTrailingPathDelimiter(FCurrentDirectory)) then
@@ -1642,13 +2013,31 @@ end;
 procedure TMfLWFileBrowserDialog.FolderTreeExpanding(Sender: TObject;
                                                   Node: TTreeNode;
                                                   var AllowExpansion: Boolean);
-
+var
+  WasSyncing: Boolean;
 begin
 
-  LoadFolderChildren(Node);
   AllowExpansion := True;
-end;
+  if MfLWIsRemotePath(FolderNodePath(Node)) then
+    begin
 
+      if not FSyncingTree then
+        LoadFolderChildren(Node);
+      Exit;
+    end;
+  if FFastNetworkBrowsing and FSyncingTree then
+    Exit;
+  WasSyncing := FSyncingTree;
+  if FFastNetworkBrowsing then
+    FSyncingTree := True;
+  try
+    LoadFolderChildren(Node);
+  finally
+    FSyncingTree := WasSyncing;
+  end;
+  if FFastNetworkBrowsing and not WasSyncing then
+    SyncFolderTree();
+end;
 
 procedure TMfLWFileBrowserDialog.FolderTreeDeletion(Sender: TObject;
                                                  Node: TTreeNode);
@@ -1686,12 +2075,56 @@ end;
 
 
 procedure TMfLWFileBrowserDialog.UpdateOkState();
-
 begin
 
-  btnOk.Enabled := FileExists(FSelectedFilePath);
-end;
+  if MfLWIsRemotePath(FCurrentDirectory) then
+    begin
 
+      btnNewFolder.Enabled := FRemoteValid and not FNavigationPending and
+                              not IsNetworkServerPath(FCurrentDirectory);
+      if FSelectFolder then
+        begin
+
+          btnOk.Enabled := btnNewFolder.Enabled;
+          if FRequiredFile <> '' then
+            begin
+
+              btnOk.Enabled := btnOk.Enabled and flbFiles.SnapshotContains(FRequiredFile);
+              if btnOk.Enabled then
+                lblDuration.Caption := FRequiredFile + ' found'
+              else
+                lblDuration.Caption := 'No ' + FRequiredFile + ' in this folder';
+            end
+          else
+            lblDuration.Caption := 'Select this folder, or open a subfolder.';
+        end
+      else
+        btnOk.Enabled := FRemoteValid and not FNavigationPending and
+                         (FSelectedFile <> '') and flbFiles.SnapshotContains(FSelectedFile);
+      if FNavigationPending then
+        lblDuration.Caption := 'Loading folder...';
+      Exit;
+    end;
+
+  if FSelectFolder then
+    begin
+      btnOk.Enabled := (FCurrentDirectory <> '') and not IsNetworkServerPath(FCurrentDirectory);
+      btnNewFolder.Enabled := btnOk.Enabled;
+      if FRequiredFile <> '' then
+        begin
+          btnOk.Enabled := btnOk.Enabled and
+            FileExists(IncludeTrailingPathDelimiter(FCurrentDirectory) + FRequiredFile);
+          if btnOk.Enabled then
+            lblDuration.Caption := FRequiredFile + ' found'
+          else
+            lblDuration.Caption := 'No ' + FRequiredFile + ' in this folder';
+        end
+      else
+        lblDuration.Caption := 'Select this folder, or open a subfolder.';
+    end
+  else
+    btnOk.Enabled := FileExists(FSelectedFilePath);
+end;
 
 procedure TMfLWFileBrowserDialog.UpdatePreview();
 
@@ -1729,7 +2162,7 @@ begin
 
   FFileDuration := '';
 
-  if not (FSelectedFilter in [fbxAudio, fbxMedia]) then
+  if (FCustomFilter <> '') or FSelectFolder or not (FSelectedFilter in [fbxAudio, fbxMedia]) then
     begin
 
       if (FSelectedFilter = fbxGraphics) then
@@ -1804,6 +2237,8 @@ begin
       end;
   end;
 
+  if FCustomFilter <> '' then
+    cbxFileFilter.Filter := FCustomFilter;
   cbxFileFilter.ItemIndex := 0;
   flbFiles.Mask := cbxFileFilter.Mask;
   pnlPreview.Visible := FSelectedFilter = fbxGraphics;
@@ -1832,7 +2267,8 @@ begin
   Result := (Ext = '.jpg') or
     (Ext = '.jpeg') or
     (Ext = '.png') or
-    (Ext = '.bmp');
+    (Ext = '.bmp') or
+    (Ext = '.gif');
 end;
 
 
@@ -1907,6 +2343,14 @@ begin
       Exit(True);
     end;
 
+  if MfLWIsRemotePath(Dir) then
+    begin
+
+      BeginRemoteDirectory(Dir, roDirectory);
+      Exit(True);
+    end;
+
+  CancelRemoteLoads();
   if not System.SysUtils.DirectoryExists(Dir) then
     begin
 
@@ -1922,7 +2366,8 @@ begin
 
   try
 
-    flbFiles.Directory := IncludeTrailingPathDelimiter(Dir);
+    flbFiles.LoadLocalDirectory(Dir);
+    FRemoteValid := True;
     FCurrentDirectory := IncludeTrailingPathDelimiter(flbFiles.Directory);
     edtPath.Text := FCurrentDirectory;
     AddCurrentLocationIfNeeded(FCurrentDirectory);
@@ -1933,6 +2378,7 @@ begin
     FUpdatingUi := False;
   end;
 
+  UpdateNetworkStatus();
   Result := True;
 end;
 
@@ -1984,7 +2430,7 @@ begin
 
   Flags := SHGFI_SYSICONINDEX or SHGFI_SMALLICON;
 
-  if AUseAttributes then
+  if AUseAttributes or MfLWIsRemotePath(APath) then
     Flags := Flags or SHGFI_USEFILEATTRIBUTES;
 
   if (SHGetFileInfo(PChar(APath),
@@ -2095,6 +2541,81 @@ begin
 end;
 
 
+procedure TMfLWFileBrowserDialog.SetCustomFilter(const Value: string);
+begin
+
+  FCustomFilter := Value;
+  SetSelectedFilter(FSelectedFilter);
+end;
+
+
+procedure TMfLWFileBrowserDialog.ConfigureSelection(ASelectFolder: Boolean;
+                                                       const ARequiredFile: string;
+                                                       AAllowCreateFolder: Boolean);
+begin
+
+  if ASelectFolder and (ARequiredFile <> '') and ((ExtractFileName(ARequiredFile) <> ARequiredFile) or
+     (Pos('/', ARequiredFile) > 0) or (Pos('\', ARequiredFile) > 0) or (Pos(':', ARequiredFile) > 0)) then
+    raise EArgumentException.Create('RequiredFile must be a file name without a path.');
+  FSelectFolder := ASelectFolder;
+  if FSelectFolder then
+    FRequiredFile := ARequiredFile
+  else
+    FRequiredFile := '';
+  FAllowCreateFolder := FSelectFolder and AAllowCreateFolder;
+  btnNewFolder.Visible := FSelectFolder and FAllowCreateFolder;
+  if FSelectFolder then
+    btnOk.Caption := 'Select folder'
+  else
+    btnOk.Caption := 'Ok';
+  flbFiles.ItemIndex := -1;
+  SetSelectedFilter(FSelectedFilter);
+end;
+
+
+procedure TMfLWFileBrowserDialog.btnNewFolderClick(Sender: TObject);
+var
+  Name: string;
+  Path: string;
+begin
+
+  if not FSelectFolder or not FAllowCreateFolder or (FCurrentDirectory = '') or
+     IsNetworkServerPath(FCurrentDirectory) then
+    Exit;
+
+  Name := '';
+
+  if not InputQuery('New folder', 'Folder name:', Name) then
+    Exit;
+
+  if (Trim(string(Name)) = '') or (string(Name) = '.') or (string(Name) = '..') or
+     (ExtractFileName(string(Name)) <> string(Name)) or (Pos('/', string(Name)) > 0) or
+     (Pos('\', string(Name)) > 0) or (Pos(':', string(Name)) > 0) then
+    begin
+      lblDuration.Caption := 'Enter a single folder name.';
+      Exit;
+    end;
+
+  Path := IncludeTrailingPathDelimiter(FCurrentDirectory) + string(Name);
+  if MfLWIsRemotePath(Path) then
+    begin
+
+      BeginRemoteDirectory(Path, roCreate);
+      Exit;
+    end;
+
+  if System.SysUtils.DirectoryExists(Path) then
+    begin
+      lblDuration.Caption := 'That folder already exists.';
+      Exit;
+    end;
+
+  if System.SysUtils.ForceDirectories(Path) then
+    TrySetBrowserDirectory(Path, True)
+  else
+    lblDuration.Caption := 'Could not create the folder.';
+end;
+
 procedure TMfLWFileBrowserDialog.SetInitialDirectory(const ADirectory: string);
 
 begin
@@ -2119,11 +2640,13 @@ function NetApiBufferFree; external Netapi32Lib name 'NetApiBufferFree' {$IF COM
 {$WARN SYMBOL_PLATFORM ON}
 
 initialization
+  RegisterClass(TMfLWRemoteFileListBox);
   KnownNetworkStations := TStringList.Create;
   KnownNetworkStations.Sorted := True;
   KnownNetworkStations.CaseSensitive := False;
 
 finalization
+  UnRegisterClass(TMfLWRemoteFileListBox);
   KnownNetworkStations.Free;
 
 end.

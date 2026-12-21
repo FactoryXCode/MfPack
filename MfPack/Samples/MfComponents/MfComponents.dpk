@@ -1,4 +1,4 @@
-﻿package MfComponents;
+package MfComponents;
 
 {$R *.res}
 {$IFDEF IMPLICITBUILDING This IFDEF should not be used by users}
@@ -72,7 +72,8 @@ contains
   MfWasApiEffectsRack in 'MfWasApiEffectsRack.pas',
   MfLWFileBrowser in 'MfLWFileBrowser.pas',
   MfLWFileBrowserDialog in 'MfLWFileBrowserDialog.pas',
-  MfLWFileBrowserNetwork in 'MfLWFileBrowserNetwork.pas';
+  MfLWFileBrowserNetwork in 'MfLWFileBrowserNetwork.pas',
+  MfLWFileBrowserRemote in 'MfLWFileBrowserRemote.pas';
 
 end.
 

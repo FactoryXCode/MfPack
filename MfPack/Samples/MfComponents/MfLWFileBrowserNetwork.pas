@@ -116,10 +116,10 @@ type
 
     procedure AddStationName(const AStationName: string);
     procedure AddStationToTarget(const AStationName: string);
-    procedure FindStations;
-    procedure FindStationsShellNetworkFolder;
+    procedure FindStations();
+    procedure FindStationsShellNetworkFolder();
     procedure PublishStation();
-    procedure DoFinished;
+    procedure DoFinished();
 
   protected
     procedure Execute(); override;
@@ -127,7 +127,7 @@ type
   public
 
     constructor Create();
-    destructor Destroy; override;
+    destructor Destroy(); override;
 
     property OnStationFound: TMfLWNetworkDiscoveryEvent read FOnStationFound write FOnStationFound;
     property OnFinished: TNotifyEvent read FOnFinished write FOnFinished;
@@ -599,8 +599,7 @@ begin
                              IID_IShellItem,
                              Pointer(NetworkFolder));
 
-  if Failed(hr) or
-     (NetworkFolder = nil) then
+  if Failed(hr) or (NetworkFolder = nil) then
     Exit;
 
   hr := NetworkFolder.BindToHandler(nil,
@@ -608,8 +607,7 @@ begin
                                     IID_IEnumShellItems,
                                     EnumItems);
 
-  if Failed(hr) or
-     (EnumItems = nil) then
+  if Failed(hr) or (EnumItems = nil) then
     Exit;
 
   while not Terminated do

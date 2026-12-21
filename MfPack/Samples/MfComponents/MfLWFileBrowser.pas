@@ -97,6 +97,11 @@ type
     FAudioDuration: string;
     FAutoDiscoverNetwork: Boolean;
     FExecuting: Boolean;
+    FCustomFilter: string;
+    FSelectFolder: Boolean;
+    FRequiredFile: string;
+    FAllowCreateFolder: Boolean;
+    FFastNetworkBrowsing: Boolean;
     FOnSelection: TNotifyEvent;
 
     procedure SetInitialDirectory(const Value: string);
@@ -115,12 +120,18 @@ type
     property FileName: TFileName read FFileName;
     property FileURI: string read FFileURI;
     property AudioDuration: string read FAudioDuration;
+    property SelectedDirectory: string read FLastDirectory;
 
   published
 
     property FileFilter: TMfLWFileBrowserFilter read FFileFilter write FFileFilter default fbxAudio;
     property InitialDirectory: string read FInitialDirectory write SetInitialDirectory;
     property Title: string read FTitle write FTitle;
+    property CustomFilter: string read FCustomFilter write FCustomFilter;
+    property SelectFolder: Boolean read FSelectFolder write FSelectFolder default False;
+    property RequiredFile: string read FRequiredFile write FRequiredFile;
+    property AllowCreateFolder: Boolean read FAllowCreateFolder write FAllowCreateFolder default False;
+    property FastNetworkBrowsing: Boolean read FFastNetworkBrowsing write FFastNetworkBrowsing default False;
     property AutoDiscoverNetwork: Boolean read FAutoDiscoverNetwork write FAutoDiscoverNetwork default True;
     property OnSelection: TNotifyEvent read FOnSelection write FOnSelection;
   end;
@@ -167,7 +178,8 @@ function TMfLWFileBrowser.CreateBrowserDialog(): TMfLWFileBrowserDialog;
 begin
 
   Result := TMfLWFileBrowserDialog.CreateConfigured(Self,
-                                                    FAutoDiscoverNetwork);
+                                                    FAutoDiscoverNetwork,
+                                                    FFastNetworkBrowsing);
 end;
 
 
@@ -205,10 +217,10 @@ begin
     if not ComInitialized and (Status <> RPC_E_CHANGED_MODE) then
       OleCheck(Status);
 
-    if (FFileFilter in [fbxAudio, fbxMedia]) then
+    if (FCustomFilter = '') and not FSelectFolder and (FFileFilter in [fbxAudio, fbxVideo, fbxMedia]) then
       begin
         OleCheck(MFStartup(MF_VERSION,
-                             MFSTARTUP_FULL));
+                           MFSTARTUP_FULL));
         MfInitialized := True;
       end;
 
@@ -216,6 +228,10 @@ begin
 
     try
       Dialog.FileFilter := FFileFilter;
+      Dialog.CustomFilter := FCustomFilter;
+      Dialog.ConfigureSelection(FSelectFolder,
+                                  FRequiredFile,
+                                  FAllowCreateFolder);
 
       if (FLastDirectory <> '') then
         Dialog.SetInitialDirectory(FLastDirectory)
