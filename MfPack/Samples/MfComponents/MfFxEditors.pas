@@ -79,7 +79,8 @@ uses
   {Application}
   DesignIntf,
   DesignEditors,
-  VCLEditors;
+  VCLEditors,
+  MfLWFileBrowserFileControls;
 
 type
 
@@ -513,6 +514,8 @@ end;
 
 procedure Register;
 begin
+
+  RegisterNoIcon([TMfLWRemoteFileListBox]);
 
   // Property editors registered by property name.
   // If we want them restricted to only your component classes, replace `nil`

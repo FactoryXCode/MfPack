@@ -70,6 +70,7 @@ contains
   MfPitchTempoMFT in 'MfPitchTempoMFT.pas',
   MfPitchTempoComponent in 'MfPitchTempoComponent.pas',
   MfWasApiEffectsRack in 'MfWasApiEffectsRack.pas',
+  MfLWFileBrowserFileControls in 'MfLWFileBrowserFileControls.pas',
   MfLWFileBrowser in 'MfLWFileBrowser.pas',
   MfLWFileBrowserDialog in 'MfLWFileBrowserDialog.pas',
   MfLWFileBrowserNetwork in 'MfLWFileBrowserNetwork.pas',
