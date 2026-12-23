@@ -28,7 +28,7 @@ To build the tools application, you have to add ..\\MfPack\\src\\debug to your p
 
 NOTES:  
 
-* This release is updated for compiler version 3.2.2.
+* Supported Delphi version: XE7 up to 13.2 Florence.
 * SDK version 10.0.28000.2705 (Windows 11)
 * Requires Windows 10 build 20348 or later.
 * Minimum supported MfPack version: 4.1.0
