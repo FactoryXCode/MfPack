@@ -20,7 +20,7 @@
 # MfPack APIs and Samples
   
 - Cast V2.2 API (Chromecast)
-- FxServe V1.1 API (Reversed Proxy Server)
+- FxServe V1.1 API (Reverse Proxy Server)
 - [Denon and Marantz HEOS-CLI API](https://github.com/FactoryXCode/FactoryX-Denon-HEOS)
 - Media Foundation, WASAPI, XAudio2 and streaming samples.
   
