@@ -305,9 +305,15 @@ The browser player includes:
 
 **MfWebCamStreamerMF**
 
-MfWebCamStreamerMF is a follow-up of MfWebCamStreamer.  
+MfWebCamStreamerMF is a follow-up of MfWebCamStreamerMf.  
+It shows how to use the Samples/MfControls/.
+
+**MfWebCamStreamerMF**
+
+MfWebCamStreamerMFex is a follow-up of MfWebCamStreamer.  
 It shows how to implement the Media Foundation IMFExtendedCameraControl interface that exposes supported standard properties, including exposure, focus, zoom, brightness and white balance.
-  
+
+
 ![RL](MfPack/Pic/RL.svg)  
 
 ## CastPlayer Samples  
