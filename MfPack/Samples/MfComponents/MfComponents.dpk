@@ -33,9 +33,7 @@ requires
   vcl,
   vclx,
   vclimg,
-{$IFDEF WIN32}
   DesignIDE,
-{$ENDIF}
   MfPackX410;
 
 contains
@@ -53,9 +51,7 @@ contains
   MfFlangerEchoMFT in 'MfFlangerEchoMFT.pas',
   MfWasApiFxIntf in 'MfWasApiFxIntf.pas',
   MfWasApiFxComponentBase in 'MfWasApiFxComponentBase.pas',
-{$IFDEF WIN32}
   MfFxEditors in 'MfFxEditors.pas',
-{$ENDIF}
   MfFlangerEchoComponent in 'MfFlangerEchoComponent.pas',
   MfParametricEqComponent in 'MfParametricEqComponent.pas',
   MfCompressorLimiterMFT in 'MfCompressorLimiterMFT.pas',
@@ -74,7 +70,8 @@ contains
   MfLWFileBrowser in 'MfLWFileBrowser.pas',
   MfLWFileBrowserDialog in 'MfLWFileBrowserDialog.pas',
   MfLWFileBrowserNetwork in 'MfLWFileBrowserNetwork.pas',
-  MfLWFileBrowserRemote in 'MfLWFileBrowserRemote.pas';
+  MfLWFileBrowserRemote in 'MfLWFileBrowserRemote.pas',
+  MfMotionDetector in 'MfMotionDetector.pas';
 
 end.
 

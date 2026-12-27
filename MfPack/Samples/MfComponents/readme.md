@@ -25,6 +25,7 @@ This package contains the following -installable- components:
 * TThreadedQTimer - A threaded queue timer (experimental)
 * MfAudioVisualizer - A visual component that uses WASAPI loopback, Peak/RMS, optional spectrum bars or VU.
 * MfAudioVisualizerEx - Extended MfAudioVisualizer.
+* MfMotionDetector - A camera motion detector component. See example MfWebCamStreamerMFex on how to use it.
   
 # WASAPI player / dsp / mft components:
   
@@ -43,17 +44,6 @@ Note: On how to use these components, please read the WasApiPlayer sample 5 docu
 * WASAPIEngine.pas - Universal WASAPIEngine 
 ```
    
-Project: Media Foundation - MFPack - Samples  
-Project location: https://github.com/FactoryXCode/MfPack  
-https://sourceforge.net/projects/MFPack  
-  
-```
-  
-First release date: 05-02-2016  
-Final release date: 05-05-2026  
-  
-Copyright © FactoryX. All rights reserved.
-
 
 ## Lightweight file browser (RDJPro implementation)
 
@@ -66,8 +56,7 @@ A component placed on a form can be used as follows:
 ```pascal
 uses MfLWFileBrowser;
 
-Browser.FileFilter := fbxAudio; // Also fbxVideo, fbxPlayList, fbxMedia, fbxGraphics.
-Browser.InitialDirectory := 'D:\Music';
+Browser.FileFilters: fbxVideo, fbxPlayList, fbxMedia, fbxGraphics or custom filter.
 if Browser.Execute then
   Edit1.Text := Browser.FileURI;
 ```
@@ -78,5 +67,13 @@ The component creates its dialog only during Execute and balances its COM/Media 
 
 Example: `Examples/LWFileBrowser/BrowserDemo.dpr`. Add `Samples/MfComponents` and MfPack `src` to a new application's search path. The example uses only the component and standard VCL units.
 
-Regression tests: `Tests/LWFileBrowser/BrowserComponentTests.dpr` and `Test-Component.py`. The runner accepts `--components`, `--output`, and optional `--source-root` paths. Tests disable discovery and cover Unicode selection, preview/filter behavior, real audio duration extraction, cancellation, exception cleanup, re-entry protection and component-property streaming. Both Win32/Win64 component/package builds, example startup and RDJPro component integration startup were verified on 10 December 2026.
-FileFilter exposes all five predefined filter groups. fbxMedia combines audio, video and M3U8 playlists. Audio duration extraction also works for audio files selected in fbxMedia mode. Existing audio/graphics enum values are preserved.
+Project: Media Foundation - MFPack - Samples  
+Project location: https://github.com/FactoryXCode/MfPack  
+https://sourceforge.net/projects/MFPack  
+  
+```
+  
+First release date: 05-02-2016  
+Final release date: 05-05-2026  
+  
+Copyright © FactoryX. All rights reserved
