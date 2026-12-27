@@ -308,10 +308,16 @@ The browser player includes:
 MfWebCamStreamerMF is a follow-up of MfWebCamStreamerMf.  
 It shows how to use the Samples/MfControls/.
 
-**MfWebCamStreamerMF**
+**MfWebCamStreamerMFex**
 
 MfWebCamStreamerMFex is a follow-up of MfWebCamStreamer.  
-It shows how to implement the Media Foundation IMFExtendedCameraControl interface that exposes supported standard properties, including exposure, focus, zoom, brightness and white balance.
+This camera sample extends **MfWebCamStreamerMF** with automatic motion-triggered MP4 recording through the **TMfMotionDetector** component sample.
+  
+The original camera preview, microphone input, camera controls and FxServe/browser publication remain available.
+Recording uses the same camera samples, so a second camera capture is not opened.
+A separate H.264/AAC MP4 writer creates each clip; stopping a clip leaves motion monitoring, preview and streaming running.
+  
+![](MfPack/Pic/MfWebCamStreamerMFex.png)
 
 
 ![RL](MfPack/Pic/RL.svg)  
