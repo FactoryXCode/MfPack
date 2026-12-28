@@ -305,13 +305,26 @@ The browser player includes:
 
 **MfWebCamStreamerMF**
 
-MfWebCamStreamerMF is a follow-up of MfWebCamStreamerMf.  
-It shows how to use the Samples/MfControls/.
+is an FxServe-based follow-up to `MfWebCamStreamer`.  
+It captures webcam video and microphone audio with Media Foundation, 
+encodes one H.264/AAC fragmented-MP4 stream and publishes that stream into an FxServe web root for LAN or public (WAN) HTTPS viewing.  
+  
+It uses the modern Media Foundation camera settings interfaces:  
+  
+• IMFExtendedCameraController and IMFExtendedCameraControl: Introduced in Windows 10 Build 19041 to query capabilities, get or set flags, lock raw payloads, and commit KSPROPERTYSETID_ExtendedCameraControl settings to the camera driver.
+• IMFCameraControlDefaults: Configures default values, inspects accepted range, step size, and default metadata (GetRangeInfo), checks whether a control applies before or after streaming begins (GetType), and edits the control payload directly (LockControlData / UnlockControlData).
+• IMFCameraControlDefaultsCollection: Collects control default entries, including adding extended controls from KSPROPERTYSETID_ExtendedCameraControl via GetOrAddExtendedControl.
+• IMFCameraControlMonitor and IMFCameraControlNotify: Subscribes to camera controls (AddControlSubscription / RemoveControlSubscription), starts or stops monitoring (Start / Stop), and delivers IMFCameraControlNotify::OnChange callbacks when control state changes.
 
-**MfWebCamStreamerMF**
+**MfWebCamStreamerMFex**
 
-MfWebCamStreamerMFex is a follow-up of MfWebCamStreamer.  
-It shows how to implement the Media Foundation IMFExtendedCameraControl interface that exposes supported standard properties, including exposure, focus, zoom, brightness and white balance.
+MfWebCamStreamerMFex is a follow-up of MfWebCamStreamerMF.  
+This camera sample extends **MfWebCamStreamerMF** with automatic motion-triggered MP4 recording through the **TMfMotionDetector** component sample.
+  
+The original camera preview, microphone input, camera controls and FxServe/browser publication remain available.
+A separate H.264/AAC MP4 writer creates each clip; stopping a clip leaves motion monitoring, preview and streaming running.
+  
+![](MfPack/Pic/MfWebCamStreamerMFex.png)
 
 
 ![RL](MfPack/Pic/RL.svg)  
