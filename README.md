@@ -32,8 +32,8 @@ Delphi XE2 (minimum recommended version: Delphi XE7) up to and including Delphi 
 SDK version: 10.0.28000.2705 (Windows 11).  
 This completely revised MfPack version covers many bug fixes and updates.
 ### [DOWNLOAD this version of MfPack](https://github.com/FactoryXCode/MfPack/archive/refs/heads/Master.zip)  
-
-
+![RL](MfPack/Pic/RL.svg)
+  
   
 # Free Pascal / Lazarus  
 MfPack has been ported to FPC 3.2.2 / Lazarus 4.8.  
