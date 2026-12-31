@@ -311,10 +311,10 @@ encodes one H.264/AAC fragmented-MP4 stream and publishes that stream into an Fx
   
 It uses the modern Media Foundation camera settings interfaces:  
   
-• IMFExtendedCameraController and IMFExtendedCameraControl: Introduced in Windows 10 Build 19041 to query capabilities, get or set flags, lock raw payloads, and commit KSPROPERTYSETID_ExtendedCameraControl settings to the camera driver.
-• IMFCameraControlDefaults: Configures default values, inspects accepted range, step size, and default metadata (GetRangeInfo), checks whether a control applies before or after streaming begins (GetType), and edits the control payload directly (LockControlData / UnlockControlData).
-• IMFCameraControlDefaultsCollection: Collects control default entries, including adding extended controls from KSPROPERTYSETID_ExtendedCameraControl via GetOrAddExtendedControl.
-• IMFCameraControlMonitor and IMFCameraControlNotify: Subscribes to camera controls (AddControlSubscription / RemoveControlSubscription), starts or stops monitoring (Start / Stop), and delivers IMFCameraControlNotify::OnChange callbacks when control state changes.
+- IMFExtendedCameraController and IMFExtendedCameraControl: Introduced in Windows 10 Build 19041 to query capabilities, get or set flags, lock raw payloads, and commit KSPROPERTYSETID_ExtendedCameraControl settings to the camera driver.
+- IMFCameraControlDefaults: Configures default values, inspects accepted range, step size, and default metadata (GetRangeInfo), checks whether a control applies before or after streaming begins (GetType), and edits the control payload directly (LockControlData / UnlockControlData).
+- IMFCameraControlDefaultsCollection: Collects control default entries, including adding extended controls from KSPROPERTYSETID_ExtendedCameraControl via GetOrAddExtendedControl.
+- IMFCameraControlMonitor and IMFCameraControlNotify: Subscribes to camera controls (AddControlSubscription / RemoveControlSubscription), starts or stops monitoring (Start / Stop), and delivers IMFCameraControlNotify::OnChange callbacks when control state changes.
 
 **MfWebCamStreamerMFex**
 
